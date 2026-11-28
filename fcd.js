@@ -414,7 +414,7 @@ function wkTick(t){/* תנועת עבודה עדינה */for(let k=WKT.length-1;
 function buildWk(){FG.forEach(g=>{for(let i=g.children.length-1;i>=0;i--)if(g.children[i].userData.wk){const c=g.children[i];g.remove(c);c.traverse(o=>{if(o.isSprite&&o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}});
  const W0=DATA.wk||{};for(const f in W0){const fi=+f,L=W0[f]||[];if(!(fi>=0&&fi<=PH)||!FG[fi]||!L.length)continue;const tot=L.reduce((a,x)=>a+(+x.n||0),0),n=Math.min(14,tot||L.length),y=yF(fi)+.02,grp=new T.Group();grp.userData.wk=1;
   for(let i=0;i<n;i++){const bk=i>=7,k=bk?i-7:i;grp.add(man(-3+(k%7),y,(bk?-D/2+1.05:D/2-1.05)+(k%2?(bk?.35:-.35):0),i,bk?Math.PI:0))}
-  const sp=lbl([tot?tot+' פועלים':'עבודה היום',L.map(x=>(x.n?x.n+' ':'')+x.tr).join(' · ').slice(0,26),1],'#f08a24');sp.position.set(W/2-6.2,y+1.6,D/2+1.4);grp.add(sp);FG[fi].add(grp)}
+  /* 961 (יהב): בלי תווית "N פועלים" על החזית — רואים רק את הפועלים עצמם */FG[fi].add(grp)}
  R.shadowMap.needsUpdate=true;dirty=true}
 let SKSEEN=!!skInfo();MODE=SKSEEN?'today':'fin';applyMode();try{buildWk()}catch(e){}
 R.shadowMap.needsUpdate=true;loop();
