@@ -61,13 +61,23 @@ service cloud.firestore {
     }
     // הקבלן משנה לכל היותר ליקוי אחד בכל כתיבה, לא מוחק אף ליקוי מהמפה,
     // ודחייה של הצוות (st == 'x') מתחלפת רק בדיווח חדש ממנה (תיקון חוזר), לא בדיווח ישן ולא ב-x מזויף
-    function dfOne(o, n) {
+    // 1040 (יהב 30.11): דוח בדק (kind == 'bk') — הדייר מהקישור מאשר "טופל" (a) עם חתימה אחת ב-af (חובה), או "לא תוקן" (x) — רק במפתח a_&lt;ליקוי&gt; (i = מזהה הליקוי)
+    function bkApOk(ks, v) {
+      return v is map &amp;&amp; v.keys().hasOnly(['st', 'n', 'af', 'by', 't', 'i'])
+        &amp;&amp; v.get('i', '') is string &amp;&amp; v.get('i', '').matches('[A-Za-z0-9_-]{1,60}') &amp;&amp; ks.hasOnly(['a_' + v.get('i', '')])
+        &amp;&amp; v.get('n', '') is string &amp;&amp; v.get('n', '').size() &lt;= 300
+        &amp;&amp; v.get('by', '') is string &amp;&amp; v.get('by', '').size() &lt;= 60
+        &amp;&amp; v.get('t', 0) is number &amp;&amp; v.get('af', []) is list
+        &amp;&amp; ((v.st == 'a' &amp;&amp; v.get('af', []).size() == 1 &amp;&amp; v.af[0] is string &amp;&amp; v.af[0].size() &lt; 120000)
+          || (v.st == 'x' &amp;&amp; v.get('af', []).size() == 0));
+    }
+    function dfOne(o, n, bk) {
       let ch = n.diff(o);
       let nv = n.values().removeAll(o.values());
       let gone = o.values().removeAll(n.values());
       return ch.removedKeys().size() == 0 &amp;&amp; ch.affectedKeys().size() &lt;= 1
         &amp;&amp; nv.size() == ch.affectedKeys().size()
-        &amp;&amp; (nv.size() == 0 || (dfRepOk(nv[0])
+        &amp;&amp; (nv.size() == 0 || ((dfRepOk(nv[0]) || (bk &amp;&amp; bkApOk(ch.affectedKeys(), nv[0])))
           &amp;&amp; (gone.size() == 0 || gone[0].get('st', '') != 'x' || nv[0].t &gt; gone[0].get('t', 0))));
     }
     // רשימה שאפשר רק להוסיף לה: כל מה שהיה בה נשאר
@@ -100,7 +110,7 @@ service cloud.firestore {
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r', 'rt']) &amp;&amp;
           request.resource.data.get('rt', 0) is number &amp;&amp;
           request.resource.data.r is map &amp;&amp; request.resource.data.r.size() &lt;= 60 &amp;&amp;
-          dfOne(resource.data.get('r', {}), request.resource.data.r)
+          dfOne(resource.data.get('r', {}), request.resource.data.r, resource.data.get('kind', '') == 'bk')
         )
         // גרסה 708: נציג הוועד בסבב חתימות (k == 'pr'): פעם אחת — תשובות ✓/✗ (r), חתימה, שם. שום שדה אחר
         || (
@@ -138,6 +148,8 @@ service cloud.firestore {
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'sg', 'nm', 'ts']) &amp;&amp;
           request.resource.data.sg is string &amp;&amp; request.resource.data.sg.size() &lt; 400000 &amp;&amp;
           request.resource.data.nm is string &amp;&amp; request.resource.data.nm.size() &lt; 120 &amp;&amp;
+          // אבטחה (REVIEW #1): בקישור מסירת דירה (k == 'ho') החתימה היא המועד שנבחר — רק בתבנית תאריך YYYY-MM-DDTHH:MM
+          (resource.data.get('k', '') != 'ho' || request.resource.data.sg.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}')) &amp;&amp;
           // מי שמגיש בקשת הצטרפות — רק בשם המייל שאיתו נכנס בפועל, ורק לפני שפג התוקף
           (!isInv(resource.data) || (signed() &amp;&amp; request.resource.data.nm == request.auth.token.email.lower() &amp;&amp; resource.data.get('exp', 0) &gt; request.time.toMillis()))
         );
@@ -167,10 +179,14 @@ service cloud.firestore {
       allow read: if seePii(pid);
       allow create: if (seePii(pid) &amp;&amp; request.resource.data.get('d', '') is string &amp;&amp; request.resource.data.get('d', '').size() &lt; 400000)
         || twSg(pid, d);
-      allow update, delete: if false;
+      allow update: if false;
+      // 896b: ארכיון סוף פרויקט — רק הבעלים מוחק חתימות, אחרי שהורידו קובץ ואישרו
+      allow delete: if isOwner();
     }
     match /backups/{d} {
-      allow read, write: if isOwner();
+      // 28.11: הבוט קורא בלבד — גיבוי לילי מחוץ ל-Firebase (tools/backup/pull.py). לא כותב ולא מוחק.
+      allow read: if isOwner() || isBot();
+      allow write: if isOwner();
     }
     // הגדרת פרויקט: רק מי שמורשה קורא, רק הבעלים כותב
     match /projects/{pid} {
@@ -185,7 +201,8 @@ service cloud.firestore {
     function canTask(p) { return isOwner() || (hasProj(p) &amp;&amp; role() in ['editor', 'contractor']); }
     function canMat(p) { return isOwner() || (hasProj(p) &amp;&amp; role() in ['editor', 'store']); }
     function canPh(p) { return isOwner() || (hasProj(p) &amp;&amp; role() in ['editor', 'contractor', 'store']); }
-    function shape() { return request.resource.data.keys().hasOnly(['j', 'd', 'del', 't', 'by']); }
+    // 896: u = זמן השרת של הכתיבה (משיכת שינויים בלבד בפתיחת האפליקציה). רק request.time — אי אפשר לזייף זמן
+    function shape() { return request.resource.data.keys().hasOnly(['j', 'd', 'del', 't', 'by', 'u']) &amp;&amp; (!('u' in request.resource.data) || request.resource.data.u == request.time); }
     function okw(p, c) {
       return shape() &amp;&amp; (
         (c in ['cl', 'lists', 'appts', 'meta', 'log', 'dmg', 'x'] &amp;&amp; canEd(p)) ||
