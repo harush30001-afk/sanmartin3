@@ -52,6 +52,12 @@ run pip install -q graphifyy
 run claude plugin marketplace add elementalsouls/Claude-BugHunter
 run claude plugin install claude-bughunter@elementalsouls
 
+# 15-16: Blender (approved by Yahav 30.11) — mcp-for-blender needs Blender running on the user's computer
+run claude plugin marketplace add ahujasid/mcp-for-blender
+run claude plugin install mcp-for-blender@mcp-for-blender
+run claude plugin marketplace add arjun988/blender-skills
+run claude plugin install blender-skills@blender-skills
+
 echo
 echo "== Installed skills (~/.claude/skills) =="
 ls "$HOME/.claude/skills"
