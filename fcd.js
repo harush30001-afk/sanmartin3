@@ -4,36 +4,57 @@
      fl: { [f]: { apts:[{n, typ:'A', pc, stg:'טיח', ids:[מזהי שלבים גמורים 1..50]}], lob:{pc, stg} } },   ← מצב הגמרים לכל קומה (0 = קרקע, 17 = פנטהאוזים)
      sk: null | { S:[שמות שלבי השלד], fl: { [f]: [{n:'קיר צפון', ty:'f'|'w'|'c', s:{שלב:זמן}}] } } }  ← שלד: רצפה / קירות / תקרה לכל קומה
    מידות: תוכנית קומה 9 בניין 1 (25.14 × 24.54 מ'), קומה ≈3.2, קרקע ≈4.8. קרקע · 1–16 · 17 פנטהאוז · גג עם פרגולה וחדר משאבות.
-   חזית: אבן בהירה, פסי פח כהים, עמודת מרפסות כפולה באמצע (באותו מפלס), מעקה ברזל שחור (אף פעם לא זכוכית). */
+   חזית: אבן בהירה, פסי פח כהים, עמודת מרפסות כפולה באמצע (באותו מפלס), מעקה ברזל שחור (אף פעם לא זכוכית).
+   1040 (יהב 30.11 "מאושר" על סקיצת החוץ sk_ext): מקור אחד לחוץ — אותה פונקציה בונה גם את "מבנה 3D" (המציג המלא) וגם את "מבט חוץ" בהדמיית הדירה (apt.html):
+     FCD(null,{embed:{ani}}) → {group, bld:{1:[קבוצה לכל קומה],2:[…]}, site, info} — בלי רנדרר/מצלמה/DOM, רק הגאומטריה.
+   שני הבניינים באותה שפה: בניין 1 = 17 קומות + פנטהאוז, בניין 2 = 9 (פנטהאוז בקומה 9) + מרפסות פינה בפינה המזרחית (צילום facade-live-2). רווח ≈13.5 מ' ביניהם.
+   כיוון: הרחוב (+z) ≈ צפון לפי חץ הצפון בתוכנית; בניין 1 במזרח (-x), בניין 2 במערב (+x). פיתוח: רחבה, אדניות מדורגות, עמודי תאורה, מפלס מוגבה + מדרגות + מעקה, גן ילדים בין הבניינים מאחור.
+   גג: מסגרת + חדר מכונות/משאבות (בניין 1) או גנרטור (בניין 2), מעבים, קולטי שמש ודודים, צנרת כיבוי לאורך המעקה, ארון גלגלון, צינורות אוורור ותעלת כבלים — אין תוכנית גג, מסודרים לאורך ההיקף הפנימי (≈). */
 (function(){
 'use strict';
+/* נתוני התוכנית — משותפים לכל המציגים */
+const GAP=13.5,DIM={W:25.14,D:24.54,GH:4.8,FH:3.2};
+/* חלונות לפי התוכנית: u = מרחק ממרכז החזית (שיקוף ±), t = סוג (A גדול עם חלוקה · B בינוני עם פנל כהה · C קטן מרובע), to = עד איזו קומה (0 = הפנטהאוז, -1 = קומה אחת מתחת) */
+const FACP={bal:{cols:[{u:6.3,t:'A',to:0},{u:10.9,t:'B',to:-1}],phSmall:[10.9],phWin:[-2.6,0,2.6],gnd:[-10.4,-6.4,6.4,10.4]},side:{cols:[{u:3.2,t:'A',to:0},{u:8.6,t:'B',to:-1},{u:1.6,t:'C',to:0}],shops:[-9,-3.5,3.5,9]}};
+/* מספרי דירות לכל קומה — אותו חישוב כמו flA במערכת (SM3) */
+const BLDS={1:{fl:17,g:2,std:5,top:4,start:101},2:{fl:9,g:1,std:5,top:4,start:201,fo:{1:4}}};
+function flA(b,f){const B=BLDS[b];if(!B)return[];const fc=k=>B.fo&&B.fo[k]!=null?B.fo[k]:(k==B.fl?B.top:B.std);if(f==0)return Array.from({length:B.g},(_,i)=>B.start+i);if(f<1||f>B.fl)return[];let o=B.start+B.g;for(let k=1;k<f;k++)o+=fc(k);return Array.from({length:fc(f)},(_,i)=>o+i)}
+// אזורים בקומה לפי תוכנית קומה 9 (u ימינה, v למטה, 0..1 על קווי החוץ); חלק העליון של הדף = החזית (הרחוב)
+const ZT=[{i:4,r:[[0,.478,0,.288],[0,.316,.288,.76]]},{i:0,r:[[.478,1,0,.25]]},{i:1,r:[[.677,1,.25,.706]]},{i:2,r:[[.538,1,.706,1]]},{i:3,r:[[0,.538,.76,1]]},{i:'L',r:[[.316,.677,.288,.76]]}];
+const CORE=[.367,.614,.285,.709];
+const ZG=[{i:'S',r:[[0,1,0,.32]]},{i:'L',r:[[.35,.65,.32,.7]]},{i:0,r:[[0,.35,.32,1]]},{i:1,r:[[.65,1,.32,1]]}];
+const ZP=[{i:0,r:[[0,.5,0,.4]]},{i:1,r:[[.5,1,0,.4]]},{i:2,r:[[.5,1,.6,1]]},{i:3,r:[[0,.5,.6,1]]},{i:'L',r:[[.25,.75,.4,.6]]}];
+const zonesOf=(b,f)=>{const n=flA(b,f).length;return f==0?ZG:n==5?ZT:ZP};
 window.FCD=function(MOUNT,CFG){
-CFG=CFG||{};const T=window.THREE;
+CFG=CFG||{};const T=window.THREE;const EMB=CFG.embed||null;
 const MOB=/iPhone|iPad|Android/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;
 // ---------- DOM ----------
-MOUNT.innerHTML='<style>'+FCD.css+'</style><div class="fcd"><div class="fcd-st"></div>'+
+if(!EMB)MOUNT.innerHTML='<style>'+FCD.css+'</style><div class="fcd"><div class="fcd-st"></div>'+
  '<div class="fcd-top"><div class="fcd-ttl"><b></b><small></small></div><div class="fcd-md"></div></div>'+
  '<div class="fcd-hint">נגיעה בקומה פותחת אותה · גרירה מסובבת · צביטה מקרבת</div>'+
  '<div class="fcd-vw"><button data-v="front" class="on">חזית</button><button data-v="corner">פינה</button><button data-v="street">מהרחוב</button><button data-v="roof">גג</button></div>'+
  '<div class="fcd-sh" role="dialog"><div class="fcd-h"><div><b class="fcd-sT"></b><small class="fcd-sS"></small></div><button class="fcd-x" aria-label="חזרה לבניין">✕</button></div><div class="fcd-sB"></div></div></div>';
-const ROOT=MOUNT.querySelector('.fcd'),host=ROOT.querySelector('.fcd-st'),q=s=>ROOT.querySelector(s);
-q('.fcd-ttl b').textContent=CFG.title||'בניין 1';q('.fcd-ttl small').textContent=CFG.sub||'לפי הצילומים והתוכניות · ≈';
+const ROOT=EMB?null:MOUNT.querySelector('.fcd'),host=EMB?null:ROOT.querySelector('.fcd-st'),q=s=>ROOT.querySelector(s);
+if(!EMB){q('.fcd-ttl b').textContent=CFG.title||'בניין 1';q('.fcd-ttl small').textContent=CFG.sub||'לפי הצילומים והתוכניות · ≈'}
 
 // ---------- מידות ----------
-const W=25.14,D=24.54,GH=4.8,FH=3.2;
-const PH=CFG.ph||17,RF=PH+1;/* קומת הפנטהאוז: בניין 1 = 17, בניין 2 = 9 */
+const W=DIM.W,D=DIM.D,GH=DIM.GH,FH=DIM.FH,PIT=W+GAP;
+const BNO=CFG.b==2||(!CFG.b&&CFG.ph==9)?2:1,PHB={1:BLDS[1].fl,2:BLDS[2].fl};/* הבניין הראשי במציג; קומת הפנטהאוז: בניין 1 = 17, בניין 2 = 9 */
+let PH=CFG.ph||PHB[BNO],RF=PH+1,CB=BNO,OX=0,PFX='';
 const yF=f=>f<=0?0:GH+(f-1)*FH;
-const BX=3.75,BD=2.1,PHX=5.0,PHD=1.4,TOP=yF(RF),PG=4.2;
+const BX=3.75,BD=2.1,PHX=5.0,PHD=1.4,PG=4.2;let TOP=yF(RF);
 const fOf=y=>y<GH-.05?0:y>=TOP-.05?RF:Math.min(PH,Math.floor((y-GH+.05)/FH)+1);
 
 // ---------- רנדרר ----------
-const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+let R=null,scene,cam,sun;
+if(EMB){scene=new T.Group()}else{
+R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(MOB?1.5:2,devicePixelRatio||1));
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 host.appendChild(R.domElement);
-const scene=new T.Scene();scene.fog=new T.Fog(0xcfd9e2,180,520);
-const cam=new T.PerspectiveCamera(42,1,.5,1500);
+scene=new T.Scene();scene.fog=new T.Fog(0xcfd9e2,180,520);
+cam=new T.PerspectiveCamera(42,1,.5,1500);
 function skyMesh(){const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
  uniforms:{top:{value:new T.Color(0x5f8fc6)},mid:{value:new T.Color(0xb9d0e6)},bot:{value:new T.Color(0xe7e5df)}},
  vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -42,22 +63,27 @@ function skyMesh(){const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:fals
 scene.add(skyMesh());
 try{const pm=new T.PMREMGenerator(R),es=new T.Scene();es.add(skyMesh());const g=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.MeshBasicMaterial({color:0x8a8780}));g.rotation.x=-Math.PI/2;g.position.y=-5;es.add(g);scene.environment=pm.fromScene(es,.04).texture;pm.dispose()}catch(e){}
 scene.add(new T.HemisphereLight(0xdfe9f5,0x8c8476,.5));
-const sun=new T.DirectionalLight(0xfff1dc,1.35),SUN=new T.Vector3(-.55,.78,.62).normalize();
+sun=new T.DirectionalLight(0xfff1dc,1.35);const SUN=new T.Vector3(-.55,.78,.62).normalize();
 sun.position.copy(SUN).multiplyScalar(140).add(new T.Vector3(0,25,0));sun.target.position.set(0,25,0);
 sun.castShadow=true;const SM=MOB?1024:2048;sun.shadow.mapSize.set(SM,SM);
 Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:20,far:320});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
-scene.add(sun,sun.target);
+scene.add(sun,sun.target);}
 
 // ---------- טקסטורות ----------
 function rnd(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
-const ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
+const ANI=EMB?Math.min(8,EMB.ani||4):Math.min(8,R.capabilities.getMaxAnisotropy());
 function tex(w,h,fn,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb!==false)t.encoding=T.sRGBEncoding;t.anisotropy=ANI;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 const stoneT=tex(512,512,(g,w,h)=>{const r=rnd(7),ch=h/10;g.fillStyle='#cdc6b8';g.fillRect(0,0,w,h);
  for(let row=0;row<10;row++){let x=-r()*120;while(x<w){const L=70+r()*110,v=(r()-.5)*16,wa=r()*6;g.fillStyle=`rgb(${205+v+wa|0},${199+v|0},${187+v-wa|0})`;g.fillRect(x,row*ch,L,ch);
   for(let i=0;i<40;i++){g.fillStyle=`rgba(${r()<.5?'90,85,75':'255,255,250'},${.05+r()*.08})`;g.fillRect(x+r()*L,row*ch+r()*ch,1+r()*2,1+r()*2)}
   g.fillStyle='rgba(150,144,132,.55)';g.fillRect(x,row*ch,1.2,ch);x+=L}g.fillStyle='rgba(150,144,132,.6)';g.fillRect(0,row*ch,w,1.2)}});
-const paveT=tex(512,512,(g,w,h)=>{const r=rnd(11),ch=32,cw=64;g.fillStyle='#c2c0b8';g.fillRect(0,0,w,h);
- for(let y=0;y<h;y+=ch){const off=((y/ch)%2)*cw/2;for(let x=-off;x<w;x+=cw){const v=(r()-.5)*30,wa=r()*10-3;g.fillStyle=`rgb(${136+v+wa|0},${137+v|0},${134+v-wa|0})`;g.fillRect(x+1.5,y+1.5,cw-3,ch-3)}}});
+/* 1040: ריצוף הרחבה = אבן בהירה במלבנים ארוכים (בז'-אפור, חלק צהבהבות) כמו בצילום; אבן משתלבת אפורה במעבר לגן; אבן קרם לקירות הגן */
+const paveT=tex(512,512,(g,w,h)=>{const r=rnd(11),ch=40,cw=96;g.fillStyle='#bdb7aa';g.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=ch){let x=-r()*cw;while(x<w){const L=cw*(.7+r()*.6),v=(r()-.5)*22,ye=r()<.25?14:0;g.fillStyle=`rgb(${214+v+ye|0},${208+v+ye*.6|0},${196+v-ye|0})`;g.fillRect(x+1.5,y+1.5,L-3,ch-3);x+=L}}});
+const kpaveT=tex(512,512,(g,w,h)=>{const r=rnd(17),ch=24,cw=48;g.fillStyle='#55585a';g.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=ch){const off=((y/ch)%2)*cw/2;for(let x=-off;x<w;x+=cw){const v=(r()-.5)*26;g.fillStyle=`rgb(${128+v|0},${130+v|0},${131+v|0})`;g.fillRect(x+1.5,y+1.5,cw-3,ch-3)}}});
+const creamT=tex(256,256,(g)=>{const r=rnd(19);g.fillStyle='#ddd3b8';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=32)for(let x=((y/32)%2)*48-48;x<256;x+=96){const v=(r()-.5)*14;g.fillStyle=`rgb(${236+v|0},${228+v|0},${206+v|0})`;g.fillRect(x+2,y+2,92,28);for(let i=0;i<30;i++){g.fillStyle='rgba(120,105,80,.12)';g.fillRect(x+2+r()*90,y+2+r()*26,2,2)}}});
+
 const cladT=tex(128,128,(g,w,h)=>{const r=rnd(3);g.fillStyle='#6c6d6a';g.fillRect(0,0,w,h);for(let i=0;i<300;i++){g.fillStyle=`rgba(${r()<.5?'40,40,40':'200,200,200'},.06)`;g.fillRect(r()*w,r()*h,2,2)}g.fillStyle='rgba(40,40,40,.55)';for(let y=0;y<h;y+=32)g.fillRect(0,y,w,2)});
 const railT=tex(32,128,(g,w,h)=>{g.fillStyle='#1d1e20';g.fillRect(13,0,6,h);g.fillRect(0,0,w,9);g.fillRect(0,h-6,w,6)});railT.wrapT=T.ClampToEdgeWrapping;
 const concT=tex(256,256,(g,w,h)=>{const r=rnd(5);g.fillStyle='#a9a6a0';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=r()<.5?255:0;g.fillStyle=`rgba(${v},${v},${v},${r()*.08})`;g.fillRect(r()*w,r()*h,1.5,1.5)}g.strokeStyle='rgba(80,78,74,.35)';g.lineWidth=1.2;g.strokeRect(0,0,w/2,h);g.strokeRect(w/2,0,w/2,h)});
@@ -83,17 +109,20 @@ const M={stone:SM_({map:stoneT,roughness:.88}),dark:SM_({color:0x0e0f11,roughnes
  conc:SM_({map:concT,roughness:.9}),ply:SM_({map:plyT,roughness:.8}),rebar:SM_({map:rebarT,transparent:true,alphaTest:.3,side:T.DoubleSide,roughness:.7,metalness:.3}),
  yel:SM_({color:0xe8b923,roughness:.6}),lat:SM_({map:latT,transparent:true,alphaTest:.3,side:T.DoubleSide,roughness:.6}),hole:SM_({color:0x26282a,roughness:1}),
  leaf:SM_({map:leafT,alphaTest:.45,side:T.DoubleSide,vertexColors:true,roughness:.85}),grn:SM_({color:0x2f5a3a,roughness:.9})};
-const UVS={stone:4,pave:3.2,clad:2,rail:1,wall:3.2,conc:2.44,ply:2.44,rebar:1.6,mesh:.4,lat:1.4};
+M.roofm=SM_({color:0xa9a69e,roughness:.95});M.kpave=SM_({map:kpaveT,roughness:.95});M.cream=SM_({map:creamT,roughness:.95});M.kgr=SM_({color:0x8b8f88,roughness:1});M.net=SM_({color:0x9c9a22,roughness:.95,side:T.DoubleSide,transparent:true,opacity:.97});M.bol=SM_({color:0x6e7173,roughness:.5,metalness:.3});M.blu=SM_({color:0x2a5fb8,roughness:.5});M.red=SM_({color:0xc23a2a,roughness:.5});M.grn2=SM_({color:0x3f8f4f,roughness:.6});M.lamp=SM_({color:0xfff6dc,emissive:0xfff0c8,emissiveIntensity:.6});
+/* גג: מתכת לבנה/אפורה (מעבים, דודים), פח מגולוון (תעלות, צנרת אוורור), אדום (צנרת כיבוי, גלגלון), קולטים */
+M.wmet=SM_({color:0xe4e5e3,roughness:.45,metalness:.25});M.gmet=SM_({color:0x9a9fa3,roughness:.4,metalness:.55});M.fire=SM_({color:0xb3261e,roughness:.45,metalness:.2});M.sol=SM_({color:0x1f2e42,roughness:.18,metalness:.45,envMapIntensity:.8});
+const UVS={kpave:3.2,cream:3.2,stone:4,pave:3.2,clad:2,rail:1,wall:3.2,conc:2.44,ply:2.44,rebar:1.6,mesh:.4,lat:1.4};
 // שלד: קומות גמורות = אבן + בטון, בלי אלומיניום/זכוכית/פח
 const SKM={glass:M.hole,alu:M.hole,shop:M.hole,door:M.hole,dark:M.conc,clad:M.conc};
 const SKHIDE={rail:1};
 
 // ---------- גאומטריה: איחוד לפי (קומה, חומר) ----------
 let BKT=null;const BUF={};
-function buf(b,k){const o=BUF[b]||(BUF[b]={});return o[k]||(o[k]={p:[],n:[],u:[],c:null})}
+function buf(b,k){if(PFX&&typeof b=='number')b=PFX+b;const o=BUF[b]||(BUF[b]={});return o[k]||(o[k]={p:[],n:[],u:[],c:null})}
 function addGeom(k,geo,bk){const g=geo.index?geo.toNonIndexed():geo;const P=g.attributes.position.array,N=g.attributes.normal.array,s=1/(UVS[k]||1);
  let b=bk;if(b==null){if(BKT!=null)b=BKT;else{g.computeBoundingBox();const c=new T.Vector3();g.boundingBox.getCenter(c);b=fOf(c.y)}}
- const B=buf(b,k);for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],ax=Math.abs(N[i]),ay=Math.abs(N[i+1]),az=Math.abs(N[i+2]);B.p.push(x,y,z);B.n.push(N[i],N[i+1],N[i+2]);
+ const B=buf(b,k);for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],ax=Math.abs(N[i]),ay=Math.abs(N[i+1]),az=Math.abs(N[i+2]);B.p.push(x+OX,y,z);B.n.push(N[i],N[i+1],N[i+2]);
   if(ax>=ay&&ax>=az)B.u.push(z*s,y*s);else if(ay>=az)B.u.push(x*s,z*s);else B.u.push(x*s,y*s)}}
 // קופסה; בבניין — נחתכת בגבולות הקומות כדי שכל קומה תהיה קבוצה נפרדת (חיתוך / שלד)
 function box(k,x0,x1,y0,y1,z0,z1,bk){if(x1<x0)[x0,x1]=[x1,x0];if(y1<y0)[y0,y1]=[y1,y0];if(z1<z0)[z0,z1]=[z1,z0];if(x1-x0<1e-4||y1-y0<1e-4||z1-z0<1e-4)return;
@@ -101,16 +130,19 @@ function box(k,x0,x1,y0,y1,z0,z1,bk){if(x1<x0)[x0,x1]=[x1,x0];if(y1<y0)[y0,y1]=[
  addGeom(k,new T.BoxGeometry(x1-x0,y1-y0,z1-z0).translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),bk)}
 function railQ(a,b,y0,y1,k,bk){k=k||'rail';const L=Math.hypot(b.x-a.x,b.z-a.z),sc=k=='rail'?.11:(UVS[k]||1),U=L/sc,V=k=='rail'?1:(y1-y0)/sc,nx=(b.z-a.z)/L,nz=-(b.x-a.x)/L;
  const B=buf(bk!=null?bk:BKT!=null?BKT:fOf((y0+y1)/2),k);
- for(const q of [[a.x,y0,a.z,0,0],[b.x,y0,b.z,U,0],[b.x,y1,b.z,U,V],[a.x,y0,a.z,0,0],[b.x,y1,b.z,U,V],[a.x,y1,a.z,0,V]]){B.p.push(q[0],q[1],q[2]);B.n.push(nx,0,nz);B.u.push(q[3],q[4])}}
+ for(const q of [[a.x,y0,a.z,0,0],[b.x,y0,b.z,U,0],[b.x,y1,b.z,U,V],[a.x,y0,a.z,0,0],[b.x,y1,b.z,U,V],[a.x,y1,a.z,0,V]]){B.p.push(q[0]+OX,q[1],q[2]);B.n.push(nx,0,nz);B.u.push(q[3],q[4])}}
 const FAC={front:{ua:'x',su:1,base:D/2,sn:1,half:W/2,bal:true},back:{ua:'x',su:-1,base:-D/2,sn:-1,half:W/2,bal:true},right:{ua:'z',su:-1,base:W/2,sn:1,half:D/2},left:{ua:'z',su:1,base:-W/2,sn:-1,half:D/2}};
 function fb(F,k,u0,u1,y0,y1,w0,w1){const a=F.su*u0,b=F.su*u1,c=F.base+F.sn*w0,d=F.base+F.sn*w1;if(F.ua=='x')box(k,a,b,y0,y1,c,d);else box(k,c,d,y0,y1,a,b)}
 function fpt(F,u,w){const a=F.su*u,c=F.base+F.sn*w;return F.ua=='x'?{x:a,z:c}:{x:c,z:a}}
 function frail(F,u0,u1,y,w){railQ(fpt(F,u0,w),fpt(F,u1,w),y,y+1.05)}
-const PA=[1,4,5,8,11,12,15].filter(f=>f<PH).concat([PH,RF]),PB=[1,3,6,7,10,13,14,16].filter(f=>f<PH).concat([PH,RF]);
+let PA=[],PB=[];
 function pat(F,u){const uw=F.su*u;let sx,sz;if(F.ua=='x'){sx=Math.sign(uw)||1;sz=F.sn}else{sz=Math.sign(uw)||1;sx=F.sn}return sx*sz<0?PA:PB}
 function fieldLen(P,f){let lo=f,hi=f+1;while(lo>1&&!P.includes(lo))lo--;while(hi<RF&&!P.includes(hi))hi++;return hi-lo}
 let H=1;const hash=()=>{H=(H*9301+49297)%233280;return H/233280};
+/* 1040: ספירת חלונות לכל בניין / צד / קומה — לבדיקה שהחזית באה מהתוכנית ושני הבניינים מאותו מחולל */
+const WC={1:{},2:{}};for(const k in FAC)FAC[k].k=k;
 function win(F,u,yb,w,h,o){o=o||{};const t=.07,wo=o.wo||0,x0=u-w/2,x1=u+w/2,y1=yb+h;
+ {const S=WC[CB][F.k]||(WC[CB][F.k]={}),f=fOf(yb+.3);S[f]=(S[f]||0)+1}
  fb(F,'alu',x0,x1,y1-t,y1,wo-.03,wo+.07);fb(F,'alu',x0,x1,yb,yb+t,wo-.03,wo+.09);fb(F,'alu',x0,x0+t,yb,y1,wo-.03,wo+.07);fb(F,'alu',x1-t,x1,yb,y1,wo-.03,wo+.07);
  if(w>.9)fb(F,'alu',u-.03,u+.03,yb,y1,wo-.02,wo+.04);if(o.tr)fb(F,'alu',x0,x1,yb+h*.62,yb+h*.62+.05,wo-.02,wo+.04);
  fb(F,o.shut?'dark':'glass',x0+t,x1-t,yb+t,y1-t,wo-.04,wo+.005);fb(F,'lstone',x0-.03,x1+.03,yb-.05,yb,wo-.02,wo+.1)}
@@ -121,59 +153,92 @@ function column(F,u,type,f0,f1){const c=COL[type];for(let f=f0;f<=f1;f++){const 
 function bands(F,u0,u1){for(const f of pat(F,(u0+u1)/2)){if(f==1)continue;const y=yF(f);fb(F,'dark',u0,u1,y-.3,y+.45,-.02,.08)}}
 function shop(F,u,w,lobby){const y1=lobby?3.9:3.55;fb(F,'dark',u-w/2-.28,u+w/2+.28,y1,y1+.7,-.02,.35);fb(F,'dark',u-w/2-.28,u-w/2,0,y1,-.02,.35);fb(F,'dark',u+w/2,u+w/2+.28,0,y1,-.02,.35);
  fb(F,'shop',u-w/2,u+w/2,.05,y1,-.02,.03);const n=Math.max(2,Math.round(w/1.2));for(let i=1;i<n;i++){const x=u-w/2+i*w/n;fb(F,'alu',x-.03,x+.03,.05,y1,0,.07)}fb(F,'alu',u-w/2,u+w/2,2.6,2.66,0,.07);
- if(lobby){fb(F,'dark',u-3.2,u+3.2,y1+.7,y1+.95,-.02,2.4);BKT='site';fb(F,'lstone',u-3,u+3,0,.12,0,2.2);BKT=null}}
+ if(lobby){fb(F,'dark',u-3.2,u+3.2,y1+.7,y1+.95,-.02,2.4);const s=BKT;BKT='site';fb(F,'lstone',u-3,u+3,0,.12,0,2.2);BKT=s}}
+const cyl=(k,r,h,x,y,z,ax,seg)=>{const g=new T.CylinderGeometry(r,r,h,seg||12);if(ax=='x')g.rotateZ(Math.PI/2);else if(ax=='z')g.rotateX(Math.PI/2);addGeom(k,g.translate(x,y,z))};
 
-// ---------- הבניין ----------
+// ---------- הבניין (אותו מחולל לשני הבניינים) ----------
+/* מרפסות פינה — רק בבניין 2, בפינה המזרחית־צפונית (-x, +z) כמו בצילום facade-live-2: מחליפות את עמודת B בחזית ובצד */
+const CNR={w:3.8,d:4.2};
+function setB(b,ox,pfx){CB=b;PH=PHB[b];RF=PH+1;TOP=yF(RF);OX=ox;PFX=pfx;H=1;
+ PA=[1,4,5,8,11,12,15].filter(f=>f<PH).concat([PH,RF]);PB=[1,3,6,7,10,13,14,16].filter(f=>f<PH).concat([PH,RF])}
+function buildB(){const cn=CB==2,cx0=-W/2,cx1=-W/2+CNR.w,cz0=D/2-CNR.d,cz1=D/2;
+const inCnr=(F,u)=>cn&&((F.k=='front'&&F.su*u<cx1&&F.su*u>cx0)||(F.k=='left'&&F.su*u>cz0&&F.su*u<cz1));
 box('stone',-W/2,W/2,0,GH,-D/2,D/2);
-box('stone',-W/2,-BX,GH,yF(PH),-D/2,D/2);box('stone',BX,W/2,GH,yF(PH),-D/2,D/2);
+if(cn){box('stone',-W/2,-BX,GH,yF(PH),-D/2,cz0);box('stone',cx1,-BX,GH,yF(PH),cz0,D/2)}else box('stone',-W/2,-BX,GH,yF(PH),-D/2,D/2);
+box('stone',BX,W/2,GH,yF(PH),-D/2,D/2);
 box('stone',-W/2,-PHX,yF(PH),TOP,-D/2,D/2);box('stone',PHX,W/2,yF(PH),TOP,-D/2,D/2);
 box('stone',-BX,BX,GH,yF(PH),-D/2+BD,D/2-BD);
 box('clad',-PHX,PHX,yF(PH),TOP,-D/2+PHD,D/2-PHD);
 box('plaster',-PHX,PHX,yF(PH),yF(PH)+.02,-D/2,D/2);
 box('dark',-W/2-.1,W/2+.1,GH-.4,GH-.06,-D/2-.1,D/2+.1,0);box('dark',-W/2-.1,W/2+.1,GH+.06,GH+.35,-D/2-.1,D/2+.1,1);
 box('dark',-W/2-.08,W/2+.08,TOP-.15,TOP-.06,-D/2-.08,D/2+.08,PH);box('dark',-W/2-.08,W/2+.08,TOP+.06,TOP+.35,-D/2-.08,D/2+.08,RF);
+const P=FACP;
 for(const key in FAC){const F=FAC[key],h=F.half;
  if(F.bal){
-  for(const s of [-1,1]){bands(F,s<0?-h-.08:BX,s<0?-BX:h+.08);column(F,s*6.3,'A',1,PH);column(F,s*10.9,'B',1,PH-1);win(F,s*10.9,yF(PH)+1.35,.65,.65)}
+  for(const s of [-1,1]){bands(F,s<0?-h-.08:BX,s<0?-BX:h+.08);for(const c of P.bal.cols)if(!inCnr(F,s*c.u))column(F,s*c.u,c.t,1,PH+c.to);for(const u of P.bal.phSmall)win(F,s*u,yF(PH)+1.35,.65,.65)}
   fb(F,'dark',-.3,.3,GH,yF(PH),-.35,.1);fb(F,'stone',-.15,.15,GH,yF(PH),-BD,-.35);
   for(const s of [-1,1]){const u0=s<0?-BX:.24,u1=s<0?-.24:BX;
    for(let f=1;f<=PH-1;f++){const ys=yF(f);
     if(f>1)fb(F,'plaster',u0,u1,ys,ys+.02,-BD,0);
     /* 939 (יהב): פס המרפסת בדיוק בגובה הקורה של החזית (y-0.30 עד y+0.45) — קו אחד רציף */fb(F,'dark',u0-(s<0?.08:0),u1+(s>0?.08:0),f>1?ys-.3:ys+.04,ys+.45,-.04,.18);
     frail(F,u0+.05,u1-.05,ys+.45,.07);win(F,(u0+u1)/2-s*.3,ys+.04,2.1,2.3,{wo:-BD});fb(F,'plaster',u0,u1,ys+FH-.22,ys+FH-.04,-BD,0)}}
-  for(const u of [-2.6,0,2.6])win(F,u,yF(PH)+.05,2.2,2.5,{wo:-PHD});
+  for(const u of P.bal.phWin)win(F,u,yF(PH)+.05,2.2,2.5,{wo:-PHD});
   fb(F,'dark',-PHX,PHX,yF(PH)-.3,yF(PH)+.45,-.04,.18);frail(F,-PHX,PHX,yF(PH)+.45,.07);
-  if(key=='front'){shop(F,0,3.6,true);for(const u of [-10.4,-6.4,6.4,10.4])shop(F,u,3.0)}else for(const u of [-10.4,-6.4,6.4,10.4])win(F,u,1.0,1.6,1.9,{tr:true})
+  if(key=='front'){shop(F,0,3.6,true);for(const u of P.bal.gnd)shop(F,u,3.0)}else for(const u of P.bal.gnd)win(F,u,1.0,1.6,1.9,{tr:true})
  }else{
-  for(const s of [-1,1]){bands(F,s<0?-h-.08:0,s<0?0:h+.08);column(F,s*3.2,'A',1,PH);column(F,s*8.6,'B',1,PH-1)}
-  fb(F,'dark',-.35,.35,GH+.35,TOP-.15,-.02,.06);column(F,-1.6,'C',1,PH);column(F,1.6,'C',1,PH);
-  if(key=='right')for(const u of [-9,-3.5,3.5,9])shop(F,u,3.0)}}
-// גג: מסגרת בטון (פרגולה), חדר משאבות עם דלת
-BKT=RF;
+  for(const s of [-1,1]){bands(F,s<0?-h-.08:0,s<0?0:h+.08);for(const c of P.side.cols)if(c.t!='C'&&!inCnr(F,s*c.u))column(F,s*c.u,c.t,1,PH+c.to)}
+  fb(F,'dark',-.35,.35,GH+.35,TOP-.15,-.02,.06);for(const c of P.side.cols)if(c.t=='C')for(const s of [-1,1])column(F,s*c.u,'C',1,PH+c.to);
+  if(key=='right')for(const u of P.side.shops)shop(F,u,3.0)}}
+// מרפסות פינה (בניין 2): תקרה בהירה, פס פח כהה בכל קומה, מעקה ברזל שחור בחזית ובצד, דלת זכוכית בשני הקירות הפנימיים
+if(cn){const Ff=FAC.front,Fl=FAC.left;
+ for(let f=1;f<=PH-1;f++){const ys=yF(f);
+  if(f>1)box('plaster',cx0,cx1,ys,ys+.02,cz0,cz1);box('plaster',cx0,cx1,ys+FH-.22,ys+FH-.04,cz0,cz1);
+  box('dark',cx0-.08,cx1,f>1?ys-.3:ys+.04,ys+.45,cz1-.04,cz1+.18);box('dark',cx0-.18,cx0+.04,f>1?ys-.3:ys+.04,ys+.45,cz0,cz1+.18);
+  railQ({x:cx0+.05,z:cz1-.07},{x:cx1-.05,z:cz1-.07},ys+.45,ys+1.5);railQ({x:cx0+.07,z:cz0+.05},{x:cx0+.07,z:cz1-.05},ys+.45,ys+1.5);
+  win(Ff,cx0+CNR.w/2,ys+.04,2.1,2.3,{wo:-CNR.d});win(Fl,cz0+CNR.d/2,ys+.04,2.1,2.3,{wo:-CNR.w})}
+ box('dark',cx1-.18,cx1+.1,GH,yF(PH),cz1-.35,cz1+.1);box('dark',cx0-.1,cx0+.35,GH,yF(PH),cz0-.18,cz0+.1)}
+// גג: מסגרת בטון (פרגולה), חדר מכונות עם דלת, מערכות הגג לאורך ההיקף הפנימי
+BKT=RF;box('roofm',-W/2+.05,W/2-.05,TOP+.35,TOP+.37,-D/2+.05,D/2-.05);
 {const t=.9,y0=TOP+.35,y1=TOP+PG;
  for(const s of [-1,1]){box('clad',-W/2,W/2,y1-t,y1,s*D/2-(s>0?t:0),s*D/2+(s<0?t:0));box('clad',s*W/2-(s>0?t:0),s*W/2+(s<0?t:0),y1-t,y1,-D/2,D/2);
   box('clad',-W/2,W/2,y0,y0+.9,s*D/2-(s>0?t:0),s*D/2+(s<0?t:0));box('clad',s*W/2-(s>0?t:0),s*W/2+(s<0?t:0),y0,y0+.9,-D/2,D/2)}
  const tp=t*1.3;for(const [x,z] of [[-W/2,-D/2],[W/2,-D/2],[-W/2,D/2],[W/2,D/2],[-PHX,-D/2],[PHX,-D/2],[-PHX,D/2],[PHX,D/2],[-W/2,-5],[-W/2,5],[W/2,-5],[W/2,5]]){const x0=Math.max(-W/2,Math.min(W/2-tp,x-tp/2)),z0=Math.max(-D/2,Math.min(D/2-tp,z-tp/2));box('clad',x0,x0+tp,y0,y1,z0,z0+tp)}
  for(let x=-PHX+.4;x<=PHX-.3;x+=.9)for(const s of [-1,1])box('clad',x-.1,x+.1,y1-.45,y1-.05,s>0?D/2-PHD:-D/2,s>0?D/2:-D/2+PHD);
  for(const s of [-1,1]){railQ({x:-W/2+.9,z:s*(D/2-.9)},{x:W/2-.9,z:s*(D/2-.9)},TOP+.35,TOP+1.4);railQ({x:s*(W/2-.9),z:-D/2+.9},{x:s*(W/2-.9),z:D/2-.9},TOP+.35,TOP+1.4)}
- const x0=-4.6,x1=4.6,z0=-6.2,z1=1.6,ya=TOP+.35,yb=TOP+3.7;
+ const x0=-4.6,x1=4.6,z0=-6.2,z1=1.6,ya=TOP+.37,yb=TOP+3.7;
  box('pump',x0,x1,ya,yb,z0,z1);box('dark',x0-.1,x1+.1,yb,yb+.25,z0-.1,z1+.1);box('alu',-.68,.68,ya,ya+2.32,z1,z1+.06);box('door',-.56,.56,ya,ya+2.2,z1,z1+.09);
  box('alu',.3,.46,ya+1.02,ya+1.07,z1+.09,z1+.15);box('lstone',-1.1,1.1,ya-.05,ya+.12,z1,z1+.9);
  for(const s of [-1,1])for(let i=0;i<6;i++){const yy=ya+1.9+i*.17;box('dark',s>0?x1:x0-.06,s>0?x1+.06:x0,yy,yy+.08,-3.6,-1.4)}
- for(const zz of [-4.8,-4.2])addGeom('door',new T.CylinderGeometry(.12,.12,4.2,10).rotateZ(Math.PI/2).translate(x1+2.1,ya+.5,zz))}
-BKT=null;
+ for(const zz of [-4.8,-4.2])addGeom('door',new T.CylinderGeometry(.12,.12,4.2,10).rotateZ(Math.PI/2).translate(x1+2.1,ya+.5,zz));
+ /* 1040 (יהב): מערכות הגג — אין תוכנית גג, מסודרות לאורך ההיקף הפנימי (≈) */
+ const ix=W/2-.9,iz=D/2-.9;
+ // צנרת כיבוי אש אדומה לאורך המעקה + תמיכות
+ for(const s of [-1,1]){cyl('fire',.055,2*ix-.5,0,ya+.55,s*(iz-.3),'x');cyl('fire',.055,2*iz-.5,s*(ix-.3),ya+.55,0,'z')}
+ for(let x=-ix+1;x<ix;x+=2.5)for(const s of [-1,1])box('gmet',x-.03,x+.03,ya,ya+.55,s*(iz-.3)-.03,s*(iz-.3)+.03);
+ for(let z=-iz+1;z<iz;z+=2.5)for(const s of [-1,1])box('gmet',s*(ix-.3)-.03,s*(ix-.3)+.03,ya,ya+.55,z-.03,z+.03);
+ // ארון גלגלון כיבוי אש על קיר חדר המכונות, ליד הדלת
+ box('fire',-2.3,-1.4,ya+.55,ya+1.6,z1,z1+.28);box('glass',-2.22,-1.48,ya+.65,ya+1.5,z1+.28,z1+.3);cyl('fire',.06,ya+.55-TOP,-1.85,(ya+.55+TOP)/2,z1+.1);
+ // מעבים בשורות: לאורך הקיר האחורי ולאורך שני הצדדים, על פסי פח
+ const ac=(x,z,rot)=>{const a=rot?.38:.9,b=rot?.9:.38;box('gmet',x-a/2-.05,x+a/2+.05,ya,ya+.12,z-b/2-.05,z+b/2+.05);box('wmet',x-a/2,x+a/2,ya+.12,ya+.82,z-b/2,z+b/2);
+  if(rot)cyl('dark',.26,.03,x+(rot>0?a/2:-a/2),ya+.47,z,'x',16);else cyl('dark',.26,.03,x,ya+.47,z+b/2,'z',16)};
+ for(let x=-ix+1.4;x<=ix-1.4;x+=1.15)ac(x,-iz+.95,0);
+ for(let z=-iz+2.4;z<=-.8;z+=1.15){ac(-ix+.95,z,1);ac(ix-.95,z,-1)}
+ // תעלת כבלים מגולוונת מחדר המכונות אל המעבים
+ box('gmet',x1,ix-1.6,ya+.4,ya+.48,-2.6,-2.3);box('gmet',-ix+1.6,x0,ya+.4,ya+.48,-2.6,-2.3);box('gmet',-ix+1,ix-1,ya+.4,ya+.48,-iz+1.75,-iz+2.05);
+ for(const x of [-ix+1.6,ix-1.6])box('gmet',x-.15,x+.15,ya+.4,ya+.48,-iz+1.75,-2.3);
+ for(let x=-ix+2;x<ix-1;x+=3)box('gmet',x-.03,x+.03,ya,ya+.4,-iz+1.87,-iz+1.93);
+ // קולטי שמש + דודים (פונים דרומה = -z), בחצי הקדמי של הגג
+ for(const zr of [4.6,8.2])for(let x=-9.6;x<=9.7;x+=2.4){const g=new T.BoxGeometry(1.0,.06,2.0);g.rotateX(-.7);addGeom('sol',g.translate(x,ya+.85,zr));
+  box('gmet',x-.48,x-.42,ya,ya+1.55,zr+.6,zr+.66);box('gmet',x+.42,x+.48,ya,ya+1.55,zr+.6,zr+.66);box('gmet',x-.48,x+.48,ya,ya+.06,zr-.8,zr+.7);
+  cyl('wmet',.28,1.25,x,ya+1.75,zr+.75,'x',14)}
+ // צינורות אוורור עם כובע
+ for(const [x,z] of [[-9.2,.8],[9.2,.8],[7.6,-3.2],[-2.6,-7.4],[2.6,-7.4]]){cyl('gmet',.075,1.1,x,ya+.55,z);cyl('gmet',.14,.06,x,ya+1.13,z)}
+ if(CB==1){/* חדר משאבות: שני מכלי מים ליד החדר */for(const z of [-4.9,-2.6])cyl('wmet',.95,2.4,-6.9,ya+1.2,z,null,20)}
+ else{/* בניין 2: חדר גנרטור — ארובת פליטה */cyl('gmet',.14,4.0,x1+.5,ya+2.0,-5.2);box('gmet',x1,x1+.6,ya+2.9,ya+3.05,-5.3,-5.1)}}
+BKT=null}
 
-// ---------- פיתוח, חומות היקפיות, עצים ----------
-BKT='site';const SITE_F=D/2+16,ZB=-40,XS=55;
-box('pave',-XS,XS,-.1,0,ZB,SITE_F);box('earth',-300,300,-.4,-.12,-300,300);box('lstone',-XS,XS,-.1,.14,SITE_F,SITE_F+.3);
-box('asph',-300,300,-.2,-.02,SITE_F+.3,SITE_F+10);box('pave',-300,300,-.1,.14,SITE_F+10,SITE_F+13);
-for(let x=-50;x<50;x+=6)box('lstone',x,x+3,-.01,0,SITE_F+4.9,SITE_F+5.1);
-// חומות אבן היקפיות (כמו בהדמיית הדירה): גבוהה מאחור, חומות צד מדורגות שיורדות לכיוון הכביש, מעקה על הראש, אדמה מאחור
-{const HW=4*FH;box('wall',-XS-1,XS+1,0,HW,ZB-1.2,ZB);box('cap',-XS-1.2,XS+1.2,HW,HW+.35,ZB-1.4,ZB+.1);
- for(let x=-XS+3;x<XS;x+=7)box('wall',x-.55,x+.55,0,HW,ZB,ZB+.6);
- for(const s of [-1,1]){const L=SITE_F-ZB,n=4;for(let i=0;i<n;i++){const h=HW-(HW-3)*i/(n-1),z0=ZB+i*L/n,z1=z0+L/n;box('wall',s*XS,s*(XS+1),0,h,z0,z1);box('cap',s*(XS-.1),s*(XS+1.15),h,h+.3,z0,z1)}}
- for(let x=-XS;x<=XS;x+=1.5)box('dark',x-.025,x+.025,HW+.35,HW+1.4,ZB-.6,ZB-.55);box('dark',-XS,XS,HW+1.35,HW+1.42,ZB-.62,ZB-.53);
- box('earth',-300,300,0,HW-.05,ZB-60,ZB-1.2)}
+// ---------- פיתוח (סקיצה): רחבה באבן בהירה, אדניות, עמודי תאורה, מדרגות + מעקה, גן ילדים בין הבניינים ----------
+const SUR=!EMB,ES=(EMB&&EMB.site)||{},XS=ES.xs||55,ZB=ES.zb||-40,SITE_F=D/2+16;
 const LEAF={p:[],n:[],u:[],c:[]},UP=new T.Vector3(0,1,0);
 function limb(x0,y0,z0,x1,y1,z1,r0,r1){const a=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),d=b.clone().sub(a),L=d.length();const g=new T.CylinderGeometry(r1,r0,L,6,1);
  g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(UP,d.normalize())));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);addGeom('trunk',g)}
@@ -183,19 +248,59 @@ function treeAt(x,y,z,s){const r=rnd(Math.abs(x*131+z*71|0)+5),th=(2.0+r()*.5)*s
  for(let i=0;i<nb;i++){const a=i/nb*6.283+r()*.6,l=(.9+r()*.7)*s,ex=tx+Math.cos(a)*l,ez=tz+Math.sin(a)*l,ey=ty+(.6+r()*.8)*s;limb(tx,ty-.1*s,tz,ex,ey,ez,.09*s,.04*s);if(r()<.7)limb(ex,ey,ez,ex+Math.cos(a+1)*.5*s,ey+.4*s,ez+Math.sin(a+1)*.5*s,.04*s,.02*s)}
  for(let i=0;i<54;i++){let px,py,pz;do{px=r()*2-1;py=r()*2-1;pz=r()*2-1}while(px*px+py*py+pz*pz>1);const k=.55+.45*r(),P=new T.Vector3(C.x+px*RX*k,C.y+py*RY*k,C.z+pz*RZ*k),qq=(.75+r()*.55)*s,N=new T.Vector3(px,py*1.2+.35,pz).normalize(),sh=.78+.3*r()+.12*py,tint=[sh*(.92+r()*.1),sh,sh*(.82+r()*.12)];
   for(let j=0;j<2;j++){const ang=r()*3.14+j*1.57,tilt=(r()-.5)*.9,A=new T.Vector3(Math.cos(ang),0,Math.sin(ang)).multiplyScalar(qq/2),B=new T.Vector3(-Math.sin(ang)*tilt,1,Math.cos(ang)*tilt).normalize().multiplyScalar(qq/2),fl=r()<.5;
-   for(const [ua,ub,uu,vv] of [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,-1,0,0],[1,1,1,1],[-1,1,0,1]]){LEAF.p.push(P.x+A.x*ua+B.x*ub,P.y+A.y*ua+B.y*ub,P.z+A.z*ua+B.z*ub);LEAF.n.push(N.x,N.y,N.z);LEAF.u.push(fl?1-uu:uu,vv);LEAF.c.push(...tint)}}}}
+   for(const [ua,ub,uu,vv] of [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,-1,0,0],[1,1,1,1],[-1,1,0,1]]){LEAF.p.push(P.x+A.x*ua+B.x*ub+OX,P.y+A.y*ua+B.y*ub,P.z+A.z*ua+B.z*ub);LEAF.n.push(N.x,N.y,N.z);LEAF.u.push(fl?1-uu:uu,vv);LEAF.c.push(...tint)}}}}
 function planter(x,z){box('lstone',x-1.7,x+1.7,0,.45,z-1.7,z+1.7);box('lstone',x-1.2,x+1.2,.45,.95,z-1.2,z+1.2);box('soil',x-1.05,x+1.05,.95,.97,z-1.05,z+1.05);treeAt(x,.95,z,1)}
-/* 933 (יהב): העצים חזרו לריבוע מול הכניסה (כמו קודם); גן הילדים האמיתי בין הבניינים — לא מצויר כאן */
-for(const x of [-5,5])for(const z of [D/2+4.6,D/2+12.6])planter(x,z);
-for(const x of [-22,22])planter(x,0);
-for(const [x,z] of [[-30,D/2+8],[30,D/2+8],[-32,-8],[32,-12],[-14,-D/2-8],[14,-D/2-8]])treeAt(x,0,z,1.4);
-for(const x of [-26,-11,11,26]){box('dark',x-.08,x+.08,0,5.5,SITE_F-3.92,SITE_F-4.08);box('dark',x-.25,x+.25,5.5,5.75,SITE_F-4.5,SITE_F-3.85)}
-// גדר אתר (בזמן בנייה): פנלי רשת על רגלי בטון לאורך הרחוב והצדדים, שער פתוח מול הכניסה
-BKT='fence';
-{const z=SITE_F-1.2,pan=(a,b)=>{railQ(a,b,.25,2.25,'mesh');const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.round(L/3.5));for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,zz=a.z+(b.z-a.z)*i/n;box('door',x-.03,x+.03,.2,2.3,zz-.03,zz+.03);box('conc',x-.35,x+.35,0,.22,zz-.18,zz+.18)}};
- pan({x:-XS+1,z},{x:-4,z});pan({x:4,z},{x:XS-1,z});for(const s of [-1,1])pan({x:s*(XS-1),z},{x:s*(XS-1),z:ZB+2});
- box('grn',-XS+1,-4,.25,2.25,z-.02,z+.02);box('grn',4,XS-1,.25,2.25,z-.02,z+.02)}
+function buildSite(){const b1=-PIT/2,b2=PIT/2;BKT='site';
+box('pave',-XS,XS,-.1,0,ZB,SITE_F);box('lstone',-XS,XS,-.1,.14,SITE_F,SITE_F+.3);
+if(SUR){box('earth',-300,300,-.4,-.12,-300,300);box('asph',-300,300,-.2,-.02,SITE_F+.3,SITE_F+10);box('kpave',-300,300,-.1,.14,SITE_F+10,SITE_F+13);
+ for(let x=-60;x<60;x+=6)box('lstone',x,x+3,-.01,0,SITE_F+4.9,SITE_F+5.1);
+ // חומות אבן היקפיות (כמו בהדמיית הדירה): גבוהה מאחור, חומות צד מדורגות שיורדות לכיוון הכביש, מעקה על הראש, אדמה מאחור
+ const HW=4*FH;box('wall',-XS-1,XS+1,0,HW,ZB-1.2,ZB);box('cap',-XS-1.2,XS+1.2,HW,HW+.35,ZB-1.4,ZB+.1);
+ for(let x=-XS+3;x<XS;x+=7)box('wall',x-.55,x+.55,0,HW,ZB,ZB+.6);
+ for(const s of [-1,1]){const L=SITE_F-ZB,n=4;for(let i=0;i<n;i++){const h=HW-(HW-3)*i/(n-1),z0=ZB+i*L/n,z1=z0+L/n;box('wall',s*XS,s*(XS+1),0,h,z0,z1);box('cap',s*(XS-.1),s*(XS+1.15),h,h+.3,z0,z1)}}
+ for(let x=-XS;x<=XS;x+=1.5)box('dark',x-.025,x+.025,HW+.35,HW+1.4,ZB-.6,ZB-.55);box('dark',-XS,XS,HW+1.35,HW+1.42,ZB-.62,ZB-.53);
+ box('earth',-300,300,0,HW-.05,ZB-60,ZB-1.2)}
+/* אדניות מרובעות מוגבהות עם עץ מול החנויות. בניין 1 (יהב 30.11, צילומי plaza-planters / plaza-shops): לא בשורה אחת — שתיים קדימה ושתיים אחורה, לסירוגין */
+for(const [dx,dz] of [[-9,4.6],[-3.2,10.6],[3.2,10.6],[9,4.6]])planter(b1+dx,D/2+dz);
+for(const dx of [-8,0,8])planter(b2+dx,D/2+6.5);
+const ox=PIT/2+W/2+3.5;for(const x of [-ox,ox])planter(x,D/2+3);
+for(const [x,z] of [[-(XS-9),-8],[XS-9,-12],[-30,-D/2-8],[30,-D/2-8]])treeAt(x,0,z,1.4);
+// עמודי תאורה שחורים לאורך הרחבה
+for(const x of [-34,-26,-12,12,26,34]){box('dark',x-.07,x+.07,0,4.6,SITE_F-2.07,SITE_F-1.93);box('dark',x-.16,x+.16,4.6,4.85,SITE_F-2.16,SITE_F-1.84);box('lamp',x-.12,x+.12,4.52,4.6,SITE_F-2.12,SITE_F-1.88)}
+// בקצה הרחבה (צד בניין 1): מפלס מוגבה עם קיר אבן, מדרגות אבן ומעקה ברזל שחור
+{const x0=-XS,x1=Math.max(-40,-XS+9),z0=-4,z1=SITE_F-3,hh=1.05;box('lstone',x0,x1,0,hh,z0,z1);box('cap',x1-.1,x1+.2,hh,hh+.08,z0,z1);
+ for(let i=0;i<6;i++){const t=(i+1)*hh/6;box('lstone',x1,x1+2.4-i*.4,0,t,6,11)}
+ railQ({x:x1+.05,z:z0},{x:x1+.05,z:6},hh,hh+1.05);railQ({x:x1+.05,z:11},{x:x1+.05,z:z1},hh,hh+1.05);
+ for(const zz of [6,11])railQ({x:x1+2.4,z:zz},{x:x1,z:zz},.35,hh+1.05);
+ box('pave',x0,x1,hh,hh+.02,z0,z1);const px=(x0+x1)/2-.5;planter(px,4);planter(px,16)}
+// בין הבניינים (≈13.5 מ'): אבנים משתלבות אפורות + 2 עמודונים, ומאחור גן ילדים
+{const gx0=b1+W/2,gx1=b2-W/2;box('kpave',gx0,gx1,.0,.035,-D/2,D/2+2);
+ for(const x of [-1.6,1.6]){addGeom('bol',new T.CylinderGeometry(.11,.11,.9,14).translate(x,.45,3.5));addGeom('lstone',new T.CylinderGeometry(.115,.115,.08,14).translate(x,.74,3.5))}
+ const zf=-2.2,zb=-D/2;
+ // קירות אבן קרם נמוכים + גדר מוטות כהה + שערים
+ box('cream',gx0,gx0+3.2,0,2.3,zf-.35,zf);box('cream',gx0+4.6,gx0+5.4,0,2.3,zf-.35,zf);box('cream',gx0+5.4,gx1-3.2,0,.75,zf-.35,zf);
+ railQ({x:gx0+5.4,z:zf-.17},{x:gx1-3.2,z:zf-.17},.75,2.25);box('door',gx0+5.4,gx1-3.2,2.2,2.26,zf-.2,zf-.14);
+ railQ({x:gx0+3.2,z:zf-.17},{x:gx0+4.6,z:zf-.17},.05,2.25);box('door',gx0+3.2,gx0+4.6,2.2,2.26,zf-.2,zf-.14);
+ railQ({x:gx1-3.2,z:zf-.17},{x:gx1,z:zf-.17},.05,2.25);box('door',gx1-3.2,gx1,2.2,2.26,zf-.2,zf-.14);
+ for(const x of [gx0+3.2,gx0+4.6,gx1-3.2,gx1-.05])box('door',x-.05,x+.05,0,2.3,zf-.22,zf-.12);
+ box('kgr',gx0,gx1,0,.04,zb,zf-.35);
+ // רשת צל צהובה-ירוקה מתוחה מעל
+ {const y0=5.4,g=new T.PlaneGeometry(gx1-gx0+.4,zf-zb+2.2,8,8);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const u=P.getX(i)/((gx1-gx0)/2),v=P.getZ(i)/((zf-zb+2)/2);P.setY(i,-.55*(1-u*u)*(1-v*v))}g.translate((gx0+gx1)/2,y0,(zf+zb)/2-.6);addGeom('net',g);
+  for(const [x,z] of [[gx0+.2,zf+.6],[gx1-.2,zf+.6]])box('dark',x-.06,x+.06,0,5.5,z-.06,z+.06)}
+ // מתקן משחק: מגדל כחול + משטח צהוב + מגלשה
+ {const px=0,pz=-7;for(const [dx,dz] of [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])box('blu',px+dx-.06,px+dx+.06,0,2.6,pz+dz-.06,pz+dz+.06);
+  box('yel',px-.85,px+.85,1.2,1.3,pz-.85,pz+.85);box('red',px-.95,px+.95,2.6,2.75,pz-.95,pz+.95);box('blu',px-.85,px+.85,1.3,1.9,pz+.8,pz+.86);
+  const s=new T.BoxGeometry(.7,.06,3.2);s.rotateX(-.42);s.translate(px+.2,.65,pz+2.2);addGeom('yel',s);box('grn2',px-3.2,px-2.2,0,.5,pz-1,pz+1)}}
 BKT=null;
+// גדר אתר (בזמן בנייה, רק במציג): פנלי רשת על רגלי בטון לאורך הרחוב והצדדים, שער פתוח מול הכניסה של הבניין הראשי
+if(SUR){BKT='fence';const z=SITE_F-1.2,gx=BNO==1?b1:b2,pan=(a,b)=>{railQ(a,b,.25,2.25,'mesh');const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.round(L/3.5));for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,zz=a.z+(b.z-a.z)*i/n;box('door',x-.03,x+.03,.2,2.3,zz-.03,zz+.03);box('conc',x-.35,x+.35,0,.22,zz-.18,zz+.18)}};
+ pan({x:-XS+1,z},{x:gx-4,z});pan({x:gx+4,z},{x:XS-1,z});for(const s of [-1,1])pan({x:s*(XS-1),z},{x:s*(XS-1),z:ZB+2});
+ box('grn',-XS+1,gx-4,.25,2.25,z-.02,z+.02);box('grn',gx+4,XS-1,.25,2.25,z-.02,z+.02);BKT=null}}
+/* בנייה: במציג — הבניין הראשי במרכז (קבוצות לפי קומה, חיתוך ושלד), השכן סטטי לידו; בהטמעה (apt.html) — שני הבניינים סביב מרכז הרחבה */
+{const sh=EMB?0:(BNO==1?PIT/2:-PIT/2),ob=BNO==1?2:1;
+ if(EMB){setB(1,-PIT/2,'a');buildB();setB(2,PIT/2,'b');buildB()}
+ else{setB(ob,(ob==1?-PIT/2:PIT/2)+sh,'n');buildB();setB(BNO,0,'');buildB()}
+ OX=sh;PFX='';buildSite();setB(BNO,0,'');if(CFG.ph)PH=CFG.ph,RF=PH+1,TOP=yF(RF)}
 
 // ---------- רשתות לקבוצות ----------
 const FG=[],SITE=new T.Group(),FEN=new T.Group(),BLD=new T.Group(),MESHES=[];scene.add(BLD,SITE,FEN);
@@ -203,10 +308,16 @@ for(let f=0;f<=RF;f++){const g=new T.Group();g.userData.f=f;FG.push(g);BLD.add(g
 function mkMesh(k,b){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));
  const m=new T.Mesh(g,M[k]);m.userData.k=k;m.castShadow=!['pave','earth','asph','glass','shop','mesh'].includes(k);m.receiveShadow=true;
  if(k=='rail'||k=='mesh'||k=='rebar'||k=='lat')m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:M[k].map,alphaTest:.5});return m}
-for(const bk in BUF)for(const k in BUF[bk]){const m=mkMesh(k,BUF[bk][k]);if(bk=='site')SITE.add(m);else if(bk=='fence')FEN.add(m);else{FG[+bk].add(m);MESHES.push(m)}}
+/* קבוצות לפי קומה גם לבניין השני / לשני הבניינים בהטמעה (n = השכן במציג, a/b = בניין 1/2 בהטמעה) */
+const BG={};const bgOf=(p,f)=>{const A=BG[p]||(BG[p]=[]);if(!A[f]){const g=new T.Group();g.userData.f=f;g.userData.b=p;A[f]=g;scene.add(g)}return A[f]};
+for(const bk in BUF)for(const k in BUF[bk]){const m=mkMesh(k,BUF[bk][k]);if(bk=='site')SITE.add(m);else if(bk=='fence')FEN.add(m);else if(/^[a-z]\d+$/.test(bk))bgOf(bk[0],+bk.slice(1)).add(m);else{FG[+bk].add(m);MESHES.push(m)}}
 for(const k in BUF)delete BUF[k];
 {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(LEAF.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(LEAF.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(LEAF.u,2));g.setAttribute('color',new T.Float32BufferAttribute(LEAF.c,3));
  const m=new T.Mesh(g,M.leaf);m.castShadow=m.receiveShadow=true;m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:leafT,alphaTest:.45});SITE.add(m)}
+if(EMB){scene.remove(BLD,FEN);const fl=p=>{const A=BG[p]||[];for(let f=0;f<A.length;f++)if(!A[f])bgOf(p,f);return A};
+ return{group:scene,bld:{1:fl('a'),2:fl('b')},site:SITE,mats:M,
+  info:{W,D,GH,FH,PIT,GAP,ph:{1:PHB[1],2:PHB[2]},cx:{1:-PIT/2,2:PIT/2},top:{1:yF(PHB[1]+1)+PG,2:yF(PHB[2]+1)+PG},yF,wc:WC,site:{xs:XS,zb:ZB,front:SITE_F}},
+  dispose(){scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});for(const k in M){const m=M[k];if(m.map)m.map.dispose();m.dispose()}}}}
 // חומרים שקופים לקומות שמעל החיתוך
 const GH_={};function ghost(k){if(!GH_[k]){const m=M[k].clone();m.transparent=true;m.depthWrite=false;GH_[k]=m}return GH_[k]}
 // קבוצה זמנית: שלד בעבודה / קומה פתוחה — נבנית מחדש מהנתונים
@@ -265,11 +376,6 @@ function buildSkel(){clear(SKG);if(!SK)return;const c=SK.cur,fl=SK.fl;let topY=0
 // ---------- קומה פתוחה (חיתוך): התוכנית האמיתית על הרצפה, דירות, לובי ומצב הגמרים ----------
 const DIO=new T.Group();scene.add(DIO);
 let planTex=null;if(CFG.plan){new T.TextureLoader().load(CFG.plan,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=ANI;planTex=t;if(OPEN!=null){buildDio(OPEN);dirty=true}},undefined,()=>{})}
-// אזורים בקומה טיפוסית לפי תוכנית קומה 9 (u ימינה, v למטה, 0..1 על קווי החוץ); חלק העליון של הדף = החזית
-const ZT=[{i:4,r:[[0,.478,0,.288],[0,.316,.288,.76]]},{i:0,r:[[.478,1,0,.25]]},{i:1,r:[[.677,1,.25,.706]]},{i:2,r:[[.538,1,.706,1]]},{i:3,r:[[0,.538,.76,1]]},{i:'L',r:[[.316,.677,.288,.76]]}];
-const CORE=[.367,.614,.285,.709];
-const ZG=[{i:'S',r:[[0,1,0,.32]]},{i:'L',r:[[.35,.65,.32,.7]]},{i:0,r:[[0,.35,.32,1]]},{i:1,r:[[.65,1,.32,1]]}];
-const ZP=[{i:0,r:[[0,.5,0,.4]]},{i:1,r:[[.5,1,0,.4]]},{i:2,r:[[.5,1,.6,1]]},{i:3,r:[[0,.5,.6,1]]},{i:'L',r:[[.25,.75,.4,.6]]}];
 const U2X=u=>(.5-u)*W,V2Z=v=>(.5-v)*D;
 const ZPICK=[];
 function stg(a){const ids=new Set(a&&a.ids||[]);return{blk:ids.has(1),pl:ids.has(7),tl:ids.has(11)||ids.has(12),pt:ids.has(27),al:ids.has(28),kt:ids.has(36),fin:ids.has(48)||ids.has(49)||(a&&a.pc>=100)}}
@@ -425,6 +531,8 @@ return{
  st(){return{open:OPEN,cut:CUT,mode:MODE,sk:SK?{cur:SK.cur}:null,zones:ZPICK.map(m=>m.userData.z),skel:SKG.children.length,frames:FCD.frames||0}},
  destroy(){dead=true;try{RO&&RO.disconnect()}catch(e){}removeEventListener('resize',resize);scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});R.dispose();try{R.forceContextLoss()}catch(e){}MOUNT.innerHTML=''}};
 };
+/* נתונים משותפים (מבט חוץ ב-apt.html, בדיקות) */
+Object.assign(window.FCD,{GAP,DIM,FACP,BLDS,flA,zonesOf,CORE,ZT,ZG,ZP});
 window.FCD.css='.fcd{position:absolute;inset:0;overflow:hidden;font:15px/1.45 Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1f2328;direction:rtl;-webkit-user-select:none;user-select:none;background:#cfd8df}'+
 '.fcd-st{position:absolute;inset:0;touch-action:none}.fcd-st canvas{display:block;width:100%;height:100%}'+
 '.fcd-top{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:2;pointer-events:none}.fcd-top>*{pointer-events:auto}'+
