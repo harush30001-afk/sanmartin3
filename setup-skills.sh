@@ -45,6 +45,9 @@ run npx -y skills add cloudflare/security-audit-skill -g -a claude-code -y
 run claude plugin marketplace add Leonxlnx/taste-skill
 run claude plugin install taste-skill@taste-skill
 
+# 13: graphify (knowledge graph of the code — CLI for the graphify skill in sanmartin3-src/.claude/skills)
+run pip install -q graphifyy
+
 echo
 echo "== Installed skills (~/.claude/skills) =="
 ls "$HOME/.claude/skills"
