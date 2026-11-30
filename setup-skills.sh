@@ -48,6 +48,10 @@ run claude plugin install taste-skill@taste-skill
 # 13: graphify (knowledge graph of the code — CLI for the graphify skill in sanmartin3-src/.claude/skills)
 run pip install -q graphifyy
 
+# 14: claude-bughunter (security review skills; approved by Yahav 30.11)
+run claude plugin marketplace add elementalsouls/Claude-BugHunter
+run claude plugin install claude-bughunter@elementalsouls
+
 echo
 echo "== Installed skills (~/.claude/skills) =="
 ls "$HOME/.claude/skills"
