@@ -157,14 +157,15 @@ function shop(F,u,w,lobby){const y1=lobby?3.9:3.55;fb(F,'dark',u-w/2-.28,u+w/2+.
 const cyl=(k,r,h,x,y,z,ax,seg)=>{const g=new T.CylinderGeometry(r,r,h,seg||12);if(ax=='x')g.rotateZ(Math.PI/2);else if(ax=='z')g.rotateX(Math.PI/2);addGeom(k,g.translate(x,y,z))};
 
 // ---------- הבניין (אותו מחולל לשני הבניינים) ----------
-/* מרפסות פינה — רק בבניין 2, בפינה המזרחית־צפונית (-x, +z) כמו בצילום facade-live-2: מחליפות את עמודת B בחזית ובצד */
-const CNR={w:3.8,d:4.2};
+/* 1043 (יהב 2.12, סימון על צילום): בניין 2 — אין יותר מרפסות פינה (הפינה סגורה כמו הפינה השנייה).
+   במקומן: מרפסות שקועות בצד (-x), במקום עמודת החלונות A+C שליד הפינה: שקועות בקיר, מעקה ברזל שחור בין קיר לקיר, ויטרינה בקיר האחורי. */
+const LG={z0:.85,z1:4.3,d:1.6};
 function setB(b,ox,pfx){CB=b;PH=PHB[b];RF=PH+1;TOP=yF(RF);OX=ox;PFX=pfx;H=1;
  PA=[1,4,5,8,11,12,15].filter(f=>f<PH).concat([PH,RF]);PB=[1,3,6,7,10,13,14,16].filter(f=>f<PH).concat([PH,RF])}
-function buildB(){const cn=CB==2,cx0=-W/2,cx1=-W/2+CNR.w,cz0=D/2-CNR.d,cz1=D/2;
-const inCnr=(F,u)=>cn&&((F.k=='front'&&F.su*u<cx1&&F.su*u>cx0)||(F.k=='left'&&F.su*u>cz0&&F.su*u<cz1));
+function buildB(){const lg=CB==2,lx0=-W/2,lx1=-W/2+LG.d;
+const inCnr=(F,u)=>lg&&F.k=='left'&&F.su*u>LG.z0-.05&&F.su*u<LG.z1+.05;
 box('stone',-W/2,W/2,0,GH,-D/2,D/2);
-if(cn){box('stone',-W/2,-BX,GH,yF(PH),-D/2,cz0);box('stone',cx1,-BX,GH,yF(PH),cz0,D/2)}else box('stone',-W/2,-BX,GH,yF(PH),-D/2,D/2);
+if(lg){box('stone',-W/2,-BX,GH,yF(PH),-D/2,LG.z0);box('stone',-W/2,-BX,GH,yF(PH),LG.z1,D/2);box('stone',lx1,-BX,GH,yF(PH),LG.z0,LG.z1)}else box('stone',-W/2,-BX,GH,yF(PH),-D/2,D/2);
 box('stone',BX,W/2,GH,yF(PH),-D/2,D/2);
 box('stone',-W/2,-PHX,yF(PH),TOP,-D/2,D/2);box('stone',PHX,W/2,yF(PH),TOP,-D/2,D/2);
 box('stone',-BX,BX,GH,yF(PH),-D/2+BD,D/2-BD);
@@ -187,16 +188,17 @@ for(const key in FAC){const F=FAC[key],h=F.half;
   if(key=='front'){shop(F,0,3.6,true);for(const u of P.bal.gnd)shop(F,u,3.0)}else for(const u of P.bal.gnd)win(F,u,1.0,1.6,1.9,{tr:true})
  }else{
   for(const s of [-1,1]){bands(F,s<0?-h-.08:0,s<0?0:h+.08);for(const c of P.side.cols)if(c.t!='C'&&!inCnr(F,s*c.u))column(F,s*c.u,c.t,1,PH+c.to)}
-  fb(F,'dark',-.35,.35,GH+.35,TOP-.15,-.02,.06);for(const c of P.side.cols)if(c.t=='C')for(const s of [-1,1])column(F,s*c.u,'C',1,PH+c.to);
+  fb(F,'dark',-.35,.35,GH+.35,TOP-.15,-.02,.06);for(const c of P.side.cols)if(c.t=='C')for(const s of [-1,1])if(!inCnr(F,s*c.u))column(F,s*c.u,'C',1,PH+c.to);
   if(key=='right')for(const u of P.side.shops)shop(F,u,3.0)}}
-// מרפסות פינה (בניין 2): תקרה בהירה, פס פח כהה בכל קומה, מעקה ברזל שחור בחזית ובצד, דלת זכוכית בשני הקירות הפנימיים
-if(cn){const Ff=FAC.front,Fl=FAC.left;
+// מרפסות שקועות (בניין 2, צד -x): רצפה/תקרה בהירות, פס פח כהה בכל קומה בקו החזית, מעקה ברזל בין קיר לקיר, ויטרינה בקיר האחורי
+if(lg){const Fl=FAC.left,zm=(LG.z0+LG.z1)/2;
  for(let f=1;f<=PH-1;f++){const ys=yF(f);
-  if(f>1)box('plaster',cx0,cx1,ys,ys+.02,cz0,cz1);box('plaster',cx0,cx1,ys+FH-.22,ys+FH-.04,cz0,cz1);
-  box('dark',cx0-.08,cx1,f>1?ys-.3:ys+.04,ys+.45,cz1-.04,cz1+.18);box('dark',cx0-.18,cx0+.04,f>1?ys-.3:ys+.04,ys+.45,cz0,cz1+.18);
-  railQ({x:cx0+.05,z:cz1-.07},{x:cx1-.05,z:cz1-.07},ys+.45,ys+1.5);railQ({x:cx0+.07,z:cz0+.05},{x:cx0+.07,z:cz1-.05},ys+.45,ys+1.5);
-  win(Ff,cx0+CNR.w/2,ys+.04,2.1,2.3,{wo:-CNR.d});win(Fl,cz0+CNR.d/2,ys+.04,2.1,2.3,{wo:-CNR.w})}
- box('dark',cx1-.18,cx1+.1,GH,yF(PH),cz1-.35,cz1+.1);box('dark',cx0-.1,cx0+.35,GH,yF(PH),cz0-.18,cz0+.1)}
+  if(f>1)box('plaster',lx0,lx1,ys,ys+.02,LG.z0,LG.z1);box('plaster',lx0,lx1,ys+FH-.22,ys+FH-.04,LG.z0,LG.z1);
+  box('dark',lx0-.18,lx0+.04,f>1?ys-.3:ys+.04,ys+.45,LG.z0-.08,LG.z1+.08);
+  railQ({x:lx0+.07,z:LG.z0+.02},{x:lx0+.07,z:LG.z1-.02},ys+.45,ys+1.5);
+  win(Fl,zm,ys+.04,LG.z1-LG.z0-.5,2.3,{wo:-LG.d})}   /* ויטרינה לכל רוחב המרפסת, כמו המרפסת הצדדית של 104/109 (יהב) */
+ /* קומת הפנטהאוז: בלי מרפסת שקועה — החלונות של העמודה נשארים */
+ for(const c of FACP.side.cols)if(c.u>LG.z0&&c.u<LG.z1){const t=COL[c.t];win(Fl,c.u,yF(PH)+t.s,t.w,t.h,{tr:c.t=='A'});if(c.t=='A')panel(Fl,c.u,t.w+.1,yF(PH)+.35,yF(PH)+t.s)}}
 // גג: מסגרת בטון (פרגולה), חדר מכונות עם דלת, מערכות הגג לאורך ההיקף הפנימי
 BKT=RF;box('roofm',-W/2+.05,W/2-.05,TOP+.35,TOP+.37,-D/2+.05,D/2-.05);
 {const t=.9,y0=TOP+.35,y1=TOP+PG;
