@@ -145,8 +145,8 @@
   function trafficInit() {
     if (TR || !hero) return; var cv = hero.querySelector('.lxcars'); if (!cv || !cv.getContext) return;
     TR = { cv: cv, ctx: cv.getContext('2d'), img: new Image(), meta: null, cars: [], last: 0, off: D.createElement('canvas') };
-    TR.img.src = ASSET + 'cars.webp?v=1';
-    try { fetch(ASSET + 'cars.json?v=1').then(function (r) { return r.json(); }).then(function (m) { TR.meta = m; trSetup(); trLoop(); }).catch(function () { }); } catch (e) { }
+    TR.img.src = ASSET + 'cars.webp?v=2';
+    try { fetch(ASSET + 'cars.json?v=2').then(function (r) { return r.json(); }).then(function (m) { TR.meta = m; trSetup(); trLoop(); }).catch(function () { }); } catch (e) { }
   }
   function laneAt(tab, x) {
     for (var i = 0; i < tab.length - 1; i++) if (x <= tab[i + 1][0] || i == tab.length - 2) { var a = tab[i], b = tab[i + 1], t = (x - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
