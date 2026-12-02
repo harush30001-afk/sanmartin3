@@ -1,0 +1,107 @@
+/* ===== ערכת תצוגה YH · מזג אוויר / כהה / בהיר (theme.html בלבד) =====
+   שכבת מראה בלבד מעל האפליקציה האמיתית: אותו DOM, אותם כפתורים, אותה לוגיקה.
+   הכל תחת html.lux:not(#lxz):not(#lxy):not(#lxx) — בלי הקובץ הזה (index.html) שום דבר כאן לא פועל.
+   מבנה: (1) צבעי בסיס לכל ערכה  (2) בית: שמיים + בניינים, ברכה על רצועת הקרקע  (3) כהה = היפוך צבעים לכל מה שמתחת לכותרת, תמונות/הדמיות חוזרות לצבעים האמיתיים */
+
+/* ---------- (1) צבעי בסיס ---------- */
+html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-acc:#2F6B4F;--lx-acci:#fff;--lx-bg:#eef0f2;--lx-ink:#1E262E;--lx-mu:#4F5864;--lx-card:#fff;--lx-bd:rgba(36,46,60,.14)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light{--lx-acc:#2E4057;--lx-acci:#fbf7ee;--lx-bg:#F4EFE4;--lx-ink:#26221c;--lx-mu:#5d5444;--lx-card:#fffdf8;--lx-bd:rgba(150,124,80,.30)}
+/* כהה: הצבעים כאן הם "לפני היפוך" — המסנן הופך אותם לרקע כהה חם, טקסט שמנת וזהב */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-acc:#6b4700;--lx-acci:#fefaf4;--lx-bg:#ffffff;--lx-ink:#0d0600;--lx-mu:#564a33;--lx-card:#f6f3ed;--lx-bd:#ddd7cc;--lx-real-bg:#141414}
+
+html.lux:not(#lxz):not(#lxy):not(#lxx).th879,html.lux:not(#lxz):not(#lxy):not(#lxx)[data-theme]{--tx:var(--lx-ink)!important;--mu:var(--lx-mu)!important;--bd:var(--lx-bd)!important;--line:var(--lx-bd)!important;--lb:var(--lx-bd)!important;--card:var(--lx-card)!important;--p:var(--lx-acc)!important;--a:var(--lx-acc)!important;
+ --t9i:var(--lx-ink);--t9m:var(--lx-mu);background:var(--lx-bg)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light.th879{--t9g2:rgba(255,253,248,.92);--t9g3:#fffdf8;--t9i2:#4a4337}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark.th879{--t9g2:rgba(246,243,237,.96);--t9g3:#f6f3ed;--t9i2:#3d3426;background:var(--lx-real-bg)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body{background:transparent}
+/* השמיים הישנים של כותרת הבית — מוחלפים בשמיים החדשים (#luxh) */
+html.lux:not(#lxz):not(#lxy):not(#lxx) #th9bg{display:none!important}
+
+/* ---------- (2) בית: שמיים + בניינים ---------- */
+#luxh{position:absolute;top:0;left:0;right:0;height:var(--lx-h,420px);z-index:-1;pointer-events:none;display:none;overflow:hidden;contain:strict}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home #luxh{display:block}
+#luxh .lxsky{position:absolute;inset:0}
+#luxh .lxfade{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--lx-f0,300px),color-mix(in srgb,var(--lx-fade) 52%,transparent) calc(var(--lx-f0,300px) + 18px),color-mix(in srgb,var(--lx-fade) 80%,transparent) calc(var(--lx-f0,300px) + 40px),color-mix(in srgb,var(--lx-fade) 94%,transparent) calc(var(--lx-f0,300px) + 64px),var(--lx-fade) calc(100% - 4px))}
+#luxh .lxtop{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 70px);background:linear-gradient(180deg,rgba(6,10,18,.26),rgba(6,10,18,0))}
+html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-fade:var(--lx-bg)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-fade:var(--lx-real-bg)}
+/* הכדור של העוזר (ציור בלבד; הנגיעה נשארת על הכפתור האמיתי #ast9lg) */
+#luxh .lxball{position:absolute;width:40px;height:40px;left:0;top:0;transform-origin:50% 60%;will-change:transform}
+#luxh .lxbsh{position:absolute;width:26px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.38),rgba(0,0,0,0));left:0;top:0}
+
+/* כותרת הבית: הברכה, התאריך ומזג האוויר יושבים על רצועת הקרקע — תמיד מתחת לבסיס הבניינים (החישוב ב-lux.js) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);justify-items:center;align-items:center;row-gap:0;column-gap:8px;
+ padding:var(--lx-pt,300px) 2px 6px!important;margin:0!important;min-height:0!important;background:none!important;position:relative;text-align:center}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child{display:contents!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child>:not(.wxline){grid-column:1/-1!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h h2{grid-column:1/-1!important;margin:0;font-size:29px;line-height:1.15;font-weight:800;letter-spacing:-.2px;color:var(--lx-gink)!important;-webkit-text-fill-color:var(--lx-gink);text-shadow:var(--lx-gsh);text-align:center;max-width:100%}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .crsub{grid-column:1/-1!important;margin:0!important;padding:5px 0 3px!important;font-size:14.5px;font-weight:600;color:var(--lx-gmu)!important;-webkit-text-fill-color:var(--lx-gmu);opacity:1!important;text-shadow:var(--lx-gsh2);text-align:center;min-height:30px;box-sizing:border-box}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline{grid-column:2!important;grid-row:3!important;align-self:center!important;width:auto;margin:0;padding:0 2px;border:0;min-height:40px;justify-content:center;color:var(--lx-gink)!important;font-size:14px;text-shadow:var(--lx-gsh2);background:none!important;box-shadow:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline b{color:var(--lx-gink)!important;font-size:14.5px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline .wxn{display:inline!important;color:var(--lx-gink)!important;opacity:1}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline .wxi{display:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9lc{display:contents!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9lc>y-l,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>y-l{display:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9{grid-column:3!important;grid-row:3!important;position:static!important;transform:none!important;left:auto!important;top:auto!important;min-height:40px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9 i{background:var(--lx-pill)!important;color:var(--lx-pilli)!important;border:1px solid var(--lx-pillb)!important;font:700 12px Heebo,system-ui,sans-serif;padding:4px 10px;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9 b{color:var(--lx-pilln)!important}
+/* תוספות שתפקידים מסוימים מוסיפים לכותרת (שורת תפקיד וכו') — שורה מלאה, ממורכזת */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>:not(div:first-child):not(.ast9lc):not(y-l){grid-column:1/-1!important}
+/* כפתור העוזר האמיתי: נשאר במקומו בעץ, עובר לפינה העליונה מעל השמיים; הציור — הכדור ב-#luxh */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg{position:absolute!important;top:var(--lx-ctop,14px);right:6px;left:auto;width:48px!important;height:48px!important;margin:0!important;z-index:3}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg .ast9in{visibility:hidden!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9cap{position:absolute!important;top:calc(var(--lx-ctop,14px) + 54px);right:6px;left:auto}
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.ast9v).lux-home body #main .crhd2.ast9h #ast9lg .aring{opacity:0!important}
+/* גלגל ההגדרות: חשוף, ליד הכדור */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .top{left:auto!important;right:62px!important;top:calc(var(--lx-ctopv,14px) + 2px)!important;width:44px;height:44px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .gearb{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff!important;opacity:1!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .gearb svg{width:24px;height:24px}
+
+/* מחוץ לבית: הגלגל על רקע הדף (לא על שמיים) */
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body header .top .gearb{background:var(--lx-card)!important;border:1px solid var(--lx-bd)!important;color:var(--lx-ink)!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body header .top .gearb *{color:var(--lx-ink)!important;-webkit-text-fill-color:var(--lx-ink)!important;filter:none!important}
+
+/* צבעי הברכה על רצועת הקרקע */
+html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-gink:#1E262E;--lx-gmu:#3d4650;--lx-gsh:0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(238,240,242,.9);--lx-gsh2:0 0 10px rgba(238,240,242,.95);--lx-pill:rgba(255,255,255,.78);--lx-pilli:#1E262E;--lx-pillb:rgba(47,107,79,.55);--lx-pilln:#2F6B4F}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light{--lx-gink:#1f1b15;--lx-gmu:#4d463a;--lx-gsh:0 1px 0 rgba(255,255,255,.5),0 0 14px rgba(244,239,228,.95);--lx-gsh2:0 0 10px rgba(244,239,228,.95);--lx-pill:rgba(251,248,241,.85);--lx-pilli:#2a2620;--lx-pillb:#a68b55;--lx-pilln:#7a5a1c}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-gink:#fbf7ee;--lx-gmu:#d9d1c1;--lx-gsh:0 2px 12px rgba(0,0,0,.75);--lx-gsh2:0 1px 8px rgba(0,0,0,.8);--lx-pill:rgba(20,20,20,.6);--lx-pilli:#f3ead6;--lx-pillb:#a8894f;--lx-pilln:#e3c98d}
+
+/* בית מתחת לשמיים: לשוניות התפקיד וכפתור "ליקוי חדש" על רקע הדף (לא על השמיים) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home #main .colwrap{margin-top:4px}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar{background:var(--lx-card)!important;border:1px solid var(--lx-bd)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar button{-webkit-text-fill-color:var(--lx-mu)!important;color:var(--lx-mu)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar button.on{background:var(--lx-acc)!important;color:var(--lx-acci)!important;-webkit-text-fill-color:var(--lx-acci)!important;box-shadow:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar button.on *{color:var(--lx-acci)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main .btn.pr.hm4n{background:var(--lx-acc)!important;color:var(--lx-acci)!important;-webkit-text-fill-color:var(--lx-acci)!important;text-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 6px 16px -6px rgba(20,24,30,.35)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light body #main .btn.pr.hm4n{background:linear-gradient(180deg,#3d5574,#2E4057)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main .btn.pr.hm4n::before{color:var(--lx-acc)!important;-webkit-text-fill-color:var(--lx-acc)!important;background:var(--lx-acci)!important;border-color:var(--lx-acci)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .hmt,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .crt3,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .crb,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .hmsum{border-color:rgba(168,140,90,.32)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .hmt small{color:var(--lx-acc)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .hmt small{color:#2E4057!important}
+
+/* ---------- (3) כהה: היפוך צבעים לכל המסך חוץ מהשמיים והכותרת ----------
+   מסנן על כל ילד של body (לא על html — כך אלמנטים קבועים (fixed) נשארים במקומם בכל הדפדפנים).
+   תמונות, וידאו, קנבס, iframe (הדמיות) ורקעי תמונה — מסנן הפוך, כך שהם בצבעים האמיתיים. */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{color-scheme:dark}
+
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark :is(body>:not(#main):not(#ast9root):not(script):not(style):not(#luxh):not(#th9bg):not(#prvbar):not(#qdm):not(#dz):not(#sh):not(header),html:not(.lux-home) body>header,#qdm>*,#dz>*,#sh>*,#ast9root>*,#main>:not(.crw),#main>.crw>:not(.crhd2)){filter:invert(.92) hue-rotate(180deg)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark :is(body>:not(#main):not(#ast9root):not(script):not(style):not(#luxh):not(#th9bg):not(#prvbar):not(#qdm):not(#dz):not(#sh):not(header),html:not(.lux-home) body>header,#qdm>*,#dz>*,#sh>*,#ast9root>*,#main>:not(.crw),#main>.crw>:not(.crhd2)) :is(img,video,canvas,iframe,picture,[style*="url("]),
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark :is(body>:not(#main):not(#ast9root):not(script):not(style):not(#luxh):not(#th9bg):not(#prvbar):not(#qdm):not(#dz):not(#sh):not(header),html:not(.lux-home) body>header,#qdm>*,#dz>*,#sh>*,#ast9root>*,#main>:not(.crw),#main>.crw>:not(.crhd2)):is(img,video,canvas,iframe,[style*="url("]){filter:hue-rotate(-180deg) invert(1) contrast(1.0869565)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark :is(img,video,canvas,iframe,picture,[style*="url("]) :is(img,video,canvas,iframe,picture,[style*="url("]){filter:none}
+/* זכוכית (backdrop-filter) בתוך שכבה הפוכה הייתה הופכת גם את מה שמאחוריה — רקע אטום במקום.
+   השכבות עצמן (גיליון, ליקוי חדש, תיקייה) לא הפוכות: הרקע המטושטש שלהן נשאר אמיתי וכהה, ורק התוכן שבתוכן הפוך */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark :is(body>:not(#main):not(#ast9root):not(script):not(style):not(#luxh):not(#th9bg):not(#prvbar):not(#qdm):not(#dz):not(#sh):not(header),html:not(.lux-home) body>header,#qdm>*,#dz>*,#sh>*,#ast9root>*,#main>:not(.crw),#main>.crw>:not(.crhd2)),
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark :is(body>:not(#main):not(#ast9root):not(script):not(style):not(#luxh):not(#th9bg):not(#prvbar):not(#qdm):not(#dz):not(#sh):not(header),html:not(.lux-home) body>header,#qdm>*,#dz>*,#sh>*,#ast9root>*,#main>:not(.crw),#main>.crw>:not(.crhd2)) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .nav{background:#fbfaf7!important}
+@media (prefers-reduced-motion:reduce){#luxh .lxball{animation:none!important}}
+/* כהה: כפתורי וואטסאפ נשארים ירוקים (ירוק = רק וואטסאפ) — צבעים "לפני היפוך" שיוצאים #2a7a55→#1F6B4A עם טקסט בהיר */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body .btn.wa{background:linear-gradient(180deg,#56b589,#6ac49d)!important;color:#000!important;-webkit-text-fill-color:#000!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body .btn.wa *{color:#000!important;fill:currentColor}
+/* כהה: הגיליון אטום (בלי זכוכית שקופה שמראה את מה שמאחור), רקע מאחורי הגיליון כהה */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #sh.sh{background:rgba(8,8,8,.5)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #sh #shc{background:#fbfaf7!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #shc .hd{background:#fbfaf7!important}
+/* כהה: מסכי שכבה (ליקוי חדש, תיקיית ליקויים) — בלי טשטוש, רקע כמעט אטום במקום (כדי שהבית לא ייראה מבעד) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#qdm,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#dz{background:rgba(14,13,12,.62)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#qdm .qdbx,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#dz .dzin{background:#fbfaf7!important}
