@@ -144,7 +144,7 @@
     clear: P({}),
     partly: P({ cover: .42, cir: .3 }),
     cloudy: P({ cover: .7, dens: 1.0, thick: 1.5, dark: .32, cir: .05, wind: .3, birds: .25, over: .15, spd: 1.1, lit: .12 }),
-    drizzle: P({ cover: .4, dens: 1.0, thick: 1.4, dark: .22, cir: .15, rain: .45, fine: 1, wet: .25, lens: .2, wind: .22, birds: 0, over: 0, spd: 1.1, lit: 0 }),
+    drizzle: P({ cover: .4, dens: 1.0, thick: 1.4, dark: .22, cir: .15, rain: .24, fine: 1, wet: .2, lens: .06, wind: .22, birds: 0, over: 0, spd: 1.1, lit: 0 }),
     rain: P({ cover: .97, dens: 1.9, thick: 2.6, dark: .78, cir: 0, rain: .9, wet: 1, lens: .75, wind: .45, birds: 0, over: .9, spd: 1.35, lit: .35 }),
     storm: P({ cover: 1, dens: 2.4, thick: 5.5, dark: .95, cir: 0, rain: 1, wet: 1, lens: .85, storm: 1, wind: .7, birds: 0, over: .95, spd: 1.6, lit: .45 }),
     wind: P({ cover: .26, dens: .95, thick: 1.2, cir: .22, wind: 1, dust: .55, birds: .15, spd: 2.6 }),
@@ -450,6 +450,11 @@
     '  float fr=0.25+0.35*wetK;',
     '  col=mix(col,refl*0.9+col*0.25,glass*fr*(1.0-uNightK*0.6));',
     '  col+=glass*uSunCol*pow(lam,10.0)*1.6*sh*(1.0-uOver);',
+    // יהב: בגשם/סערה ביום הבניינים לא "אפורים חלביים" — ניגודיות ורוויה של החזית נשמרות (האור שטוח, הצבעים לא)
+    '  float ovk=uOver*(1.0-ground)*(1.0-uNightK);',
+    '  float lm=dot(col,vec3(0.2126,0.7152,0.0722)),mid=dot(lightc,vec3(0.2126,0.7152,0.0722))*0.42;',
+    '  vec3 cc=max(vec3(mid)+(col-vec3(mid))*1.45,vec3(0.0));cc=mix(vec3(dot(cc,vec3(0.2126,0.7152,0.0722))),cc,1.3);',
+    '  col=mix(col,cc*0.92,ovk*0.85);',
     // night windows: per-window cells switch on one by one through twilight
     '  vec2 cell=floor(mirrorU(uv)*vec2(89.4,56.1));',
     '  float rr=h12(cell),ri=h12(cell+19.3);',
@@ -488,7 +493,7 @@
     '  }',
     // haze / distance fog
     '  float bld=1.0-ground;',   // יהב: בגשם הבניינים נשארים חדים — ערפל רק קצת עליהם, הרבה ברקע
-    '  float fog=clamp(uHaze*(0.32+0.6*far)+(uRain*0.35*far*smoothstep(0.05,0.5,uOver)+uOver*0.15*far)*mix(1.0,0.1,bld*step(far,0.75)),0.0,0.85);',
+    '  float fog=clamp(uHaze*(0.32+0.6*far)+(uRain*0.35*far*smoothstep(0.05,0.5,uOver)+uOver*0.15*far)*mix(1.0,0.1,bld),0.0,0.85);',
     '  float hn=fbm2(uv*vec2(3.0,1.4)+vec2(uTime*0.03,0.0));',
     '  col=mix(col,uHazeCol,fog*(0.7+0.6*hn));',
     '  if(uDbg>0.5){gl_FragColor=vec4(lam,m1.r,glass,b.a);return;}',
@@ -592,9 +597,9 @@
     '    float a=0.0;',
     '    a+=rainLayer(p,mix(26.0,14.0,fine),mix(1500.0,520.0,fine),mix(0.85,0.6,fine),mix(1.6,1.0,fine),0.28*uRain,1.0)*0.55;',
     '    a+=rainLayer(p,mix(15.0,9.0,fine),mix(1150.0,420.0,fine),mix(0.9,0.5,fine),mix(1.0,0.8,fine),0.35*uRain,2.0)*0.45;',
-    '    a+=rainLayer(p,mix(9.0,6.0,fine),mix(850.0,330.0,fine),mix(0.95,0.3,fine),0.7,0.42*uRain,3.0)*0.35;',
-    '    a+=rainLayer(p+vec2(13.0,0.0),mix(5.0,4.0,fine),mix(600.0,260.0,fine),0.8,0.55,0.45*uRain,4.0)*0.22;',
-    '    float ak=clamp(a*1.1,0.0,1.0);c=mix(c,uRainCol,ak*mix(0.5,0.8,fine));c*=1.0-ak*0.22*fine;',
+    '    a+=rainLayer(p,mix(9.0,6.0,fine),mix(850.0,330.0,fine),mix(0.95,0.3,fine),0.7,0.42*uRain,3.0)*0.22;',
+    '    a+=rainLayer(p+vec2(13.0,0.0),mix(5.0,4.0,fine),mix(600.0,260.0,fine),0.8,0.55,0.45*uRain,4.0)*0.1;',
+    '    float ak=clamp(a,0.0,1.0);ak=ak*ak*(3.0-2.0*ak);c=mix(c,uRainCol,ak*mix(0.42,0.7,fine));c*=1.0-ak*0.22*fine;',
     '    c=mix(c,uRainCol*0.95,uRain*0.02*(1.0-fine*0.5));',
     '  }',
     '  c+=vec3(0.55,0.6,0.75)*uFlash*0.04;',
