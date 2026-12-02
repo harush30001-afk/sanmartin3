@@ -27,6 +27,7 @@ html.lux:not(#lxz):not(#lxy):not(#lxx) #th9bg{display:none!important}
 #luxh{position:absolute;top:0;left:0;right:0;height:var(--lx-h,420px);z-index:-1;pointer-events:none;display:none;overflow:hidden;contain:strict;transform:translateZ(0)}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home #luxh{display:block}
 #luxh .lxsky{position:absolute;inset:0}
+#luxh .lxcars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #luxh .lxfade{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
  background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--lx-f0,300px),color-mix(in srgb,var(--lx-fade) 52%,transparent) calc(var(--lx-f0,300px) + 18px),color-mix(in srgb,var(--lx-fade) 80%,transparent) calc(var(--lx-f0,300px) + 40px),color-mix(in srgb,var(--lx-fade) 94%,transparent) calc(var(--lx-f0,300px) + 64px),var(--lx-fade) calc(100% - 4px))}
 #luxh .lxtop{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 70px);background:linear-gradient(180deg,rgba(6,10,18,.26),rgba(6,10,18,0))}
@@ -80,6 +81,9 @@ html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .gearb svg{width:24px;hei
 /* מחוץ לבית: הגלגל על רקע הדף (לא על שמיים) */
 html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body header .top .gearb{background:var(--lx-card)!important;border:1px solid var(--lx-bd)!important;color:var(--lx-ink)!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body header .top .gearb *{color:var(--lx-ink)!important;-webkit-text-fill-color:var(--lx-ink)!important;filter:none!important}
+
+/* מחוץ לבית: הכותרת הדביקה (גלגל + "בית › ...") מקבלת רקע של הדף — אחרת בגלילה הכותרת הגדולה עוברת מתחתיה ונראית כפולה (יהב 2.12, יומן עבודה) */
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body>header{background:var(--lx-bg)!important;box-shadow:0 1px 0 var(--lx-bd)}
 
 /* צבעי הברכה על רצועת הקרקע */
 html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-gink:#1E262E;--lx-gmu:#3d4650;--lx-gsh:0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(238,240,242,.9);--lx-gsh2:0 0 10px rgba(238,240,242,.95);--lx-pill:rgba(255,255,255,.78);--lx-pilli:#1E262E;--lx-pillb:rgba(47,107,79,.55);--lx-pilln:#2F6B4F}

@@ -21,8 +21,8 @@
   var LIGHTS = lsGet('lux_lt') !== '0';
   var AST = (location.search.match(/[?&]ast=([1-5])\b/) || [])[1]; if (AST) lsSet('lux_ast', AST); else AST = /^[1-5]$/.test(lsGet('lux_ast') || '') ? lsGet('lux_ast') : '3';   /* יהב 2.12: הקסדה */     // דמות העוזר — רק בתצוגה המקדימה
   var RM = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var AR = 2340 / 2520, ROOF = 0.207, BASE = 0.70, HORIZON = 0.571, FOCUSX = 0.487;   // מידות תמונת הבניינים (bld.webp)
-  var ZOOM = 1.16;                                                                     // "זום קטן" על הבניינים (יהב 2.12, כמו בבחירת הזווית)
+  var AR = 2340 / 2520, ROOF = 0.083, BASE = 0.79, HORIZON = 0.5675, FOCUSX = 0.485;   // מידות תמונת הבניינים (bld.webp, hero2: זום מתחילת החומה + כביש). BASE = מתחת לכביש — הברכה לא על המכוניות
+  var ZOOM = 1.0;                                                                      // "זום קטן" על הבניינים (יהב 2.12, כמו בבחירת הזווית)
   var ASSET = (function () { var s = D.currentScript && D.currentScript.src || ''; return s ? s.replace(/[^/]*$/, '') : 'lux/'; })();
 
   function applyTheme() {
@@ -45,7 +45,7 @@
   }
   function makeHero() {
     hero = D.createElement('div'); hero.id = 'luxh'; hero.setAttribute('aria-hidden', 'true');
-    hero.innerHTML = '<div class="lxsky"></div><div class="lxtop"></div><div class="lxfade"></div><div class="lxch" data-c="' + AST + '"><i class="lxring"></i>' + CHAR[AST] + '</div>';
+    hero.innerHTML = '<div class="lxsky"></div><canvas class="lxcars"></canvas><div class="lxtop"></div><div class="lxfade"></div><div class="lxch" data-c="' + AST + '"><i class="lxring"></i>' + CHAR[AST] + '</div>';
     var bg = D.getElementById('th9bg'); if (bg && bg.parentNode === D.body) D.body.insertBefore(hero, bg); else D.body.insertBefore(hero, D.body.firstChild);
     charInit();
   }
@@ -58,11 +58,11 @@
     if (eng || !W.LUXWX) return;
     var P = project();
     eng = W.LUXWX.mount(hero.querySelector('.lxsky'), {
-      building: ASSET + 'bld.webp?v=1', buildingMask: ASSET + 'mask.webp?v=1', trees: ASSET + 'trees.webp?v=1',
+      building: ASSET + 'bld.webp?v=2', buildingMask: ASSET + 'mask.webp?v=2', trees: ASSET + 'trees.webp?v=2',
       frame: { horizon: HORIZON, base: BASE, edge: [.02, .98, .62, .62], focusX: FOCUSX, scale: 1, fitWidth: false, horizonAt: .6 },
       lat: P.lat, lon: P.lon, tz: P.tz, state: 'auto', lang: 'he', maxDpr: 2, cloudSpeed: 1.4, lights: LIGHTS
     });
-    W.__lux = W.__lux || {}; W.__lux.eng = eng; throttle();
+    W.__lux = W.__lux || {}; W.__lux.eng = eng; throttle(); trafficInit();
     syncWeather(); setInterval(syncWeather, 60000); setInterval(adapt, 2500);
   }
   var wxSig = '';
@@ -135,6 +135,87 @@
   }
   var lay = 0;
   function schedule() { if (lay) return; lay = requestAnimationFrame(function () { lay = 0; try { layout(); } catch (e) { } try { prefsSkin(); } catch (e) { } }); }
+
+
+  /* ---------- תנועה ברחוב (יהב 2.12): מכוניות מבלנדר שנוסעות בשני הנתיבים + פנסי רחוב ופנסי מכוניות בלילה ----------
+     cars.webp = 6 מכוניות × 3 מקומות לאורך הכביש (רינדור Cycles מאותה מצלמה של bld.webp, עם הצל על האספלט); cars.json = מיקומים בתמונה.
+     גשם = נוסעות לאט יותר · לילה = מוחשכות + פנסים · "הפחתת תנועה" = חונות · מסך מוסתר/העוזר פתוח = עוצר. */
+  var TR = null;
+  function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function trafficInit() {
+    if (TR || !hero) return; var cv = hero.querySelector('.lxcars'); if (!cv || !cv.getContext) return;
+    TR = { cv: cv, ctx: cv.getContext('2d'), img: new Image(), meta: null, cars: [], last: 0, off: D.createElement('canvas') };
+    TR.img.src = ASSET + 'cars.webp?v=1';
+    try { fetch(ASSET + 'cars.json?v=1').then(function (r) { return r.json(); }).then(function (m) { TR.meta = m; trSetup(); trLoop(); }).catch(function () { }); } catch (e) { }
+  }
+  function laneAt(tab, x) {
+    for (var i = 0; i < tab.length - 1; i++) if (x <= tab[i + 1][0] || i == tab.length - 2) { var a = tab[i], b = tab[i + 1], t = (x - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+    return [tab[0][1], tab[0][2]];
+  }
+  var XMIN = -32, XMAX = 54;
+  function trSetup() {
+    var m = TR.meta, by = {};
+    m.sp.forEach(function (s) { (by[s.c] = by[s.c] || []).push(s); });
+    var lanes = {};
+    Object.keys(by).forEach(function (c) { var R = by[c].sort(function (a, b) { return a.x - b.x; }); var l = String(R[0].l); (lanes[l] = lanes[l] || []).push({ refs: R, d: R[0].d, lane: l }); });
+    Object.keys(lanes).forEach(function (l, li) {
+      var L = lanes[l], v = li ? 9.5 : 11.5;
+      L.forEach(function (c, k) { c.v = v; c.x = XMIN + (k + 0.15 + Math.random() * 0.3) / L.length * (XMAX - XMIN); TR.cars.push(c); });
+    });
+    TR.cars.sort(function (a, b) { return laneAt(m.lanes[a.lane], 10)[1] - laneAt(m.lanes[b.lane], 10)[1]; });   // הנתיב הרחוק קודם
+  }
+  function trStep(dt) {
+    var rain = eng && eng.p ? Math.min(1, (eng.p.rain || 0) * 1.5) : 0;
+    TR.cars.forEach(function (c) {
+      c.x += c.d * c.v * (1 - 0.35 * rain) * dt;
+      if (c.d > 0 && c.x > XMAX) c.x = XMIN - Math.random() * 14;
+      if (c.d < 0 && c.x < XMIN) c.x = XMAX + Math.random() * 14;
+    });
+  }
+  function trDraw() {
+    var m = TR.meta, im = eng && eng.img; if (!m || !im || !TR.img.complete || !TR.img.naturalWidth) return;
+    var cv = TR.cv, r = cv.getBoundingClientRect(), dpr = Math.min(2, W.devicePixelRatio || 1), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var g = TR.ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    var k = im.w / m.W, X = function (px) { return im.x + px * k; }, Y = function (py) { return im.y + py * k; };
+    var el = eng.sunS ? eng.sunS.el : 30, night = 1 - sm(-14, -3, el), shade = Math.min(0.85, 0.8 * (1 - sm(-8, 5, el)) + 0.25 * ((eng.p && eng.p.dark) || 0));
+    // פנסי רחוב: הילה חמה בראש העמוד + שלולית אור על המדרכה
+    if (night > 0.03) m.lamps.forEach(function (L) {
+      var x = X(L[0]), y = Y(L[1]), R = 42 * k, gr = g.createRadialGradient(x, y, 0, x, y, R);
+      gr.addColorStop(0, 'rgba(255,226,170,' + (0.85 * night) + ')'); gr.addColorStop(0.25, 'rgba(255,205,140,' + (0.35 * night) + ')'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+      g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+      var py = y + 150 * k, P = g.createRadialGradient(x, py, 0, x, py, 130 * k); P.addColorStop(0, 'rgba(255,214,150,' + (0.28 * night) + ')'); P.addColorStop(1, 'rgba(255,214,150,0)');
+      g.save(); g.translate(x, py); g.scale(1, 0.28); g.translate(-x, -py); g.fillStyle = P; g.fillRect(x - 130 * k, py - 130 * k, 260 * k, 260 * k); g.restore();
+    });
+    TR.cars.forEach(function (c) {
+      var R = c.refs, i = 0; for (var j = 1; j < R.length; j++) if (Math.abs(R[j].x - c.x) < Math.abs(R[i].x - c.x)) i = j;
+      var s0 = R[i], lo = R[0], hi = R[R.length - 1], t = Math.max(0, Math.min(1, (c.x - lo.x) / (hi.x - lo.x)));
+      var wI = lo.a[2] + (hi.a[2] - lo.a[2]) * t, sc = wI / s0.a[2], tab = m.lanes[c.lane];
+      var p0 = laneAt(tab, s0.x), p1 = laneAt(tab, c.x);
+      var dx = p1[0] + (s0.p[0] - p0[0]) * sc, dy = p1[1] + (s0.p[1] - p0[1]) * sc, dw = s0.a[2] * sc, dh = s0.a[3] * sc;
+      var sx = X(dx), sy = Y(dy), sw = dw * k, sh = dh * k; if (sx > r.width + 20 || sx + sw < -20) return;
+      if (shade > 0.02) {
+        var o = TR.off, oc = o.getContext('2d'); o.width = Math.max(1, Math.ceil(sw * dpr)); o.height = Math.max(1, Math.ceil(sh * dpr));
+        oc.drawImage(TR.img, s0.a[0], s0.a[1], s0.a[2], s0.a[3], 0, 0, o.width, o.height);
+        oc.globalCompositeOperation = 'source-atop'; oc.fillStyle = 'rgba(8,12,26,' + shade + ')'; oc.fillRect(0, 0, o.width, o.height); oc.globalCompositeOperation = 'source-over';
+        g.drawImage(o, sx, sy, sw, sh);
+      } else g.drawImage(TR.img, s0.a[0], s0.a[1], s0.a[2], s0.a[3], sx, sy, sw, sh);
+      if (night > 0.03) {   // פנסים: לבן קדימה + אלומה על הכביש, אדום מאחור
+        var cx = sx + sw / 2, half = sw / 1.9 / 2, ly = sy + sh * 0.84 / 1.9 + sh * 0.25 / 1.9, fx = cx + c.d * half * 0.96, bx = cx - c.d * half * 0.96;
+        var hr = sw * 0.16, hg = g.createRadialGradient(fx, ly, 0, fx, ly, hr); hg.addColorStop(0, 'rgba(255,248,232,' + night + ')'); hg.addColorStop(0.3, 'rgba(255,240,210,' + (0.45 * night) + ')'); hg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = hg; g.fillRect(fx - hr, ly - hr, 2 * hr, 2 * hr);
+        var bmx = fx + c.d * sw * 0.45, bm = g.createRadialGradient(bmx, ly + sh * 0.18, 0, bmx, ly + sh * 0.18, sw * 0.5); bm.addColorStop(0, 'rgba(255,240,210,' + (0.22 * night) + ')'); bm.addColorStop(1, 'rgba(255,240,210,0)');
+        g.save(); g.translate(bmx, ly + sh * 0.18); g.scale(1, 0.25); g.translate(-bmx, -(ly + sh * 0.18)); g.fillStyle = bm; g.fillRect(bmx - sw * 0.5, ly + sh * 0.18 - sw * 0.5, sw, sw); g.restore();
+        var tg = g.createRadialGradient(bx, ly, 0, bx, ly, sw * 0.07); tg.addColorStop(0, 'rgba(255,50,40,' + (0.85 * night) + ')'); tg.addColorStop(1, 'rgba(255,50,40,0)'); g.fillStyle = tg; g.fillRect(bx - sw * 0.07, ly - sw * 0.07, sw * 0.14, sw * 0.14);
+      }
+    });
+  }
+  function trLoop() {
+    var busy = D.hidden || !H.classList.contains('lux-home') || astBusy() || (eng && eng._cov);
+    var now = performance.now(), dt = TR.last ? Math.min(0.1, (now - TR.last) / 1000) : 0; TR.last = now;
+    if (!busy) { if (!RM) trStep(dt); trDraw(); }
+    if (busy || RM) { TR.last = 0; setTimeout(function () { requestAnimationFrame(trLoop); }, busy ? 600 : 1000); }
+    else setTimeout(function () { requestAnimationFrame(trLoop); }, 30);   // ≈30 פריימים בשנייה — מספיק לתנועה רכה, חוסך סוללה
+  }
 
   /* ---------- העוזר: שלוש דמויות (SVG — חד בכל רזולוציה, כמעט בלי מעבד) ---------- */
   /* 5 דמויות (סקיצה sketches/sk-assistant-5.html, 2.12 ערב) — ?ast=1..5; בלי זהב */
