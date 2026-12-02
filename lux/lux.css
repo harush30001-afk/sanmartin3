@@ -35,6 +35,8 @@ html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-fade:var(--lx-real-bg)}
 /* דמות העוזר (ציור בלבד; הנגיעה נשארת על הכפתור האמיתי #ast9lg) */
 #luxh .lxch{position:absolute;width:56px;height:56px;left:0;top:0}
 #luxh .lxch .lxsv{width:56px;height:56px;display:block;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28));transform-origin:50% 90%}
+#luxh .lxch .lx3d{position:relative;width:56px;height:56px}
+#luxh .lxch .lx3d img,#luxh .lxch .lx3d svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #luxh .lxch .lxey,#luxh .lxch .lxmo{transform-box:fill-box;transform-origin:50% 50%}
 #luxh .lxch .lxring{position:absolute;inset:2px;border-radius:50%;border:2px solid rgba(255,255,255,.85);opacity:0;pointer-events:none}
 #luxh .lxch[data-c="1"] .lxring{border-color:#ffffff}
