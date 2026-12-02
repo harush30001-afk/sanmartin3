@@ -487,7 +487,8 @@
     '    col+=vec3(0.8,0.85,0.9)*spl*uRain*ground*0.5*(uAmb.g*2.0+0.2);',
     '  }',
     // haze / distance fog
-    '  float fog=clamp(uHaze*(0.32+0.6*far)+uRain*0.35*far*smoothstep(0.05,0.5,uOver)+uOver*0.15*far,0.0,0.85);',
+    '  float bld=1.0-ground;',   // יהב: בגשם הבניינים נשארים חדים — ערפל רק קצת עליהם, הרבה ברקע
+    '  float fog=clamp(uHaze*(0.32+0.6*far)+(uRain*0.35*far*smoothstep(0.05,0.5,uOver)+uOver*0.15*far)*mix(1.0,0.1,bld*step(far,0.75)),0.0,0.85);',
     '  float hn=fbm2(uv*vec2(3.0,1.4)+vec2(uTime*0.03,0.0));',
     '  col=mix(col,uHazeCol,fog*(0.7+0.6*hn));',
     '  if(uDbg>0.5){gl_FragColor=vec4(lam,m1.r,glass,b.a);return;}',
@@ -593,8 +594,8 @@
     '    a+=rainLayer(p,mix(15.0,9.0,fine),mix(1150.0,420.0,fine),mix(0.9,0.5,fine),mix(1.0,0.8,fine),0.35*uRain,2.0)*0.45;',
     '    a+=rainLayer(p,mix(9.0,6.0,fine),mix(850.0,330.0,fine),mix(0.95,0.3,fine),0.7,0.42*uRain,3.0)*0.35;',
     '    a+=rainLayer(p+vec2(13.0,0.0),mix(5.0,4.0,fine),mix(600.0,260.0,fine),0.8,0.55,0.45*uRain,4.0)*0.22;',
-    '    float ak=clamp(a*1.35,0.0,1.0);c=mix(c,uRainCol,ak*mix(0.62,0.85,fine));c*=1.0-ak*0.22*fine;',
-    '    c=mix(c,uRainCol*0.95,uRain*0.06*(1.0-fine*0.5));',
+    '    float ak=clamp(a*1.1,0.0,1.0);c=mix(c,uRainCol,ak*mix(0.5,0.8,fine));c*=1.0-ak*0.22*fine;',
+    '    c=mix(c,uRainCol*0.95,uRain*0.02*(1.0-fine*0.5));',
     '  }',
     '  c+=vec3(0.55,0.6,0.75)*uFlash*0.04;',
     // grade
@@ -1169,8 +1170,8 @@
     gl.uniform1f(u.uDust, p.dust * day01 + p.dust * 0.3 * (1 - day01)); gl.uniform1f(u.uHaze, haze); gl.uniform3fv(u.uHazeCol, [Math.pow(hazeCol[0], 0.45), Math.pow(hazeCol[1], 0.45), Math.pow(hazeCol[2], 0.45)]);
     gl.uniform1f(u.uLeaves, smooth(0.5, 0.9, p.wind)); gl.uniform1f(u.uNightK, night);
     var rc = mix3([0.18, 0.2, 0.24], [0.78, 0.8, 0.84], ambK); gl.uniform3fv(u.uRainCol, rc);
-    gl.uniform1f(u.uSat, 1 - over * 0.18 - haze * 0.25 + 0.06 * (1 - over) * day01); gl.uniform1f(u.uCon, 1 - haze * 0.2 + 0.03);
-    gl.uniform3fv(u.uTint, mix3([1, 1, 1], [0.97, 0.99, 1.03], rain));
+    gl.uniform1f(u.uSat, 1 - over * 0.06 - haze * 0.25 + 0.06 * (1 - over) * day01); gl.uniform1f(u.uCon, 1 - haze * 0.2 + 0.03 + over * 0.24);   // יהב: בגשם הבניינים לא אפורים — רוויה וניגודיות נשמרות
+    gl.uniform3fv(u.uTint, mix3([1, 1, 1], [0.9, 0.93, 0.98], rain));   // בגשם קצת יותר כהה — רטוב, לא אפור-לבן
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     this.last = { sunUV: sunUV, el: el, eD: eD, daz: dazD, flash: flashU };
   };

@@ -248,10 +248,11 @@
     WX2 = [['auto', 'אמיתי'], ['clear', 'בהיר'], ['cloudy', 'מעונן'], ['drizzle', 'טפטוף'], ['rain', 'גשם'], ['storm', 'סערה'], ['wind', 'רוח'], ['haze', 'אובך']];
   /* יהב: שעה ומזג אוויר בנפרד — גשם ביום, גשם בלילה, בהיר בשקיעה... */
   function wxApply() { if (!eng) return;
-    eng.setTime(TMV === 'now' ? null : eng.timeFor(TMV));
+    eng.setTime(null);   /* קודם מזג האוויר (set('auto') מאפס את השעה), אחר כך השעה — אחרת "בוקר" נשאר לילה */
     if (WX2V === 'auto') { eng.set('auto'); wxSig = ''; syncWeather(); }
     else if (WX2V === 'clear') { eng.code = 0; eng.codeExtra = {}; eng.set('auto'); }
-    else eng.set(WX2V); }
+    else eng.set(WX2V);
+    if (TMV !== 'now') eng.setTime(eng.timeFor(TMV)); }
   W.addEventListener('scroll', function () { if (WXB) wxBar(); }, { passive: true });
 
   /* ---------- העוזר: שלוש דמויות (SVG — חד בכל רזולוציה, כמעט בלי מעבד) ---------- */
