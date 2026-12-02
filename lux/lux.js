@@ -113,14 +113,14 @@
     var y0 = roofY - ROOF * ih, baseY = y0 + BASE * ih;          // בסיס המגדלים
     var ctop = st + 8;                                            // העוזר וגלגל ההגדרות — למעלה משמאל
     var t0 = docTop(hd);
-    var textTop = Math.ceil(baseY + 58);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
+    var textTop = Math.ceil(baseY + 40);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
     setVar('--lx-pt', Math.max(0, Math.round(textTop - t0)) + 'px');
     setVar('--lx-ctop', Math.round(ctop - t0) + 'px');
     setVar('--lx-ctopv', Math.round(ctop) + 'px');
     var hb = hd.getBoundingClientRect().bottom + (W.scrollY || 0);
     var Hh = Math.ceil(Math.max(hb + 4, textTop + 60));
     setVar('--lx-h', Hh + 'px');
-    setVar('--lx-f0', Math.round(baseY - 6) + 'px');
+    setVar('--lx-f0', Math.round(baseY - 22) + 'px');
     if (eng && eng.ok) {
       var fx = FOCUSX - 24 / iw;                                  // מגדלים קצת ימינה — מקום לעוזר ולגלגל משמאל
       var fr = eng.frame; fr.scale = ih / Hh; fr.horizonAt = (y0 + HORIZON * ih) / Hh; fr.fitWidth = false; fr.focusX = fx;
@@ -454,9 +454,16 @@
       wk.parentNode.insertBefore(box, wk.nextSibling);
     }
     var lt = D.getElementById('luxlt'); if (lt) [].forEach.call(lt.querySelectorAll('[data-lt]'), function (c) { c.classList.toggle('on', (c.getAttribute('data-lt') === '1') === LIGHTS); });
+    /* יהב 2.12: לראות את כל מצבי מזג האוויר (לא רק אוטומטי) — לתצוגה בלבד, לא נשמר */
+    if (lt && !D.getElementById('luxwx')) { var bx = D.createElement('div'); bx.id = 'luxwx';
+      bx.innerHTML = '<div class="mu" style="margin-top:10px">מזג אוויר בתמונה (לתצוגה)</div><div class="wk">' + WXS.map(function (w) { return '<span class="chip" data-wx="' + w[0] + '" style="min-height:44px" role="button" tabindex="0">' + w[1] + '</span>'; }).join('') + '</div>';
+      lt.parentNode.insertBefore(bx, lt.nextSibling); }
+    var wb = D.getElementById('luxwx'); if (wb) [].forEach.call(wb.querySelectorAll('[data-wx]'), function (c) { c.classList.toggle('on', c.getAttribute('data-wx') === WXV); });
   }
+  var WXV = 'auto', WXS = [['auto', 'אוטומטי'], ['morning', 'בוקר'], ['noon', 'צהריים'], ['sunset', 'שקיעה'], ['night', 'לילה'], ['cloudy', 'מעונן'], ['drizzle', 'טפטוף'], ['rain', 'גשם'], ['storm', 'סערה'], ['wind', 'רוח'], ['haze', 'אובך']];
   W.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var wx9 = t.closest('#luxwx [data-wx]'); if (wx9) { WXV = wx9.getAttribute('data-wx'); if (eng) { eng.set(WXV); if (WXV === 'auto') syncWeather(); } prefsSkin(); return; }
     var lt = t.closest('#luxlt [data-lt]');
     if (lt) { LIGHTS = lt.getAttribute('data-lt') === '1'; lsSet('lux_lt', LIGHTS ? '1' : '0'); if (eng) eng.setLights(LIGHTS); prefsSkin(); return; }
     var ch = themeChips(), i = ch.indexOf(t.closest('.chip'));

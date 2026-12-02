@@ -49,23 +49,23 @@ html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-fade:var(--lx-real-bg)}
 @keyframes lxsw{to{transform:rotate(360deg)}}
 
 /* כותרת הבית: הברכה, התאריך ומזג האוויר יושבים על רצועת הקרקע — תמיד מתחת לבסיס הבניינים (החישוב ב-lux.js) */
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);justify-items:center;align-items:center;row-gap:0;column-gap:8px;
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h{display:flex!important;flex-flow:row wrap;justify-content:center;align-items:center;row-gap:0;column-gap:8px;
  padding:var(--lx-pt,300px) 2px 6px!important;margin:0!important;min-height:0!important;background:none!important;position:relative;text-align:center}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child{display:contents!important}
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child>:not(.wxline):not(h2):not(.crsub){grid-column:1/-1!important;grid-row:4}
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h h2{grid-column:1/-1!important;grid-row:1!important;margin:0;font-size:29px;line-height:1.15;font-weight:800;letter-spacing:-.2px;color:var(--lx-gink)!important;-webkit-text-fill-color:var(--lx-gink);text-shadow:var(--lx-gsh);text-align:center;max-width:100%}
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .crsub{grid-column:1/-1!important;grid-row:2!important;margin:0!important;padding:5px 0 3px!important;font-size:14.5px;font-weight:600;color:var(--lx-gmu)!important;-webkit-text-fill-color:var(--lx-gmu);opacity:1!important;text-shadow:var(--lx-gsh2);text-align:center;min-height:30px;box-sizing:border-box}
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline{grid-column:2!important;grid-row:3!important;align-self:center!important;width:auto;margin:0;padding:0 2px;border:0;min-height:40px;justify-content:center;color:var(--lx-gink)!important;font-size:14px;text-shadow:var(--lx-gsh2);background:none!important;box-shadow:none!important}
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline b{color:var(--lx-gink)!important;font-size:14.5px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child>:not(.wxline):not(h2):not(.crsub){order:5;flex:0 0 100%;grid-column:1/-1!important;grid-row:4}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h h2{order:1;flex:0 0 100%;grid-column:1/-1!important;grid-row:1!important;margin:0;font-size:29px;line-height:1.15;font-weight:800;letter-spacing:-.2px;color:var(--lx-gink)!important;-webkit-text-fill-color:var(--lx-gink);text-shadow:var(--lx-gsh);text-align:center;max-width:100%}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .crsub{order:2;flex:0 0 100%;grid-column:1/-1!important;grid-row:2!important;margin:0!important;padding:5px 0 3px!important;font-size:14.5px;font-weight:600;color:var(--lx-gmu)!important;-webkit-text-fill-color:var(--lx-gmu);opacity:1!important;text-shadow:var(--lx-gsh2);text-align:center;min-height:30px;box-sizing:border-box}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline{order:3;flex:0 1 auto;position:static!important;grid-column:2!important;grid-row:3!important;align-self:center!important;width:auto;margin:0;padding:0 2px;border:0;min-height:36px;justify-content:center;color:var(--lx-gmu)!important;font-size:12.5px;text-shadow:var(--lx-gsh2);background:none!important;box-shadow:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline b{color:var(--lx-gink)!important;font-size:13px}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline .wxn{display:inline!important;color:var(--lx-gink)!important;opacity:1}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline .wxi{display:none!important}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9lc{display:contents!important}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9lc>y-l,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>y-l{display:none!important}
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9{grid-column:3!important;grid-row:3!important;position:static!important;transform:none!important;left:auto!important;top:auto!important;min-height:40px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9{order:4;flex:0 0 auto;grid-column:3!important;grid-row:3!important;position:static!important;transform:none!important;left:auto!important;top:auto!important;min-height:40px}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9 i{background:var(--lx-pill)!important;color:var(--lx-pilli)!important;border:1px solid var(--lx-pillb)!important;font:700 12px Heebo,system-ui,sans-serif;padding:4px 10px;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9 b{color:var(--lx-pilln)!important}
 /* תוספות שתפקידים מסוימים מוסיפים לכותרת (שורת תפקיד וכו') — שורה מלאה, ממורכזת */
-html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>:not(div:first-child):not(.ast9lc):not(y-l){grid-column:1/-1!important;grid-row:5}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>:not(div:first-child):not(.ast9lc):not(y-l){order:6;flex:0 0 100%;grid-column:1/-1!important;grid-row:5}
 /* כפתור העוזר האמיתי: נשאר במקומו בעץ, עובר לפינה העליונה מעל השמיים; הציור — הכדור ב-#luxh */
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg{position:absolute!important;top:var(--lx-ctop,14px);left:58px;right:auto;width:56px!important;height:56px!important;margin:0!important;z-index:3;background:none!important;box-shadow:none!important;border:0!important}
 /* הלוגו הישן (כולל הצד "AI העוזר האישי" שמתהפך בהחזקה) — לעולם לא נראה; רק הדמות החדשה */
