@@ -113,14 +113,14 @@
     var y0 = roofY - ROOF * ih, baseY = y0 + BASE * ih;          // בסיס המגדלים
     var ctop = st + 8;                                            // העוזר וגלגל ההגדרות — למעלה משמאל
     var t0 = docTop(hd);
-    var textTop = Math.ceil(baseY + 40);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
+    var textTop = Math.ceil(baseY + 18);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
     setVar('--lx-pt', Math.max(0, Math.round(textTop - t0)) + 'px');
     setVar('--lx-ctop', Math.round(ctop - t0) + 'px');
     setVar('--lx-ctopv', Math.round(ctop) + 'px');
     var hb = hd.getBoundingClientRect().bottom + (W.scrollY || 0);
     var Hh = Math.ceil(Math.max(hb + 4, textTop + 60));
     setVar('--lx-h', Hh + 'px');
-    setVar('--lx-f0', Math.round(baseY - 22) + 'px');
+    setVar('--lx-f0', Math.round(baseY - 40) + 'px');
     if (eng && eng.ok) {
       var fx = FOCUSX - 24 / iw;                                  // מגדלים קצת ימינה — מקום לעוזר ולגלגל משמאל
       var fr = eng.frame; fr.scale = ih / Hh; fr.horizonAt = (y0 + HORIZON * ih) / Hh; fr.fitWidth = false; fr.focusX = fx;
@@ -131,7 +131,7 @@
     if (eng && eng.ok) { if (cov && !eng._cov) { eng._cov = 1; eng.visible = false; } else if (!cov && eng._cov) { eng._cov = 0; eng.visible = true; eng.kick(); } }
     geo = { safeTop: st, ih: ih, iw: iw, roofY: roofY, baseY: baseY, textTop: textTop, heroH: Hh, hdTop: t0 };
     W.__lux = W.__lux || {}; W.__lux.geo = geo; W.__lux.theme = TH;
-    placeChar();
+    placeChar(); try { wxBar(); } catch (e) { }
   }
   var lay = 0;
   function schedule() { if (lay) return; lay = requestAnimationFrame(function () { lay = 0; try { layout(); } catch (e) { } try { prefsSkin(); } catch (e) { } }); }
@@ -181,11 +181,11 @@
     var el = eng.sunS ? eng.sunS.el : 30, night = 1 - sm(-14, -3, el), shade = Math.min(0.85, 0.8 * (1 - sm(-8, 5, el)) + 0.25 * ((eng.p && eng.p.dark) || 0));
     // פנסי רחוב: הילה חמה בראש העמוד + שלולית אור על המדרכה
     if (night > 0.03) m.lamps.forEach(function (L) {
-      var x = X(L[0]), y = Y(L[1]), R = 42 * k, gr = g.createRadialGradient(x, y, 0, x, y, R);
-      gr.addColorStop(0, 'rgba(255,226,170,' + (0.85 * night) + ')'); gr.addColorStop(0.25, 'rgba(255,205,140,' + (0.35 * night) + ')'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+      var x = X(L[0]), y = Y(L[1]), R = 18 * k, gr = g.createRadialGradient(x, y, 0, x, y, R);
+      gr.addColorStop(0, 'rgba(255,244,222,' + night + ')'); gr.addColorStop(0.22, 'rgba(255,214,150,' + (0.7 * night) + ')'); gr.addColorStop(0.6, 'rgba(255,190,120,' + (0.16 * night) + ')'); gr.addColorStop(1, 'rgba(255,190,120,0)');
       g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R);
-      var py = y + 150 * k, P = g.createRadialGradient(x, py, 0, x, py, 130 * k); P.addColorStop(0, 'rgba(255,214,150,' + (0.28 * night) + ')'); P.addColorStop(1, 'rgba(255,214,150,0)');
-      g.save(); g.translate(x, py); g.scale(1, 0.28); g.translate(-x, -py); g.fillStyle = P; g.fillRect(x - 130 * k, py - 130 * k, 260 * k, 260 * k); g.restore();
+      var py = y + 150 * k, P = g.createRadialGradient(x, py, 0, x, py, 95 * k); P.addColorStop(0, 'rgba(255,206,140,' + (0.2 * night) + ')'); P.addColorStop(1, 'rgba(255,206,140,0)');
+      g.save(); g.translate(x, py); g.scale(1, 0.24); g.translate(-x, -py); g.globalCompositeOperation = 'lighter'; g.fillStyle = P; g.fillRect(x - 95 * k, py - 95 * k, 190 * k, 190 * k); g.restore();
     });
     TR.cars.forEach(function (c) {
       var R = c.refs, i = 0; for (var j = 1; j < R.length; j++) if (Math.abs(R[j].x - c.x) < Math.abs(R[i].x - c.x)) i = j;
@@ -202,10 +202,14 @@
       } else g.drawImage(TR.img, s0.a[0], s0.a[1], s0.a[2], s0.a[3], sx, sy, sw, sh);
       if (night > 0.03) {   // פנסים: לבן קדימה + אלומה על הכביש, אדום מאחור
         var cx = sx + sw / 2, half = sw / 1.9 / 2, ly = sy + sh * 0.84 / 1.9 + sh * 0.25 / 1.9, fx = cx + c.d * half * 0.96, bx = cx - c.d * half * 0.96;
-        var hr = sw * 0.16, hg = g.createRadialGradient(fx, ly, 0, fx, ly, hr); hg.addColorStop(0, 'rgba(255,248,232,' + night + ')'); hg.addColorStop(0.3, 'rgba(255,240,210,' + (0.45 * night) + ')'); hg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = hg; g.fillRect(fx - hr, ly - hr, 2 * hr, 2 * hr);
-        var bmx = fx + c.d * sw * 0.45, bm = g.createRadialGradient(bmx, ly + sh * 0.18, 0, bmx, ly + sh * 0.18, sw * 0.5); bm.addColorStop(0, 'rgba(255,240,210,' + (0.22 * night) + ')'); bm.addColorStop(1, 'rgba(255,240,210,0)');
-        g.save(); g.translate(bmx, ly + sh * 0.18); g.scale(1, 0.25); g.translate(-bmx, -(ly + sh * 0.18)); g.fillStyle = bm; g.fillRect(bmx - sw * 0.5, ly + sh * 0.18 - sw * 0.5, sw, sw); g.restore();
-        var tg = g.createRadialGradient(bx, ly, 0, bx, ly, sw * 0.07); tg.addColorStop(0, 'rgba(255,50,40,' + (0.85 * night) + ')'); tg.addColorStop(1, 'rgba(255,50,40,0)'); g.fillStyle = tg; g.fillRect(bx - sw * 0.07, ly - sw * 0.07, sw * 0.14, sw * 0.14);
+        var lamp = function (px, py, r, c0, c1, a) { var gg = g.createRadialGradient(px, py, 0, px, py, r); gg.addColorStop(0, 'rgba(' + c0 + ',' + a + ')'); gg.addColorStop(0.28, 'rgba(' + c1 + ',' + (0.55 * a) + ')'); gg.addColorStop(1, 'rgba(' + c1 + ',0)'); g.fillStyle = gg; g.fillRect(px - r, py - r, 2 * r, 2 * r); };
+        g.save(); g.globalCompositeOperation = 'lighter';
+        var dz = sh * 0.05;   // two lamps per side (near / far), slightly apart in height
+        lamp(fx, ly, sw * 0.055, '255,252,240', '255,236,196', night); lamp(fx - c.d * sw * 0.02, ly - dz, sw * 0.04, '255,252,240', '255,236,196', 0.7 * night);
+        lamp(bx, ly + dz * 0.3, sw * 0.04, '255,70,55', '220,20,20', night); lamp(bx + c.d * sw * 0.02, ly - dz * 0.7, sw * 0.03, '255,70,55', '220,20,20', 0.7 * night);
+        var bmx = fx + c.d * sw * 0.42, bmy = ly + sh * 0.2, bm = g.createRadialGradient(bmx, bmy, 0, bmx, bmy, sw * 0.42); bm.addColorStop(0, 'rgba(255,236,200,' + (0.16 * night) + ')'); bm.addColorStop(1, 'rgba(255,236,200,0)');
+        g.translate(bmx, bmy); g.scale(1, 0.2); g.translate(-bmx, -bmy); g.fillStyle = bm; g.fillRect(bmx - sw * 0.42, bmy - sw * 0.42, sw * 0.84, sw * 0.84);
+        g.restore();
       }
     });
   }
@@ -216,6 +220,24 @@
     if (busy || RM) { TR.last = 0; setTimeout(function () { requestAnimationFrame(trLoop); }, busy ? 600 : 1000); }
     else setTimeout(function () { requestAnimationFrame(trLoop); }, 30);   // ≈30 פריימים בשנייה — מספיק לתנועה רכה, חוסך סוללה
   }
+
+
+  /* יהב 2.12: לחצני מזג אוויר על מסך הבית — רק בדף התצוגה המקדימה, לראות כל מצב */
+  var WXB = null;
+  function wxBar() {
+    if (!PRVP || !hero) return; var on = H.classList.contains('lux-home');
+    if (!WXB) { WXB = D.createElement('div'); WXB.id = 'luxwxb';
+      WXB.innerHTML = '<button class="lxwxt" type="button">מזג אוויר ▾</button><div class="lxwxl">' + WXS.map(function (w) { return '<button type="button" data-wx="' + w[0] + '">' + w[1] + '</button>'; }).join('') + '</div>';
+      D.body.appendChild(WXB);
+      WXB.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        if (b.classList.contains('lxwxt')) { WXB.classList.toggle('open'); return; }
+        WXV = b.getAttribute('data-wx'); if (eng) { eng.set(WXV); if (WXV === 'auto') syncWeather(); } wxBar(); prefsSkin(); }); }
+    WXB.style.display = on ? '' : 'none'; WXB.style.top = Math.round((geo.safeTop || 0) + 12 - (W.scrollY || 0)) + 'px';
+    [].forEach.call(WXB.querySelectorAll('[data-wx]'), function (c) { c.classList.toggle('on', c.getAttribute('data-wx') === WXV); });
+    var cur = WXS.filter(function (w) { return w[0] === WXV; })[0]; WXB.querySelector('.lxwxt').textContent = (cur ? cur[1] : 'מזג אוויר') + ' ▾';
+  }
+  var PRVP = /theme\.html$/.test(location.pathname);
+  W.addEventListener('scroll', function () { if (WXB) wxBar(); }, { passive: true });
 
   /* ---------- העוזר: שלוש דמויות (SVG — חד בכל רזולוציה, כמעט בלי מעבד) ---------- */
   /* 5 דמויות (סקיצה sketches/sk-assistant-5.html, 2.12 ערב) — ?ast=1..5; בלי זהב */
