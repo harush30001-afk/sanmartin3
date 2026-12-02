@@ -113,14 +113,14 @@
     var y0 = roofY - ROOF * ih, baseY = y0 + BASE * ih;          // בסיס המגדלים
     var ctop = st + 8;                                            // העוזר וגלגל ההגדרות — למעלה משמאל
     var t0 = docTop(hd);
-    var textTop = Math.ceil(baseY + 10);                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
+    var textTop = Math.ceil(baseY + 58);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
     setVar('--lx-pt', Math.max(0, Math.round(textTop - t0)) + 'px');
     setVar('--lx-ctop', Math.round(ctop - t0) + 'px');
     setVar('--lx-ctopv', Math.round(ctop) + 'px');
     var hb = hd.getBoundingClientRect().bottom + (W.scrollY || 0);
     var Hh = Math.ceil(Math.max(hb + 4, textTop + 60));
     setVar('--lx-h', Hh + 'px');
-    setVar('--lx-f0', Math.round(textTop - 6) + 'px');
+    setVar('--lx-f0', Math.round(baseY - 6) + 'px');
     if (eng && eng.ok) {
       var fx = FOCUSX - 24 / iw;                                  // מגדלים קצת ימינה — מקום לעוזר ולגלגל משמאל
       var fr = eng.frame; fr.scale = ih / Hh; fr.horizonAt = (y0 + HORIZON * ih) / Hh; fr.fitWidth = false; fr.focusX = fx;
