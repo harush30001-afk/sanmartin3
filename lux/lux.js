@@ -18,7 +18,8 @@
   var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } };
   var TH = lsGet('lux_th'); if (!/^(wx|dark|light)$/.test(TH || '')) TH = 'light';
   var qm = location.search.match(/[?&]lux=(wx|dark|light)\b/); if (qm) TH = qm[1];
-  var LIGHTS = lsGet('lux_lt') !== '0';
+  var LIGHTS = /^(1|0|p)$/.test(lsGet('lux_lt') || '') ? lsGet('lux_lt') : '1';
+  var LTV = function () { return LIGHTS === '1' ? 1 : LIGHTS === 'p' ? 0.14 : 0; };   /* יהב: דולקים / חלקית (כמה חלונות בודדים) / כבויים */
   var AST = (location.search.match(/[?&]ast=([1-5])\b/) || [])[1]; if (AST) lsSet('lux_ast', AST); else AST = /^[1-5]$/.test(lsGet('lux_ast') || '') ? lsGet('lux_ast') : '3';   /* יהב 2.12: הקסדה */     // דמות העוזר — רק בתצוגה המקדימה
   var RM = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var AR = 2340 / 2520, ROOF = 0.083, BASE = 0.79, HORIZON = 0.5675, FOCUSX = 0.485;   // מידות תמונת הבניינים (bld.webp, hero2: זום מתחילת החומה + כביש). BASE = מתחת לכביש — הברכה לא על המכוניות
@@ -60,9 +61,9 @@
     eng = W.LUXWX.mount(hero.querySelector('.lxsky'), {
       building: ASSET + 'bld.webp?v=2', buildingMask: ASSET + 'mask.webp?v=2', trees: ASSET + 'trees.webp?v=2',
       frame: { horizon: HORIZON, base: BASE, edge: [.02, .98, .62, .62], focusX: FOCUSX, scale: 1, fitWidth: false, horizonAt: .6 },
-      lat: P.lat, lon: P.lon, tz: P.tz, state: 'auto', lang: 'he', maxDpr: 2, cloudSpeed: 1.4, lights: LIGHTS
+      lat: P.lat, lon: P.lon, tz: P.tz, state: 'auto', lang: 'he', maxDpr: 2, cloudSpeed: 1.4, lights: LTV() > 0
     });
-    W.__lux = W.__lux || {}; W.__lux.eng = eng; throttle(); trafficInit();
+    W.__lux = W.__lux || {}; W.__lux.eng = eng; eng.setLights(LTV()); throttle(); trafficInit();
     syncWeather(); setInterval(syncWeather, 60000); setInterval(adapt, 2500);
   }
   var wxSig = '';
@@ -113,14 +114,14 @@
     var y0 = roofY - ROOF * ih, baseY = y0 + BASE * ih;          // בסיס המגדלים
     var ctop = st + 8;                                            // העוזר וגלגל ההגדרות — למעלה משמאל
     var t0 = docTop(hd);
-    var textTop = Math.ceil(baseY + 18);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
+    var textTop = Math.ceil(baseY + 30);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
     setVar('--lx-pt', Math.max(0, Math.round(textTop - t0)) + 'px');
     setVar('--lx-ctop', Math.round(ctop - t0) + 'px');
     setVar('--lx-ctopv', Math.round(ctop) + 'px');
     var hb = hd.getBoundingClientRect().bottom + (W.scrollY || 0);
     var Hh = Math.ceil(Math.max(hb + 4, textTop + 60));
     setVar('--lx-h', Hh + 'px');
-    setVar('--lx-f0', Math.round(baseY - 40) + 'px');
+    setVar('--lx-f0', Math.round(baseY - 4) + 'px');
     if (eng && eng.ok) {
       var fx = FOCUSX - 24 / iw;                                  // מגדלים קצת ימינה — מקום לעוזר ולגלגל משמאל
       var fr = eng.frame; fr.scale = ih / Hh; fr.horizonAt = (y0 + HORIZON * ih) / Hh; fr.fitWidth = false; fr.focusX = fx;
@@ -227,16 +228,30 @@
   function wxBar() {
     if (!PRVP || !hero) return; var on = H.classList.contains('lux-home');
     if (!WXB) { WXB = D.createElement('div'); WXB.id = 'luxwxb';
-      WXB.innerHTML = '<button class="lxwxt" type="button">מזג אוויר ▾</button><div class="lxwxl">' + WXS.map(function (w) { return '<button type="button" data-wx="' + w[0] + '">' + w[1] + '</button>'; }).join('') + '</div>';
+      WXB.innerHTML = '<button class="lxwxt" type="button">מזג אוויר ▾</button><div class="lxwxl"><b>שעה</b>' + TMS.map(function (w) { return '<button type="button" data-tm="' + w[0] + '">' + w[1] + '</button>'; }).join('') + '<b>מזג אוויר</b>' + WX2.map(function (w) { return '<button type="button" data-wx="' + w[0] + '">' + w[1] + '</button>'; }).join('') + '<b>אורות בבניינים</b>' + [['1', 'דולקים'], ['p', 'חלקית'], ['0', 'כבויים']].map(function (w) { return '<button type="button" data-lt2="' + w[0] + '">' + w[1] + '</button>'; }).join('') + '</div>';
       D.body.appendChild(WXB);
       WXB.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; e.stopPropagation();
         if (b.classList.contains('lxwxt')) { WXB.classList.toggle('open'); return; }
-        WXV = b.getAttribute('data-wx'); if (eng) { eng.set(WXV); if (WXV === 'auto') syncWeather(); } wxBar(); prefsSkin(); }); }
+        if (b.hasAttribute('data-tm')) TMV = b.getAttribute('data-tm');
+        else if (b.hasAttribute('data-lt2')) { LIGHTS = b.getAttribute('data-lt2'); lsSet('lux_lt', LIGHTS); if (eng) eng.setLights(LTV()); }
+        else WX2V = b.getAttribute('data-wx');
+        wxApply(); wxBar(); prefsSkin(); }); }
     WXB.style.display = on ? '' : 'none'; WXB.style.top = Math.round((geo.safeTop || 0) + 12 - (W.scrollY || 0)) + 'px';
-    [].forEach.call(WXB.querySelectorAll('[data-wx]'), function (c) { c.classList.toggle('on', c.getAttribute('data-wx') === WXV); });
-    var cur = WXS.filter(function (w) { return w[0] === WXV; })[0]; WXB.querySelector('.lxwxt').textContent = (cur ? cur[1] : 'מזג אוויר') + ' ▾';
+    [].forEach.call(WXB.querySelectorAll('[data-wx]'), function (c) { c.classList.toggle('on', c.getAttribute('data-wx') === WX2V); });
+    [].forEach.call(WXB.querySelectorAll('[data-tm]'), function (c) { c.classList.toggle('on', c.getAttribute('data-tm') === TMV); });
+    [].forEach.call(WXB.querySelectorAll('[data-lt2]'), function (c) { c.classList.toggle('on', c.getAttribute('data-lt2') === LIGHTS); });
+    var a = (TMS.filter(function (w) { return w[0] === TMV; })[0] || [])[1], c2 = (WX2.filter(function (w) { return w[0] === WX2V; })[0] || [])[1];
+    WXB.querySelector('.lxwxt').textContent = (TMV === 'now' && WX2V === 'auto' ? 'מזג אוויר' : a + ' · ' + c2) + ' ▾';
   }
   var PRVP = /theme\.html$/.test(location.pathname);
+  var TMV = 'now', WX2V = 'auto', TMS = [['now', 'עכשיו'], ['morning', 'בוקר'], ['noon', 'צהריים'], ['sunset', 'שקיעה'], ['night', 'לילה']],
+    WX2 = [['auto', 'אמיתי'], ['clear', 'בהיר'], ['cloudy', 'מעונן'], ['drizzle', 'טפטוף'], ['rain', 'גשם'], ['storm', 'סערה'], ['wind', 'רוח'], ['haze', 'אובך']];
+  /* יהב: שעה ומזג אוויר בנפרד — גשם ביום, גשם בלילה, בהיר בשקיעה... */
+  function wxApply() { if (!eng) return;
+    eng.setTime(TMV === 'now' ? null : eng.timeFor(TMV));
+    if (WX2V === 'auto') { eng.set('auto'); wxSig = ''; syncWeather(); }
+    else if (WX2V === 'clear') { eng.code = 0; eng.codeExtra = {}; eng.set('auto'); }
+    else eng.set(WX2V); }
   W.addEventListener('scroll', function () { if (WXB) wxBar(); }, { passive: true });
 
   /* ---------- העוזר: שלוש דמויות (SVG — חד בכל רזולוציה, כמעט בלי מעבד) ---------- */
@@ -472,10 +487,10 @@
     var wk = ch[0].parentNode;
     if (!D.getElementById('luxlt') && wk && wk.parentNode) {
       var box = D.createElement('div'); box.id = 'luxlt';
-      box.innerHTML = '<div class="mu" style="margin-top:10px">אורות בבניינים בלילה</div><div class="wk"><span class="chip" data-lt="1" style="min-height:44px" role="button" tabindex="0">דולקים</span><span class="chip" data-lt="0" style="min-height:44px" role="button" tabindex="0">כבויים</span></div>';
+      box.innerHTML = '<div class="mu" style="margin-top:10px">אורות בבניינים בלילה</div><div class="wk"><span class="chip" data-lt="1" style="min-height:44px" role="button" tabindex="0">דולקים</span><span class="chip" data-lt="p" style="min-height:44px" role="button" tabindex="0">חלקית</span><span class="chip" data-lt="0" style="min-height:44px" role="button" tabindex="0">כבויים</span></div>';
       wk.parentNode.insertBefore(box, wk.nextSibling);
     }
-    var lt = D.getElementById('luxlt'); if (lt) [].forEach.call(lt.querySelectorAll('[data-lt]'), function (c) { c.classList.toggle('on', (c.getAttribute('data-lt') === '1') === LIGHTS); });
+    var lt = D.getElementById('luxlt'); if (lt) [].forEach.call(lt.querySelectorAll('[data-lt]'), function (c) { c.classList.toggle('on', c.getAttribute('data-lt') === LIGHTS); });
     /* יהב 2.12: לראות את כל מצבי מזג האוויר (לא רק אוטומטי) — לתצוגה בלבד, לא נשמר */
     if (lt && !D.getElementById('luxwx')) { var bx = D.createElement('div'); bx.id = 'luxwx';
       bx.innerHTML = '<div class="mu" style="margin-top:10px">מזג אוויר בתמונה (לתצוגה)</div><div class="wk">' + WXS.map(function (w) { return '<span class="chip" data-wx="' + w[0] + '" style="min-height:44px" role="button" tabindex="0">' + w[1] + '</span>'; }).join('') + '</div>';
@@ -487,7 +502,7 @@
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var wx9 = t.closest('#luxwx [data-wx]'); if (wx9) { WXV = wx9.getAttribute('data-wx'); if (eng) { eng.set(WXV); if (WXV === 'auto') syncWeather(); } prefsSkin(); return; }
     var lt = t.closest('#luxlt [data-lt]');
-    if (lt) { LIGHTS = lt.getAttribute('data-lt') === '1'; lsSet('lux_lt', LIGHTS ? '1' : '0'); if (eng) eng.setLights(LIGHTS); prefsSkin(); return; }
+    if (lt) { LIGHTS = lt.getAttribute('data-lt'); lsSet('lux_lt', LIGHTS); if (eng) eng.setLights(LTV()); prefsSkin(); return; }
     var ch = themeChips(), i = ch.indexOf(t.closest('.chip'));
     if (i < 0) return;
     e.stopPropagation(); e.preventDefault();          // לא מריצים את ערכת הנושא הישנה — רק מחליפים ערכה בתצוגה הזו

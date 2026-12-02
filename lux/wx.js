@@ -516,7 +516,7 @@
   var FS_FINAL = HEAD + NOISE + [
     'uniform sampler2D uScene,uRays;uniform vec2 uRes;uniform float uPx;',
     'uniform vec2 uSunUV;uniform vec3 uSunCol;uniform float uRayK,uGlare,uSunVis;',
-    'uniform float uRain,uFine,uLens,uWindX,uWind,uTime,uFlash,uDust,uHaze,uLeaves,uNightK;uniform vec3 uHazeCol;uniform vec3 uRainCol;',
+    'uniform float uRain,uFine,uLens,uWindX,uWind,uTime,uFlash,uDust,uHaze,uLeaves,uNightK;uniform vec3 uHazeCol;uniform vec3 uRainCol;uniform float uRDpr;',
     'uniform float uSat,uCon;uniform vec3 uTint;',
     // drops on glass -> normal offset
     'vec3 drops(vec2 uv,float t){',
@@ -586,14 +586,14 @@
     '  }',
     // rain streaks, 4 depths
     '  if(uRain>0.01){',
-    '    vec2 p=gl_FragCoord.xy;',
+    '    vec2 p=gl_FragCoord.xy/max(uRDpr,1.0);',   // יהב: הטיפות באותו גודל גם ברזולוציה גבוהה (בטלפון)
     '    float fine=uFine;',
     '    float a=0.0;',
     '    a+=rainLayer(p,mix(26.0,14.0,fine),mix(1500.0,520.0,fine),mix(0.85,0.6,fine),mix(1.6,1.0,fine),0.28*uRain,1.0)*0.55;',
     '    a+=rainLayer(p,mix(15.0,9.0,fine),mix(1150.0,420.0,fine),mix(0.9,0.5,fine),mix(1.0,0.8,fine),0.35*uRain,2.0)*0.45;',
     '    a+=rainLayer(p,mix(9.0,6.0,fine),mix(850.0,330.0,fine),mix(0.95,0.3,fine),0.7,0.42*uRain,3.0)*0.35;',
     '    a+=rainLayer(p+vec2(13.0,0.0),mix(5.0,4.0,fine),mix(600.0,260.0,fine),0.8,0.55,0.45*uRain,4.0)*0.22;',
-    '    float ak=clamp(a,0.0,1.0);c=mix(c,uRainCol,ak*mix(0.55,0.8,fine));c*=1.0-ak*0.22*fine;',
+    '    float ak=clamp(a*1.35,0.0,1.0);c=mix(c,uRainCol,ak*mix(0.62,0.85,fine));c*=1.0-ak*0.22*fine;',
     '    c=mix(c,uRainCol*0.95,uRain*0.06*(1.0-fine*0.5));',
     '  }',
     '  c+=vec3(0.55,0.6,0.75)*uFlash*0.04;',
@@ -878,7 +878,7 @@
   };
   // Sky-only mode (e.g. a theme that shows no towers): the sky camera still follows the frame.
   Engine.prototype.setBuildingVisible = function (v) { this.showBld = !!v; this.settled = false; this.kick(); };
-  Engine.prototype.setLights = function (on) { this.lights = !!on; this.settled = false; this.kick(); };
+  Engine.prototype.setLights = function (on) { this.lights = on === true ? 1 : on === false ? 0 : Math.max(0, Math.min(1, +on || 0)); this.settled = false; this.kick(); };
   Engine.prototype.strikeNow = function () { this.nextStrike = 0; this.forceBolt = 1; this.kick(); };
   // Sound removed by owner decision: the engine is silent in every state (no WebAudio, no audio elements).
   Engine.prototype.enableAudio = function () { };
@@ -1031,7 +1031,7 @@
     var birdOK = p.birds * smooth(-1.5, 4, el) * (1 - rain);
     if (!this.reduced) this.updateBirds(dt, birdOK); else this.birds = [];
     this.birdA = (this.birdA || 0) + (birdOK - (this.birdA || 0)) * (1 - Math.exp(-dt / 1.2));
-    var litFrac = (this.lights ? 1 : 0) * clamp(smooth(2, -8, el) * 0.55 + p.lit * 0.4 * smooth(-6, 4, el), 0, 0.7);
+    var litFrac = (+this.lights || 0) * clamp(smooth(2, -8, el) * 0.55 + p.lit * 0.4 * smooth(-6, 4, el), 0, 0.7);
 
     // ------------------ draw
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
@@ -1164,7 +1164,7 @@
     gl.uniform1f(u.uRayK, rayK * 2.6); gl.uniform1f(u.uGlare, onScreen * smooth(-2, 1, el) * (0.55 + 0.45 * (1 - smooth(10, 40, el))) * (1 - over));
     // sun visibility at the disk = cloud gaps and building occlusion (read back from the ray source mask is costly; use cover)
     gl.uniform1f(u.uSunVis, sunVis);
-    gl.uniform1f(u.uRain, this.reduced ? rain * 0.6 : rain); gl.uniform1f(u.uFine, p.fine); gl.uniform1f(u.uLens, p.lens);
+    gl.uniform1f(u.uRain, this.reduced ? rain * 0.6 : rain); if (u.uRDpr) gl.uniform1f(u.uRDpr, this.dpr || 1); gl.uniform1f(u.uFine, p.fine); gl.uniform1f(u.uLens, p.lens);
     gl.uniform1f(u.uWindX, -0.12 - p.wind * 0.28); gl.uniform1f(u.uWind, p.wind); gl.uniform1f(u.uTime, t); gl.uniform1f(u.uFlash, flashU);
     gl.uniform1f(u.uDust, p.dust * day01 + p.dust * 0.3 * (1 - day01)); gl.uniform1f(u.uHaze, haze); gl.uniform3fv(u.uHazeCol, [Math.pow(hazeCol[0], 0.45), Math.pow(hazeCol[1], 0.45), Math.pow(hazeCol[2], 0.45)]);
     gl.uniform1f(u.uLeaves, smooth(0.5, 0.9, p.wind)); gl.uniform1f(u.uNightK, night);

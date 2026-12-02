@@ -29,7 +29,7 @@ html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home #luxh{display:block}
 #luxh .lxsky{position:absolute;inset:0}
 #luxh .lxcars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #luxh .lxfade{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
- background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--lx-f0,300px),color-mix(in srgb,var(--lx-fade) 22%,transparent) calc(var(--lx-f0,300px) + 14px),color-mix(in srgb,var(--lx-fade) 55%,transparent) calc(var(--lx-f0,300px) + 30px),color-mix(in srgb,var(--lx-fade) 84%,transparent) calc(var(--lx-f0,300px) + 46px),var(--lx-fade) calc(var(--lx-f0,300px) + 62px))}
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--lx-f0,300px),color-mix(in srgb,var(--lx-fade) 35%,transparent) calc(var(--lx-f0,300px) + 12px),color-mix(in srgb,var(--lx-fade) 78%,transparent) calc(var(--lx-f0,300px) + 24px),var(--lx-fade) calc(var(--lx-f0,300px) + 36px))}
 #luxh .lxtop{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 70px);background:linear-gradient(180deg,rgba(6,10,18,.26),rgba(6,10,18,0))}
 html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-fade:var(--lx-bg)}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-fade:var(--lx-real-bg)}
@@ -129,7 +129,9 @@ html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>div[data-tst] :not(.tstx){c
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>div[data-tst] .tstx{background:rgba(255,244,222,.07)!important;color:#b0a796!important;-webkit-text-fill-color:#b0a796!important}
 #luxwxb{position:fixed;right:10px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:calc(100% - 140px)}
 #luxwxb button{font:700 13.5px Heebo,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:rgba(20,24,30,.42);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#luxwxb .lxwxl{display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#luxwxb .lxwxl{display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px;background:rgba(14,18,24,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:8px;border-radius:18px;max-width:300px}
+#luxwxb .lxwxl b{flex:0 0 100%;color:#fff;font:700 12px Heebo,sans-serif;opacity:.85;text-align:right;margin-top:2px}
+#luxwxb .lxwxl button.on{background:#fff;color:#1E262E;border-color:#fff}
 #luxwxb.open .lxwxl{display:flex}
 #luxwxb .lxwxl button.on{background:#fff;color:#1E262E;border-color:#fff}
 html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h{margin-bottom:10px!important}
