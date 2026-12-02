@@ -328,7 +328,7 @@
     '    vec2 g=px/(uPx*11.0);vec2 cell=floor(g);vec2 f=fract(g)-0.5;',
     '    vec2 r=h22(cell);float pr=h12(cell+7.7);',
     '    vec2 o=(r-0.5)*0.7;float dd=length(f-o)*11.0;',
-    '    float mag=pow(pr,16.0)*step(0.5,h12(cell+3.3));',
+    '    float mag=pow(pr,16.0)*step(0.575,h12(cell+3.3));',   // יהב: 15% פחות כוכבים — יותר אמיתי
     '    float tw2=0.65+0.35*sin(uTime*(2.0+6.0*r.x)+r.y*40.0)*mix(0.4,1.0,smoothstep(0.35,0.05,d.y));',
     '    float st=mag*exp(-dd*dd*1.6)*tw2*3.5;',
     '    vec3 sc=mix(vec3(0.75,0.85,1.0),vec3(1.0,0.86,0.7),r.y);',

@@ -69,6 +69,7 @@
   var wxSig = '';
   function syncWeather() {
     if (!eng) return;
+    if (typeof TMV !== 'undefined' && (TMV !== 'now' || WX2V !== 'auto')) return;   /* יהב: מצב שנבחר בלחצנים לא נדרס כל דקה ע"י מזג האוויר האמיתי */
     var P = project(); eng.setLocation(P.lat, P.lon, P.tz);
     var w = wxData(), c = w && w.current;
     if (c && c.weather_code != null) {
@@ -250,7 +251,7 @@
   function wxApply() { if (!eng) return;
     eng.setTime(null);   /* קודם מזג האוויר (set('auto') מאפס את השעה), אחר כך השעה — אחרת "בוקר" נשאר לילה */
     if (WX2V === 'auto') { eng.set('auto'); wxSig = ''; syncWeather(); }
-    else if (WX2V === 'clear') { eng.code = 0; eng.codeExtra = {}; eng.set('auto'); }
+    else if (WX2V === 'clear') eng.set('clear');
     else eng.set(WX2V);
     if (TMV !== 'now') eng.setTime(eng.timeFor(TMV)); }
   W.addEventListener('scroll', function () { if (WXB) wxBar(); }, { passive: true });
