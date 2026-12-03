@@ -20,11 +20,11 @@ const FACP={bal:{cols:[{u:6.3,t:'A',to:0},{u:10.9,t:'B',to:-1}],phSmall:[10.9],p
 const BLDS={1:{fl:17,g:2,std:5,top:4,start:101},2:{fl:9,g:1,std:5,top:4,start:201,fo:{1:4}}};
 function flA(b,f){const B=BLDS[b];if(!B)return[];const fc=k=>B.fo&&B.fo[k]!=null?B.fo[k]:(k==B.fl?B.top:B.std);if(f==0)return Array.from({length:B.g},(_,i)=>B.start+i);if(f<1||f>B.fl)return[];let o=B.start+B.g;for(let k=1;k<f;k++)o+=fc(k);return Array.from({length:fc(f)},(_,i)=>o+i)}
 // אזורים בקומה לפי תוכנית קומה 9 (u ימינה, v למטה, 0..1 על קווי החוץ); חלק העליון של הדף = החזית (הרחוב)
-const ZT=[{i:4,r:[[0,.478,0,.288],[0,.316,.288,.76]]},{i:0,r:[[.478,1,0,.25]]},{i:1,r:[[.677,1,.25,.706]]},{i:2,r:[[.538,1,.706,1]]},{i:3,r:[[0,.538,.76,1]]},{i:'L',r:[[.316,.677,.288,.76]]}];
+/* סקיצה 1060 (יהב): גבולות הדירות לפי קירות ההפרדה בתוכנית המקורית */const ZT1=[{i:4,r:[[0,0.4733,0,0.2922],[0,0.3098,0.2922,0.5471]]},{i:0,r:[[0.4733,1,0,0.2922],[0.678,1,0.2922,0.4446]]},{i:1,r:[[0.678,1,0.4446,0.7181]]},{i:2,r:[[0.5361,1,0.7181,1]]},{i:3,r:[[0,0.3098,0.5471,1],[0.3098,0.5361,0.7216,1]]},{i:'L',r:[[0.3098,0.678,0.2922,0.7216]]}];const ZT2=[{i:4,r:[[0,0.4746,0,0.334],[0,0.3213,0.334,0.551]]},{i:0,r:[[0.4746,1,0,0.334],[0.678,1,0.334,0.435]]},{i:1,r:[[0.678,1,0.435,0.705]]},{i:2,r:[[0.478,0.678,0.635,0.705],[0.478,1,0.705,1]]},{i:3,r:[[0,0.3213,0.551,1],[0.3213,0.478,0.635,1]]},{i:'L',r:[[0.3213,0.678,0.334,0.635]]}];let ZT=ZT1;
 const CORE=[.367,.614,.285,.709];
 const ZG=[{i:'S',r:[[0,1,0,.32]]},{i:'L',r:[[.35,.65,.32,.7]]},{i:0,r:[[0,.35,.32,1]]},{i:1,r:[[.65,1,.32,1]]}];
 const ZP=[{i:0,r:[[0,.5,0,.4]]},{i:1,r:[[.5,1,0,.4]]},{i:2,r:[[.5,1,.6,1]]},{i:3,r:[[0,.5,.6,1]]},{i:'L',r:[[.25,.75,.4,.6]]}];
-const zonesOf=(b,f)=>{const n=flA(b,f).length;return f==0?ZG:n==5?ZT:ZP};
+const zonesOf=(b,f)=>{const n=flA(b,f).length;return f==0?ZG:n==5?(b==2?ZT2:ZT1):ZP};
 window.FCD=function(MOUNT,CFG){
 CFG=CFG||{};const T=window.THREE;const EMB=CFG.embed||null;
 const MOB=/iPhone|iPad|Android/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;
@@ -40,7 +40,7 @@ if(!EMB){q('.fcd-ttl b').textContent=CFG.title||'בניין 1';q('.fcd-ttl small
 // ---------- מידות ----------
 const W=DIM.W,D=DIM.D,GH=DIM.GH,FH=DIM.FH,PIT=W+GAP;
 const BNO=CFG.b==2||(!CFG.b&&CFG.ph==9)?2:1,PHB={1:BLDS[1].fl,2:BLDS[2].fl};/* הבניין הראשי במציג; קומת הפנטהאוז: בניין 1 = 17, בניין 2 = 9 */
-let PH=CFG.ph||PHB[BNO],RF=PH+1,CB=BNO,OX=0,PFX='';
+ZT=BNO==2?ZT2:ZT1;let PH=CFG.ph||PHB[BNO],RF=PH+1,CB=BNO,OX=0,PFX='';
 const yF=f=>f<=0?0:GH+(f-1)*FH;
 const BX=3.75,BD=2.1,PHX=5.0,PHD=1.4,PG=4.2;let TOP=yF(RF);
 const fOf=y=>y<GH-.05?0:y>=TOP-.05?RF:Math.min(PH,Math.floor((y-GH+.05)/FH)+1);
@@ -101,7 +101,7 @@ const wallT=tex(256,256,(g)=>{const r=rnd(13),P=['#d9cfb4','#cfc4a6','#e0d7c0','
 // ---------- חומרים ----------
 const SM_=(o)=>new T.MeshStandardMaterial(o);
 const M={stone:SM_({map:stoneT,roughness:.88}),dark:SM_({color:0x0e0f11,roughness:.55,metalness:.1,envMapIntensity:.25}),alu:SM_({color:0x1b1c1f,roughness:.5,metalness:.2,envMapIntensity:.3}),
- glass:SM_({color:0x3d4954,roughness:.06,metalness:.85,envMapIntensity:.9}),plaster:SM_({color:0xd9d7d1,roughness:.95}),clad:SM_({map:cladT,roughness:.75,metalness:.1}),
+ glass:SM_({color:0x34404a,roughness:.55,metalness:0,envMapIntensity:0}) /* 1052 (יהב 3.12): בלי השתקפות שזזה כשמסובבים */,plaster:SM_({color:0xd9d7d1,roughness:.95}),clad:SM_({map:cladT,roughness:.75,metalness:.1}),
  rail:SM_({map:railT,transparent:true,alphaTest:.02,depthWrite:false,side:T.DoubleSide,roughness:.6,metalness:.1}),pave:SM_({map:paveT,roughness:.92}),asph:SM_({color:0x4b4d50,roughness:.95}),
  earth:SM_({color:0x8f8b78,roughness:1}),lstone:SM_({color:0xeee9de,roughness:.8}),soil:SM_({color:0x3b2e25,roughness:1}),trunk:SM_({color:0x4a4037,roughness:1}),
  shop:SM_({color:0x2c3035,roughness:.2,metalness:.6,envMapIntensity:.7}),pump:SM_({color:0xb5b1a7,roughness:.9}),door:SM_({color:0x4a4f52,roughness:.5,metalness:.3}),
@@ -145,7 +145,7 @@ function win(F,u,yb,w,h,o){o=o||{};const t=.07,wo=o.wo||0,x0=u-w/2,x1=u+w/2,y1=y
  {const S=WC[CB][F.k]||(WC[CB][F.k]={}),f=fOf(yb+.3);S[f]=(S[f]||0)+1}
  fb(F,'alu',x0,x1,y1-t,y1,wo-.03,wo+.07);fb(F,'alu',x0,x1,yb,yb+t,wo-.03,wo+.09);fb(F,'alu',x0,x0+t,yb,y1,wo-.03,wo+.07);fb(F,'alu',x1-t,x1,yb,y1,wo-.03,wo+.07);
  if(w>.9)fb(F,'alu',u-.03,u+.03,yb,y1,wo-.02,wo+.04);if(o.tr)fb(F,'alu',x0,x1,yb+h*.62,yb+h*.62+.05,wo-.02,wo+.04);
- fb(F,o.shut?'dark':'glass',x0+t,x1-t,yb+t,y1-t,wo-.04,wo+.005);fb(F,'lstone',x0-.03,x1+.03,yb-.05,yb,wo-.02,wo+.1)}
+ fb(F,o.shut?'dark':'glass',x0+t,x1-t,yb+t,y1-t,wo-.04,wo+.04) /* 1052: 4 ס"מ לפני הקיר — בלי פסים מהבהבים (z-fighting) שנראו כמו השתקפות */;fb(F,'lstone',x0-.03,x1+.03,yb-.05,yb,wo-.02,wo+.1)}
 function panel(F,u,w,y0,y1){if(y1-y0>.05)fb(F,'dark',u-w/2,u+w/2,y0,y1,-.02,.05)}
 const COL={A:{w:2.0,s:.9,h:1.55},B:{w:1.2,s:1.0,h:1.45},C:{w:.65,s:1.35,h:.65}};
 function column(F,u,type,f0,f1){const c=COL[type];for(let f=f0;f<=f1;f++){const P=pat(F,u),y=yF(f),shut=type=='B'&&hash()<.22;win(F,u,y+c.s,c.w,c.h,{tr:type=='A',shut});if(type=='C')continue;
@@ -376,7 +376,7 @@ function buildSkel(){clear(SKG);if(!SK)return;const c=SK.cur,fl=SK.fl;let topY=0
  topY=Math.max(topY,yF(c));edgeRail(topY);crane(topY);flush(SKG);SKG.userData.top=topY}
 
 // ---------- קומה פתוחה (חיתוך): התוכנית האמיתית על הרצפה, דירות, לובי ומצב הגמרים ----------
-const DIO=new T.Group();scene.add(DIO);
+const DIO=new T.Group();scene.add(DIO);window.__DIO=DIO;window.__WD=[W,D];window.__FG=FG;window.__BLD=BLD;
 let planTex=null;if(CFG.plan){new T.TextureLoader().load(CFG.plan,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=ANI;planTex=t;if(OPEN!=null){buildDio(OPEN);dirty=true}},undefined,()=>{})}
 const U2X=u=>(.5-u)*W,V2Z=v=>(.5-v)*D;
 const ZPICK=[];
@@ -388,30 +388,202 @@ function lbl(lines,col){const c=document.createElement('canvas');c.width=512;c.h
 function buildDio(f){clear(DIO);ZPICK.length=0;const y=yF(f),fd=(DATA.fl||{})[f]||{},apts=fd.apts||[],Z=f==0?ZG:f==PH?ZP:ZT,wallH=2.6;
  // רצפה: התוכנית האמיתית (קומה טיפוסית) על בטון / ריצוף לפי מצב כל דירה
  const mats={};const fm=k=>mats[k]||(mats[k]=(()=>{const m=new T.MeshStandardMaterial({color:k=='tl'?0xf1ebdf:k=='fin'?0xf5f1e8:0xb9b6b0,roughness:.9,map:(f>=1&&f<=PH-1)?planTex:null});m.userData.own=1;return m})());
- BKT='tmp';box('conc',-W/2,W/2,y-.3,y-.02,-D/2,D/2);
+ BKT='tmp';if(CFG.walls&&Z===ZT){/* תקרה עם חור לחדר המדרגות */const [hx0,hx1,hz0,hz1]=BNO==2?[U2X(616/1024),U2X(415.3/1024),V2Z(455.4/1024),V2Z(350.2/1024)]:[U2X(584/1024),U2X(378/1024),V2Z(724/1024),V2Z(510/1024)];box('conc',-W/2,hx0,y-.3,y-.02,-D/2,D/2);box('conc',hx1,W/2,y-.3,y-.02,-D/2,D/2);box('conc',hx0,hx1,y-.3,y-.02,-D/2,hz0);box('conc',hx0,hx1,y-.3,y-.02,hz1,D/2);box('dark',hx0,hx1,y-3.1,y-3.0,hz0,hz1)}else box('conc',-W/2,W/2,y-.3,y-.02,-D/2,D/2);
  // קירות חוץ בגובה חתך (1.2 מ') באבן
- for(const s of [-1,1]){box('stone',-W/2,W/2,y,y+1.2,s*D/2-(s>0?.3:0),s*D/2+(s<0?.3:0));box('stone',s*W/2-(s>0?.3:0),s*W/2+(s<0?.3:0),y,y+1.2,-D/2,D/2)}
+ if(!(CFG.walls&&Z===ZT))for(const s of [-1,1]){box('stone',-W/2,W/2,y,y+1.2,s*D/2-(s>0?.3:0),s*D/2+(s<0?.3:0));box('stone',s*W/2-(s>0?.3:0),s*W/2+(s<0?.3:0),y,y+1.2,-D/2,D/2)}
  // גרעין: מעליות ומדרגות
- if(f>=1){const [a,b,c,d]=CORE,x0=U2X(b),x1=U2X(a),z0=V2Z(d),z1=V2Z(c);for(const [p,q,r,s2] of [[x0,x1,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,z0,z1]])box('conc',p,q,y,y+wallH,r,s2);
+ if(f>=1&&!(CFG.walls&&Z===ZT)){const [a,b,c,d]=CORE,x0=U2X(b),x1=U2X(a),z0=V2Z(d),z1=V2Z(c);for(const [p,q,r,s2] of [[x0,x1,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,z0,z1]])box('conc',p,q,y,y+wallH,r,s2);
   for(let i=0;i<3;i++){const xx=x0+.6+i*((x1-x0-1.2)/3);box('hole',xx,xx+1.6,y,y+.05,z1-3.2,z1-.5)}for(let i=0;i<8;i++)box('conc',x0+.6,x0+2.2,y,y+.18*(i+1),z0+.6+i*.32,z0+.92+i*.32)}
  flush(DIO);
+ const tileTex=(n,px,base,grout,vari,vein)=>{const c=document.createElement('canvas');c.width=c.height=n*px;const g=c.getContext('2d');g.fillStyle=grout;g.fillRect(0,0,c.width,c.height);let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=Math.round((rnd()-.5)*vari);const [r,gg,b]=base.map(x=>Math.max(0,Math.min(255,x+v)));g.fillStyle='rgb('+r+','+gg+','+b+')';g.fillRect(i*px+1.5,j*px+1.5,px-3,px-3);
+   if(vein){g.strokeStyle='rgba(235,238,240,.35)';g.lineWidth=1.2;for(let k=0;k<3;k++){g.beginPath();let x=i*px+rnd()*px,y=j*px;g.moveTo(x,y);for(let q=0;q<6;q++){x+=(rnd()-.5)*px*.35;y+=px/6;g.lineTo(Math.max(i*px+2,Math.min(i*px+px-2,x)),y)}g.stroke()}}
+   const gr=g.createLinearGradient(i*px,j*px,i*px+px,j*px+px);gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(1,'rgba(0,0,0,.04)');g.fillStyle=gr;g.fillRect(i*px+1.5,j*px+1.5,px-3,px-3)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=ANI;return t};
+ if(!window.__tiA){window.__tiA=tileTex(4,128,[238,234,226],'#a69d8e',10,0);window.__tiL=tileTex(3,170,[132,135,137],'#3c3f42',14,1);window.__tiLb=tileTex(3,170,[206,209,210],'#8d9193',8,0);window.__tiB=tileTex(6,86,[205,190,166],'#8f8169',12,0)}
+
+ if(CFG.walls&&Z===ZT){/* סקיצה 1060: לובי H + גרעין לפי התוכנית (פיקסלים בתוכנית 1024) */
+  const X=px=>U2X(px/1024),Zp=px=>V2Z(px/1024),bx=(k,a,b,c,d,h0,h1)=>box(k,X(a),X(b),y+(h0||0),y+h1,Zp(c),Zp(d));
+  const flo=(a,b,c,d,col,map,hy)=>{const g=new T.PlaneGeometry(Math.abs(X(b)-X(a)),Math.abs(Zp(d)-Zp(c)));g.rotateX(-Math.PI/2);g.translate((X(a)+X(b))/2,y+(hy||.03),(Zp(c)+Zp(d))/2);const u2=g.attributes.uv,P2=g.attributes.position;for(let i=0;i<u2.count;i++)u2.setXY(i,P2.getX(i)/3,P2.getZ(i)/3);const m=new T.MeshStandardMaterial({color:0xffffff,map:map||window.__tiL,roughness:.3});m.userData.own=1;const me=new T.Mesh(g,m);me.receiveShadow=true;me.userData.z={L:f};DIO.add(me);ZPICK.push(me)};
+  BKT='tmp';
+  if(BNO==2){for(const r of [[358,407,352,598],[624,677,366,640],[407,624,489,551],[590,624,551,640]])flo(...r,0,window.__tiLb,.03);for(const r of [[366,399,360,590],[632,669,374,632],[399,632,497,543]])flo(...r,0,window.__tiL,.045);}else{for(const r of [[325,387,290,765],[632,682,290,730],[387,632,458,512]])flo(...r,0,window.__tiLb,.03);for(const r of [[337,375,302,753],[644,670,302,718],[375,644,470,500]])flo(...r,0,window.__tiL,.045);}
+  
+  if(BNO==2){for(const [a,b,c,d,e,g] of [[435,508,560,640,449,502],[508,582,560,640,515,568]]){bx('dark',a,b,c,d,0,1.5);bx('alu',e,g,548.5,551.5,0,1.45);bx('lstone',(e+g)/2-1,(e+g)/2+1,547.5,550.5,0,1.45)}}else{for(const [a,b,c,d] of [[405,465,305,440],[484,540,367,440],[560,618,367,440]]){bx('dark',a,b,c,d,0,1.5);bx('alu',a+8,b-8,d,d+3,0,1.45);bx('lstone',a+(b-a)/2-1,a+(b-a)/2+1,d+1,d+4,0,1.45)}}
+  if(BNO!=2)bx('dark',515,552,304,350,0,1.6);
+  
+  
+  /* חדר מדרגות מספריים לפי התוכנית: פודסט עליון ותחתון בגובה הקומה, שני מהלכים מנוגדים סביב שני פירי הדיחוס */
+  
+  /* נתונים לחדר המדרגות — מצויר בבלוק הקירות בחומרים של חדר המדרגות המאושר (1056) */
+  if(BNO==2){const rr=([a,b,c,d])=>[Math.min(X(a),X(b)),Math.max(X(a),X(b)),Math.min(Zp(c),Zp(d)),Math.max(Zp(c),Zp(d))];
+  window.__SR={ax:'x',pod:[[557,616,350.2,455.4]].map(rr),mid:rr([415.3,466,350.2,455.4]),
+   lanes:[[350.2,401.5,557,466,0],[403.5,455.4,466,557,1.5]].map(([c,d,a,b,h0])=>({c0:Math.min(Zp(c),Zp(d)),c1:Math.max(Zp(c),Zp(d)),xs:X(a),xe:X(b),h0})),rl:Zp(402.5),pipe:[X(611.5),Zp(354.5)]};}else{window.__SR={pod:[[380,582,512,564],[380,582,673,722]].map(([a,b,c,d])=>[Math.min(X(a),X(b)),Math.max(X(a),X(b)),Math.min(Zp(c),Zp(d)),Math.max(Zp(c),Zp(d))]),
+   lanes:[[382,430,564,673],[532,580,673,564]].map(([a,b,c,d])=>({x0:Math.min(X(a),X(b)),x1:Math.max(X(a),X(b)),zs:Zp(c),ze:Zp(d)})),pipe:[X(386),Zp(717)]};}
+  window.__STR=[];
+  /* ארונות פח בכל הפירים שבתוכנית: [px0,px1, [[z0,z1]...], כיוון הדלת 0=לצד ה-px הגבוה] */
+  if(BNO==2){window.__BANKS=[[463.8,486,[[411.3,439.3],[443.4,484.2],[488.3,504.7],[508.8,541.5],[545.7,577.9],[582.1,616]],0,1],[333,357,[[352.8,404],[406,455.4],[459.5,505.7]],0],[677,693,[[391.2,420.6],[424.8,441.8],[504.6,551.5]],1],[590.2,631,[[559.9,639.6]],0]].map(([a,b,zz,f,h])=>h?({a0:Math.min(Zp(a),Zp(b)),a1:Math.max(Zp(a),Zp(b)),zs:zz.map(([p,q])=>[Math.min(X(p),X(q)),Math.max(X(p),X(q))]),f,h:1}):({a0:Math.min(X(a),X(b)),a1:Math.max(X(a),X(b)),zs:zz.map(([p,q])=>[Math.min(Zp(p),Zp(q)),Math.max(Zp(p),Zp(q))]),f}));}else{window.__BANKS=[[591,615,[[548,572],[580,604],[612,636],[644,668]],0],[325,340,[[300,334],[337,371],[375,400],[402,475]],0],[632,652,[[352,402],[406,442],[445,458]],0],[676,694,[[510.5,536],[564.5,597],[597,629],[633.5,668],[668,702],[706.5,732]],1],[589,615,[[528,544]],0]].map(([a,b,zz,f])=>({a0:Math.min(X(a),X(b)),a1:Math.max(X(a),X(b)),zs:zz.map(([p,q])=>[Math.min(Zp(p),Zp(q)),Math.max(Zp(p),Zp(q))]),f}));}
+  if(BNO==2){bx('plaster',404,427,548,552,0,1.6);bx('dark',404,427,548,552,1.6,1.64);}else{bx('plaster',433,479,560,674,0,1.6);bx('plaster',483,529,560,674,0,1.6);bx('dark',433,479,560,674,1.6,1.64);bx('dark',483,529,560,674,1.6,1.64);}window.__CAB=[];
+  /* דלתות מהתוכנית (שכבות OPENS / FR2): ציר 'x'=קו הדלת אנכי בתוכנית */
+  window.__DOORS=(BNO==2?[['apt','z',362,629,670],['apt','x',697,459,500],['apt','z',644,633,674],['apt','z',602,357,397],['apt','z',392,362,403],['fire','x',620,403,449]]:[['apt','z',295,342,379],['apt','z',295,640,677],['apt','x',702,467,504],['apt','x',327,671,709],['apt','z',740,628,665],['smk','z',516.7,393.9,438],['smk','z',516.7,578.6,622.7],['fire','x',378,531,571],['fire','x',581,686,726],['fire','x',627,310,350]]).map(([t,ax,p,a,b])=>({t,ax,p:ax=='x'?X(p):Zp(p),a0:Math.min(ax=='x'?Zp(a):X(a),ax=='x'?Zp(b):X(b)),a1:Math.max(ax=='x'?Zp(a):X(a),ax=='x'?Zp(b):X(b))}));
+  flush(DIO);BKT=null;
+  const tl=(t,a,b,c,d,h)=>{const s2=lbl([t,'',0],'#ffffff');s2.scale.set(3.4,1.33,1);s2.position.set((X(a)+X(b))/2,y+(h||4.2),(Zp(c)+Zp(d))/2);DIO.add(s2)};
+
+ }
+ const SKN=!!CFG.sk; const TN={0:0xf0c878,1:0x8fc0e6,2:0xa6d68a,3:0xee9e92,4:0xc0a8ee,L:0xffffff},TM={};const fmz=k=>TM[k]||(TM[k]=(()=>{const tc=new T.Color(0xffffff).lerp(new T.Color(TN[k]),k=='L'?0:.8);const m=new T.MeshStandardMaterial({color:tc,roughness:k=='L'?.35:.5,map:CFG.walls?(k=='L'?window.__tiL:window.__tiA):planTex});m.userData.own=1;return m})());
  for(const z of Z){const isL=z.i=='L',isS=z.i=='S',a=isL||isS?null:apts[z.i],st=stg(a),
    key=isL?'lob':isS?'s':(st.fin?'fin':st.tl?'tl':'c');
-  for(const [u0,u1,v0,v1] of z.r){const x0=U2X(u1),x1=U2X(u0),z0=V2Z(v1),z1=V2Z(v0);
+  let RR=z.r;if(CFG.walls&&Z===ZT&&!a){/* חור בריצוף הלובי מעל חדר המדרגות */const H=BNO==2?[415.3/1024,616/1024,350.2/1024,455.4/1024]:[378/1024,584/1024,510/1024,724/1024];RR=[];for(const [u0,u1,v0,v1] of z.r){if(u1<=H[0]||u0>=H[1]||v1<=H[2]||v0>=H[3]){RR.push([u0,u1,v0,v1]);continue}
+    if(u0<H[0])RR.push([u0,H[0],v0,v1]);if(u1>H[1])RR.push([H[1],u1,v0,v1]);const a0=Math.max(u0,H[0]),a1=Math.min(u1,H[1]);if(v0<H[2])RR.push([a0,a1,v0,H[2]]);if(v1>H[3])RR.push([a0,a1,H[3],v1])}}
+  for(const [u0,u1,v0,v1] of RR){const x0=U2X(u1),x1=U2X(u0),z0=V2Z(v1),z1=V2Z(v0);
    const g=new T.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,y+.005,(z0+z1)/2);
-   const uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++){uv.setXY(i,.5-P.getX(i)/W,.5+P.getZ(i)/D)}
-   const m=new T.Mesh(g,fm(isL?'tl':key=='s'?'c':key));m.receiveShadow=true;m.userData.z=isL?{L:f}:a?{n:a.n}:null;DIO.add(m);if(m.userData.z)ZPICK.push(m);
+   const uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++){if(SKN&&CFG.walls&&(a||isL)){const sz=isL?3:3.2;uv.setXY(i,P.getX(i)/sz,P.getZ(i)/sz)}else uv.setXY(i,.5-P.getX(i)/W,.5+P.getZ(i)/D)}
+   const m=new T.Mesh(g,SKN&&(a||isL)?fmz(isL?'L':z.i):fm(isL?'tl':key=='s'?'c':key));m.receiveShadow=true;m.userData.z=isL?{L:f}:a?{n:a.n}:null;DIO.add(m);if(m.userData.z)ZPICK.push(m);
    // קירות הדירה לפי השלב: בלוקים → טיח → צבע (בגובה חתך)
-   if(a||isL){BKT='tmp';const wk=isL?'plaster':st.pt?'lstone':st.pl?'plaster':st.blk?'conc':null;
-    if(wk){const t=.12;box(wk,x0+.02,x1-.02,y,y+wallH,z0+.02,z0+.02+t);box(wk,x0+.02,x1-.02,y,y+wallH,z1-.02-t,z1-.02);box(wk,x0+.02,x0+.02+t,y,y+wallH,z0,z1);box(wk,x1-.02-t,x1-.02,y,y+wallH,z0,z1)}
+   if((a||isL)&&!(CFG.walls&&Z===ZT)){BKT='tmp';const wk=isL?'plaster':st.pt?'lstone':st.pl?'plaster':st.blk?'conc':null;
+    if(wk){const t=SKN?.2:.12,w2=SKN&&!isL?'dark':wk;box(w2,x0+.02,x1-.02,y,y+wallH,z0+.02,z0+.02+t);box(w2,x0+.02,x1-.02,y,y+wallH,z1-.02-t,z1-.02);box(w2,x0+.02,x0+.02+t,y,y+wallH,z0,z1);box(w2,x1-.02-t,x1-.02,y,y+wallH,z0,z1)}
     else{box('yel',x0+.05,x1-.05,y,y+.03,z0+.05,z0+.1);box('yel',x0+.05,x1-.05,y,y+.03,z1-.1,z1-.05)}
     BKT=null;flush(DIO)}}
   // תווית מעל הדירה
   const r0=z.r[0],cx=U2X((r0[0]+r0[1])/2),cz=V2Z((r0[2]+r0[3])/2);
-  if(a){const pc=Math.max(0,Math.min(100,a.pc|0)),col=pc>=100?'#3e7659':pc>0?'#d9a441':'#9aa09c';const s=lbl(['דירה '+a.n+(a.typ?' · '+a.typ:''),(a.stg||'לא התחיל')+' · '+pc+'%',pc/100],col);s.position.set(cx,y+wallH+2.4,cz);DIO.add(s)}
+  if(CFG.walls){}else if(a){const pc=Math.max(0,Math.min(100,a.pc|0)),col=pc>=100?'#3e7659':pc>0?'#d9a441':'#9aa09c';const s=lbl(['דירה '+a.n+(a.typ?' · '+a.typ:''),(a.stg||'לא התחיל')+' · '+pc+'%',pc/100],col);s.position.set(cx,y+wallH+2.4,cz);DIO.add(s);}
   else if(isL&&f>=1){const lb=fd.lob||{},pc=lb.pc|0;const s=lbl(['לובי קומה '+f,(lb.stg||'')+(lb.pc!=null?' · '+pc+'%':''),pc/100],'#0F4C2F');s.position.set(cx,y+wallH+2.4,cz);DIO.add(s)}
   else if(isS){const s=lbl(['חנויות ולובי ראשי','קומת קרקע',0],'#9aa09c');s.position.set(cx,y+wallH+2.4,cz);DIO.add(s)}}
- DIO.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
+ if(CFG.walls&&Z===ZT){/* סקיצה 1060: קירות מהתוכנית המקורית (AutoCAD) — מלבנים ישרים בעובי האמיתי */BKT='tmp';const P9=CFG.walls,cx=v=>U2X(v/1e4),cz=v=>V2Z(v/1e4);
+  /* סקיצה 1060: מרפסות — בחזית מעקה שחור במקום קיר, ובצד הדירה ויטרינה */
+  const BU=x=>U2X((x*2.13571-23)/2960),BV=v=>V2Z((v*2.13571-36)/2888);
+  const BLS=BNO==2?[[490,700,20,205,'T',495,600],[705,925,20,205,'T',805,915],[12,200,665,758,'L',672,750],[12,200,765,858,'L',772,850],[1305,1390,505,600,'R',525,595],[1305,1390,615,770,'R',620,760],[490,700,1170,1385,'B',530,625],[705,930,1170,1385,'B',720,900]]:[[480,695,22,165,'T',515,620],[712,925,22,165,'T',785,895],[12,200,667,750,'L',695,745],[12,200,762,848,'L',767,820],[1310,1388,532,612,'R',555,605],[1310,1390,622,750,'R',640,740],[475,700,1215,1385,'B',605,680],[712,935,1215,1385,'B',775,895]];
+  window.__BLS=BLS;
+  const rail=(hz,a0,a1,c0,c1)=>{/* hz: לאורך x; a=טווח לאורך; c=טווח לרוחב */const bb=(p0,p1,h0,h1,q0,q1)=>hz?box('dark',p0,p1,y+h0,y+h1,q0,q1):box('dark',q0,q1,y+h0,y+h1,p0,p1);
+   const cm=(c0+c1)/2;bb(a0,a1,1.0,1.06,cm-.03,cm+.03);bb(a0,a1,.08,.12,cm-.02,cm+.02);for(let t=a0+.06;t<a1-.03;t+=.12)bb(t-.012,t+.012,.08,1.0,cm-.012,cm+.012);bb(a0,a0+.05,0,1.06,cm-.03,cm+.03);bb(a1-.05,a1,0,1.06,cm-.03,cm+.03);
+   hz?box('stone',a0,a1,y,y+.05,c0,c1):box('stone',c0,c1,y,y+.05,a0,a1)};
+  const ring=(hz,fix0,fix1,lo,hi,gaps)=>{gaps=gaps.map(g=>[Math.min(g[0],g[1]),Math.max(g[0],g[1])]).sort((p,q)=>p[0]-q[0]);let c=lo;
+   for(const [g0,g1] of gaps){if(g0>c)hz?box('stone',c,g0,y,y+1.6,fix0,fix1):box('stone',fix0,fix1,y,y+1.6,c,g0);rail(hz,g0,g1,fix0,fix1);c=g1}
+   if(hi>c)hz?box('stone',c,hi,y,y+1.6,fix0,fix1):box('stone',fix0,fix1,y,y+1.6,c,hi)};
+  const gp=sd=>BLS.filter(b=>b[4]==sd).map(b=>sd=='T'||sd=='B'?[BU(b[0]),BU(b[1])]:[BV(b[2]),BV(b[3])]);
+  ring(true,D/2-.25,D/2,-W/2,W/2,gp('T'));ring(true,-D/2,-D/2+.25,-W/2,W/2,gp('B'));
+  ring(false,W/2-.25,W/2,-D/2,D/2,gp('L'));ring(false,-W/2,-W/2+.25,-D/2,D/2,gp('R'));
+  const inOp=(x0,x1,z0,z1)=>window.__BLS.some(b=>{const sd=b[4],hz=sd=='T'||sd=='B',e=sd=='T'?BV(b[3]):sd=='B'?BV(b[2]):sd=='L'?BU(b[1]):BU(b[0]),p0=Math.min(hz?BU(b[5]):BV(b[5]),hz?BU(b[6]):BV(b[6]))+.06,p1=Math.max(hz?BU(b[5]):BV(b[5]),hz?BU(b[6]):BV(b[6]))-.06;const A0=hz?Math.min(x0,x1):Math.min(z0,z1),A1=hz?Math.max(x0,x1):Math.max(z0,z1),C0=hz?Math.min(z0,z1):Math.min(x0,x1),C1=hz?Math.max(z0,z1):Math.max(x0,x1);return A0<p1&&A1>p0&&C0<e+.2&&C1>e-.2});
+  const LZ=BNO==2?[0.3213,0.678,0.334,0.635]:[0.3098,0.678,0.2922,0.7216],LW=[];/* קרמיקה בקיר המעליות עד הדלתות */if(BNO!=2)for(const [a,b] of [[405,465],[484,540],[560,618]])for(const [p,q] of [[a,a+8],[b-8,b]])LW.push([Math.min(U2X(p/1024),U2X(q/1024)),Math.max(U2X(p/1024),U2X(q/1024)),Math.min(V2Z(440/1024),V2Z(445/1024)),Math.max(V2Z(440/1024),V2Z(445/1024))]);
+  const OPS=window.__BLS.map(b=>{const sd=b[4],hz=sd=='T'||sd=='B',e=sd=='T'?BV(b[3]):sd=='B'?BV(b[2]):sd=='L'?BU(b[1]):BU(b[0]),q0=hz?BU(b[5]):BV(b[5]),q1=hz?BU(b[6]):BV(b[6]);return{hz,e,o0:Math.min(q0,q1),o1:Math.max(q0,q1)}});window.__OPS=OPS;
+  const clipW=r=>{let ps=[r];for(const o of OPS){const np=[];for(const p of ps){const A0=o.hz?p[0]:p[2],A1=o.hz?p[1]:p[3],C0=o.hz?p[2]:p[0],C1=o.hz?p[3]:p[1];if(!(C0<o.e+.2&&C1>o.e-.2&&A0<o.o1&&A1>o.o0)){np.push(p);continue}
+    if(A0<o.o0)np.push(o.hz?[A0,o.o0,p[2],p[3]]:[p[0],p[1],A0,o.o0]);if(A1>o.o1)np.push(o.hz?[o.o1,A1,p[2],p[3]]:[p[0],p[1],o.o1,A1])}ps=np}return ps.filter(p=>p[1]-p[0]>.015&&p[3]-p[2]>.015)};
+  const WR=[];window.__WR=WR;
+  for(const [a,b,c,d] of P9.W){const r0=[Math.min(cx(a),cx(c)),Math.max(cx(a),cx(c)),Math.min(cz(b),cz(d)),Math.max(cz(b),cz(d))];const mu=(a+c)/2e4,mv=(b+d)/2e4,inL=mu>LZ[0]-.004&&mu<LZ[1]+.004&&mv>LZ[2]-.004&&mv<LZ[3]+.004&&!(BNO!=2&&mu>425/1024&&mu<540/1024&&mv>555/1024&&mv<680/1024);
+   for(const r of clipW(r0)){WR.push(r);if(inL){LW.push(r);continue}box('plaster',r[0],r[1],y,y+1.6,r[2],r[3]);box('dark',r[0],r[1],y+1.6,y+1.64,r[2],r[3])}}
+
+  flush(DIO);BKT=null;
+  const MM={};const mt=(c,o)=>MM[c+(o||'')]||(MM[c+(o||'')]=(()=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o||{}));m.userData.own=1;return m})());
+  const mb=(m,x0,x1,y0,y1,z0,z1)=>{const g=new T.BoxGeometry(Math.abs(x1-x0),y1-y0,Math.abs(z1-z0));const me=new T.Mesh(g,m);me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);me.castShadow=me.receiveShadow=true;DIO.add(me);return me};
+  const ghost=(x0,x1,z0,z1,h)=>{const g=new T.BoxGeometry(Math.abs(x1-x0),h,Math.abs(z1-z0));const e=new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:0xd0312d}));e.position.set((x0+x1)/2,y+h/2,(z0+z1)/2);DIO.add(e);mb(mt(0xd0312d,{transparent:true,opacity:.18,depthWrite:false}),x0,x1,y+.01,y+h,z0,z1)};
+  {const ALU=mt(0x4a4d50,{roughness:.4,metalness:.5}),GL=mt(0xa9d4e4,{transparent:true,opacity:.32,roughness:.05,depthWrite:false});
+   for(const O of window.__OPS){const hz=O.hz,e=O.e;let o0=O.o0,o1=O.o1;{let lo=-1e9,hi=1e9;for(const r of window.__WR){const C0=hz?r[2]:r[0],C1=hz?r[3]:r[1],A0=hz?r[0]:r[2],A1=hz?r[1]:r[3];if(C0>e+.15||C1<e-.15)continue;if(A1<=o0+.02&&A1>o0-.7)lo=Math.max(lo,A1);if(A0>=o1-.02&&A0<o1+.7)hi=Math.min(hi,A0)}if(lo>-1e9)o0=lo;if(hi<1e9)o1=hi}
+    const bx2=(m,p0,p1,h0,h1,t)=>hz?mb(m,p0,p1,y+h0,y+h1,e-t,e+t):mb(m,e-t,e+t,y+h0,y+h1,p0,p1);
+    bx2(GL,o0+.04,o1-.04,.04,1.6,.012);bx2(ALU,o0,o1,0,.05,.05);bx2(ALU,o0,o1,1.55,1.6,.05);bx2(ALU,o0,o0+.05,0,1.6,.05);bx2(ALU,o1-.05,o1,0,1.6,.05);const m=(o0+o1)/2;bx2(ALU,m-.03,m+.03,0,1.6,.05);bx2(ALU,m-.05,m-.03,.9,1.1,.07)}}
+  {/* לובי: חיפוי אבן אפורה כמו בהדמיית הלובי הקומתי + ארונות פח */
+   if(!window.__tiC){/* בדיוק כמו lobby.html: פורצלן אפור בגוון אבן #9c9a95 עם עורקים בהירים, לוח 60×120 */const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;g.fillStyle='#9c9a95';g.fillRect(0,0,512,512);
+    for(let i=0;i<9000;i++){const v=rnd()<.5?255:0;g.fillStyle='rgba('+v+','+v+','+v+','+rnd()*.05+')';g.fillRect(rnd()*512,rnd()*512,1.5,1.5)}for(let k=0;k<5;k++){g.strokeStyle='rgba(235,233,228,'+(.25+rnd()*.3)+')';g.lineWidth=1+rnd()*2.5;g.beginPath();let x=rnd()*512,yy=0;g.moveTo(x,yy);while(yy<512){x+=(rnd()-.5)*40;yy+=20+rnd()*30;g.lineTo(x,yy)}g.stroke()}
+    g.strokeStyle='rgba(60,60,58,.35)';g.lineWidth=2;g.strokeRect(0,0,512,512);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=ANI;window.__tiC=t}
+   const CM=new T.MeshStandardMaterial({color:0xffffff,map:window.__tiC,roughness:.35});CM.userData.own=1;
+   for(const [x0,x1,z0,z1] of LW){const w=Math.abs(x1-x0),dz=Math.abs(z1-z0);if(w<1e-3||dz<1e-3)continue;{/* קיר של חדר המדרגות — כולו טיח לבן משני הצדדים */const A=Math.min(x0,x1),B=Math.max(x0,x1),C=Math.min(z0,z1),E=Math.max(z0,z1),IX0=U2X((BNO==2?616:577.5)/1024),IX1=U2X((BNO==2?415.3:380.6)/1024),IZ0=V2Z((BNO==2?455.4:732)/1024),IZ1=V2Z((BNO==2?350.2:525.1)/1024);const zo=Math.min(E,IZ1)-Math.max(C,IZ0)>.02,xo=Math.min(B,IX1)-Math.max(A,IX0)>.02;
+    if((zo&&(Math.abs(B-IX0)<.03||Math.abs(A-IX1)<.03))||(xo&&(Math.abs(C-IZ1)<.03||Math.abs(E-IZ0)<.03))){mb(mt(0xf3f2ee,{roughness:.95}),A,B,y,y+1.6,C,E);mb(mt(0x2b2d2f),A,B,y+1.6,y+1.64,C,E);continue}}const g=new T.BoxGeometry(w,1.6,dz);const P=g.attributes.position,U=g.attributes.uv,N=g.attributes.normal;
+    for(let i=0;i<U.count;i++){const nx=Math.abs(N.getX(i)),ny=Math.abs(N.getY(i));const a=ny>.5?P.getX(i):nx>.5?P.getZ(i):P.getX(i);U.setXY(i,a/.6,(P.getY(i)+.8)/1.2)}
+    const me=new T.Mesh(g,CM);me.position.set((x0+x1)/2,y+.8,(z0+z1)/2);me.castShadow=me.receiveShadow=true;DIO.add(me);mb(mt(0x2b2d2f),Math.min(x0,x1),Math.max(x0,x1),y+1.6,y+1.64,Math.min(z0,z1),Math.max(z0,z1));mb(mt(0x111111,{roughness:.3}),Math.min(x0,x1)-.006,Math.max(x0,x1)+.006,y+1.094,y+1.106,Math.min(z0,z1)-.006,Math.max(z0,z1)+.006);/* בתוך חדר המדרגות — טיח לבן על הפנים הפנימיות */{const PL=mt(0xf3f2ee,{roughness:.95}),A=Math.min(x0,x1),B=Math.max(x0,x1),C=Math.min(z0,z1),E=Math.max(z0,z1),IX0=U2X((BNO==2?616:577.5)/1024),IX1=U2X((BNO==2?415.3:380.6)/1024),IZ0=V2Z((BNO==2?455.4:732)/1024),IZ1=V2Z((BNO==2?350.2:525.1)/1024),t=.014;
+     const ca=Math.max(C,IZ0),cb=Math.min(E,IZ1),xa=Math.max(A,IX0),xb=Math.min(B,IX1);
+     if(cb-ca>.02){if(Math.abs(B-IX0)<.03)mb(PL,B,B+t,y,y+1.6,ca,cb);if(Math.abs(A-IX1)<.03)mb(PL,A-t,A,y,y+1.6,ca,cb)}
+     if(xb-xa>.02){if(Math.abs(C-IZ1)<.03)mb(PL,xa,xb,y,y+1.6,C-t,C);if(Math.abs(E-IZ0)<.03)mb(PL,xa,xb,y,y+1.6,E,E+t)}}}
+   {/* ארונות פח בדיוק כמו lobby.html (פח #b9bcbd, דלת לכל ארון, ידית מגולוונת) — בכל הפירים */const MET=mt(0xb9bcbd,{metalness:.25,roughness:.45}),GAL=mt(0xa9adb0,{metalness:.7,roughness:.35}),GP=mt(0x2a2c2e,{roughness:.6}),IN=mt(0xeeeae4,{roughness:.95});
+    for(const B of window.__BANKS||[]){const mbB=(m,x0,x1,y0,y1,z0,z1)=>B.h?mb(m,z0,z1,y0,y1,x0,x1):mb(m,x0,x1,y0,y1,z0,z1);const fx=B.f?B.a1:B.a0,sg=B.f?1:-1;mbB(IN,Math.min(B.a0,B.a1),Math.max(B.a0,B.a1),y,y+1.55,Math.min(...B.zs.map(q=>q[0])),Math.max(...B.zs.map(q=>q[1])));
+     for(const [q0,q1] of B.zs){const nd=q1-q0>.95?2:1,dw=(q1-q0)/nd;for(let k=0;k<nd;k++){const d0=q0+k*dw+.006,d1=q0+(k+1)*dw-.006;mbB(MET,Math.min(fx,fx+sg*.025),Math.max(fx,fx+sg*.025),y+.02,y+1.55,d0,d1);mbB(GAL,Math.min(fx+sg*.025,fx+sg*.04),Math.max(fx+sg*.025,fx+sg*.04),y+.96,y+1.04,(k%2?d0+.03:d1-.06),(k%2?d0+.06:d1-.03))}
+      mbB(GP,Math.min(fx,fx+sg*.027),Math.max(fx,fx+sg*.027),y,y+1.55,q1-.004,q1+.004)}}}
+   {/* דלתות: כניסה לדירות (פלדלת כהה + עינית + ידית), דלתות אש לחדרי מדרגות ולחדר אשפה, דלתות עשן בלובי פתוחות על מגנט */
+    const DA=mt(0x3b3f43,{roughness:.45}),DF=mt(0x8a8f93,{roughness:.5,metalness:.2}),FR=mt(0x2b2d2f,{roughness:.5}),CHR=mt(0xc8ccce,{metalness:.8,roughness:.2}),GLV=mt(0xbfe3ee,{transparent:true,opacity:.4,roughness:.05}),RB=mt(0x9aa0a4,{metalness:.6,roughness:.3});
+    const L=(ax,p,t0,t1,a,b,h0,h1,m)=>ax=='x'?mb(m,p+t0,p+t1,y+h0,y+h1,a,b):mb(m,a,b,y+h0,y+h1,p+t0,p+t1);
+    for(const D of window.__DOORS||[]){const {ax,p,a0,a1,t}=D;
+     if(t=='smk'){/* דלת עשן פתוחה 90° — מונחת צמוד לקיר שמעליה (מגנט), ידית מנוף, חלון קטן */const zz=p;mb(DF,a0+.02,a1-.02,y,y+1.6,zz+.005,zz+.055);mb(GLV,a0+.25,a1-.25,y+1.1,y+1.45,zz,zz+.06);mb(RB,a0+.1,a1-.12,y+.95,y+1.0,zz+.055,zz+.085);mb(FR,a0,a0+.05,y,y+1.6,zz,zz+.07);mb(FR,a1-.05,a1,y,y+1.6,zz,zz+.07);continue}
+     L(ax,p,-.05,.05,a0,a0+.05,0,1.6,FR);L(ax,p,-.05,.05,a1-.05,a1,0,1.6,FR);
+     if(t=='apt'){L(ax,p,-.03,.03,a0+.05,a1-.05,0,1.6,DA);for(const sd of [-1,1]){L(ax,p,sd*.03,sd*.036,a1-.16,a1-.12,.95,1.12,CHR);L(ax,p,sd*.03,sd*.034,(a0+a1)/2-.012,(a0+a1)/2+.012,1.48,1.51,CHR);[.5,.9,1.3].forEach(h=>L(ax,p,sd*.03,sd*.033,a0+.15,a1-.25,h,h+.012,CHR))}}
+     else{L(ax,p,-.03,.03,a0+.05,a1-.05,0,1.6,DF);for(const sd of [-1,1]){L(ax,p,sd*.03,sd*.034,a0+.25,a1-.25,1.1,1.45,GLV);L(ax,p,sd*.03,sd*.06,a0+.1,a1-.12,.95,1.0,RB)}}}}
+   {/* חדר מדרגות כמו הרכיב המאושר (m3d0.js 1056): פודסט פורצלן אפור כהה 60×60, מדרגות גרניט מלח-פלפל, שיפולים כהים, מאחז יד צינור אפור משני הצדדים, צנרת כיבוי אדומה + ברז שריפה + שלט אש */const SR=window.__SR;if(SR){
+    const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;return t};
+    const gr=window.__grn||(window.__grn=cv(256,256,g=>{g.fillStyle='#b9b9b6';g.fillRect(0,0,256,256);let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<5200;i++){const v=r();g.fillStyle=v<.38?'#1f2022':v<.6?'#f4f4f1':v<.8?'#7b7d80':'#9c9ea0';const q=.6+r()*1.8;g.fillRect(r()*256,r()*256,q,q)}}));
+    const tl=window.__stt||(window.__stt=cv(256,256,g=>{g.fillStyle='#5f6266';g.fillRect(0,0,256,256);let sd=9;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){g.fillStyle='rgba('+(80+r()*30|0)+','+(84+r()*30|0)+','+(88+r()*30|0)+',.35)';g.fillRect(r()*256,r()*256,2,2)}g.strokeStyle='#8a8d90';g.lineWidth=3;g.strokeRect(0,0,256,256)}));
+    const GR=new T.MeshStandardMaterial({map:gr,roughness:.38}),SK=mt(0x4d5054,{roughness:.6}),HR=mt(0x8f9396,{metalness:.45,roughness:.4}),RED=mt(0x9a0c08,{roughness:.35,metalness:.1}),STL=mt(0xb9bcbe,{metalness:.75,roughness:.3}),WHT=mt(0xf2f2f0,{roughness:.92});GR.userData.own=1;
+    const uvb=(m,x0,x1,y0,y1,z0,z1,sc)=>{const me=mb(m,x0,x1,y0,y1,z0,z1);const P=me.geometry.attributes.position,U=me.geometry.attributes.uv,N=me.geometry.attributes.normal;for(let i=0;i<U.count;i++){const px=P.getX(i)+me.position.x,py=P.getY(i)+me.position.y,pz=P.getZ(i)+me.position.z;U.setXY(i,(Math.abs(N.getX(i))>.5?pz:px)/sc,(Math.abs(N.getY(i))>.5?pz:py)/sc)}return me};
+    const PM=new T.MeshStandardMaterial({map:gr,roughness:.38});PM.userData.own=1;for(const [a,b,c,d] of SR.pod){uvb(PM,a,b,y,y+.04,c,d,.35);mb(SK,a,b,y+.04,y+.11,c,c+.012);mb(SK,a,b,y+.04,y+.11,d-.012,d)}
+    const NS=16,FF=3.0,RS=FF/NS;
+    if(SR.ax=='x'){/* בניין 2: מדרגות ספירלה (U) — שני מהלכים של חצי קומה, פודסט ביניים */
+     {const [a,b,c,d]=SR.mid;uvb(PM,a,b,y+1.46,y+1.5,c,d,.35);mb(WHT,a,b,y+1.3,y+1.46,c,d);mb(SK,a,a+.012,y+1.5,y+1.57,c,d);mb(SK,a,b,y+1.5,y+1.57,c,c+.012);mb(SK,a,b,y+1.5,y+1.57,d-.012,d)}
+     for(const L of SR.lanes){const n=8,dir=Math.sign(L.xe-L.xs),len=Math.abs(L.xe-L.xs),RN=len/n;
+      const hTop=k=>{let t=L.h0+(k+1)*RS;return t>1.56?t-FF:t};
+      for(let i=0;i<n;i++){const xa=L.xs+dir*i*RN,xb=xa+dir*RN,x0=Math.min(xa,xb),x1=Math.max(xa,xb),top=hTop(i),low=top>0?0:-FF;
+       uvb(GR,x0-.003,x1+.003,y+top-RS,y+top,L.c0,L.c1,.5);mb(WHT,x0,x1,y+low,y+top-RS,L.c0+.002,L.c1-.002);for(const z of [L.c0+.006,L.c1-.006])mb(SK,x0,x1,y+top-.02,y+top+.07,z-.006,z+.006)}
+      const rail=(z,kA,kB)=>{const xA=L.xs+dir*(kA+.5)*RN,xB=L.xs+dir*(kB+.5)*RN,hA=hTop(kA)+.9,hB=hTop(kB)+.9,Lh=Math.hypot(xB-xA,hB-hA);const c=new T.Mesh(new T.CylinderGeometry(.026,.026,Lh,12),HR);c.position.set((xA+xB)/2,y+(hA+hB)/2,z);c.rotation.z=Math.atan2(-(xB-xA),hB-hA);c.castShadow=true;DIO.add(c);
+       for(let k=kA;k<=kB;k+=2){const x=L.xs+dir*(k+.5)*RN,h=hTop(k)+.9,zo=z<(L.c0+L.c1)/2?-.045:.045;mb(HR,x-.01,x+.01,y+h-.035,y+h-.02,Math.min(z,z+zo),Math.max(z,z+zo))}};
+      for(const z of [L.c0+.07,L.c1-.07]){if(L.h0)rail(z,5,n-1);else rail(z,0,3)}}
+     /* מעקה מרכזי בין המהלכים (מהתוכנית) */{const [a]=SR.mid,b=SR.pod[0][0];mb(SK,a+.05,b,y-.05,y+.02,SR.rl-.03,SR.rl+.03)}}
+    else{
+
+    for(const L of SR.lanes){const dir=Math.sign(L.ze-L.zs),len=Math.abs(L.ze-L.zs),RN=len/NS;
+     for(let i=0;i<NS;i++){const za=L.zs+dir*i*RN,zb=za+dir*RN,z0=Math.min(za,zb),z1=Math.max(za,zb);let top=(i+1)*RS;if(top>1.56)top-=FF;/* מעל קו החיתוך — רואים את המהלך של הקומה שמתחת */
+      const low=top>0?0:-FF;uvb(GR,L.x0,L.x1,y+top-RS,y+top,z0-.003,z1+.003,.5);mb(WHT,L.x0+.002,L.x1-.002,y+low,y+top-RS,z0,z1);for(const x of [L.x0+.006,L.x1-.006])mb(SK,x-.006,x+.006,y+top-.02,y+top+.07,z0,z1)}
+     /* מאחז יד צינור אפור משני הצדדים (כמו ברכיב המאושר): על החלק העולה עד קו החיתוך, ועל המהלך היורד מהקומה שמתחת */
+     const hTop=k=>{let t=(k+1)*RS;return t>1.56?t-FF:t};const rail=(x,kA,kB)=>{const zA=L.zs+dir*(kA+.5)*RN,zB=L.zs+dir*(kB+.5)*RN,hA=hTop(kA)+.9,hB=hTop(kB)+.9,Lh=Math.hypot(zB-zA,hB-hA);const c=new T.Mesh(new T.CylinderGeometry(.026,.026,Lh,12),HR);c.position.set(x,y+(hA+hB)/2,(zA+zB)/2);c.rotation.x=Math.atan2(zB-zA,hB-hA);c.castShadow=true;DIO.add(c);
+      for(let k=kA;k<=kB;k+=2){const z=L.zs+dir*(k+.5)*RN,h=hTop(k)+.9,xo=x<(L.x0+L.x1)/2?-.045:.045;mb(HR,Math.min(x,x+xo),Math.max(x,x+xo),y+h-.035,y+h-.02,z-.01,z+.01)}};
+     const kc=Math.floor(1.56/RS)-1;for(const x of [L.x0+.07,L.x1-.07]){rail(x,0,Math.max(1,kc-4));rail(x,kc+1,NS-1)}}
+    /* תריס לבן 60×60 בקיר פיר הדיחוס — מול כל מהלך */{const LV=mt(0xf4f4f2,{roughness:.5}),LS=mt(0xdcdcd8,{roughness:.6});for(const L of SR.lanes){const O=SR.lanes[0]===L?SR.lanes[1]:SR.lanes[0],oc=(O.x0+O.x1)/2;let zc=(L.zs+L.ze)/2;
+     let wx=Math.abs(L.x0-oc)<Math.abs(L.x1-oc)?L.x0:L.x1;const dd=wx===L.x0?1:-1;{const dir=Math.sign(L.ze-L.zs);zc=L.zs+dir*.45;}for(const r of (window.__WR||[])){const a=Math.min(r[0],r[1]),b=Math.max(r[0],r[1]);if(Math.min(r[2],r[3])<zc-.3&&Math.max(r[2],r[3])>zc+.3){const f=dd>0?b:a;if(Math.abs(f-wx)<.3&&(dd>0?f>wx:f<wx))wx=f}}/* dd = כיוון אל תוך המהלך */
+     const A=Math.min(wx,wx+dd*.02),B=Math.max(wx,wx+dd*.02);mb(LV,A,B,y+.85,y+1.45,zc-.3,zc+.3);const C=wx+dd*.02;
+     for(let k=0;k<9;k++){const h=y+.89+k*.062;mb(LS,Math.min(C,C+dd*.014),Math.max(C,C+dd*.014),h,h+.028,zc-.27,zc+.27)}}}
+    }
+    /* צנרת כיבוי אדומה בפינת הפודסט + חבקים + ברז שריפה + שלט "אש" */const [px,pz]=SR.pipe;const pc=new T.Mesh(new T.CylinderGeometry(.05,.05,1.6,16),RED);pc.position.set(px,y+.8,pz);DIO.add(pc);
+    for(const h of [.5,1.4]){const cl=new T.Mesh(new T.CylinderGeometry(.058,.058,.03,16),STL);cl.position.set(px,y+h,pz);DIO.add(cl)}
+    const vb=new T.Mesh(new T.CylinderGeometry(.03,.03,.22,12),RED);vb.rotation.x=Math.PI/2;vb.position.set(px,y+1.0,pz-.13);DIO.add(vb);const vv=new T.Mesh(new T.CylinderGeometry(.045,.045,.06,12),STL);vv.rotation.x=Math.PI/2;vv.position.set(px,y+1.0,pz-.24);DIO.add(vv);const wh=new T.Mesh(new T.CylinderGeometry(.05,.05,.012,16),RED);wh.position.set(px,y+1.22,pz-.13);DIO.add(wh);
+    {const t=cv(100,180,g=>{g.fillStyle='#f2e25c';g.fillRect(0,0,100,180);g.fillStyle='#c2211a';g.font='800 40px Heebo,Arial';g.textAlign='center';g.fillText('אש',50,80);g.font='700 22px Arial';g.fillText('FIRE',50,125)});const sg=new T.Mesh(new T.PlaneGeometry(.1,.18),new T.MeshBasicMaterial({map:t}));sg.position.set(px-.03,y+1.48,pz-.25);sg.rotation.y=-Math.PI/2;sg.userData.ns=1;DIO.add(sg)}}}}
+  const KX=CFG.kx||[],VX=CFG.vx||[];
+  for(const n in P9.K){const ok=!KX.includes(+n);for(const [a,b,c,d] of P9.K[n]){const x0=cx(a),x1=cx(c),z0=cz(b),z1=cz(d);
+   if(!ok){ghost(x0,x1,z0,z1,.9);continue}
+   mb(mt(0xf4f2ec,{roughness:.5}),x0+.02,x1-.02,y,y+.86,z0+.02,z1-.02);mb(mt(0xb07a45,{roughness:.45}),x0,x1,y+.86,y+.9,z0,z1);{const L=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));if(L>1.6){const hz=Math.abs(x1-x0)>Math.abs(z1-z0);const c1=hz?[(x0+x1)/2-.35,(z0+z1)/2]:[(x0+x1)/2,(z0+z1)/2-.35],c2=hz?[(x0+x1)/2+.45,(z0+z1)/2]:[(x0+x1)/2,(z0+z1)/2+.45];mb(mt(0x16181a,{roughness:.3}),c1[0]-.28,c1[0]+.28,y+.9,y+.915,c1[1]-.25,c1[1]+.25);mb(mt(0xc9ced2,{roughness:.2,metalness:.4}),c2[0]-.25,c2[0]+.25,y+.9,y+.91,c2[1]-.2,c2[1]+.2)}}}}
+  for(const n in P9.V){const ok=!VX.includes(+n);for(const [a,b,c,d] of P9.V[n]){const x0=cx(a),x1=cx(c),z0=cz(b),z1=cz(d);
+   if(!ok){ghost(x0,x1,z0,z1,.85);continue}
+   mb(mt(0x8b6a4a,{roughness:.6}),x0+.01,x1-.01,y,y+.8,z0+.01,z1-.01);mb(mt(0xffffff,{roughness:.2}),x0,x1,y+.8,y+.84,z0,z1);
+   const sk=new T.Mesh(new T.CylinderGeometry(.16,.16,.01,20),mt(0xc9ced2,{roughness:.2,metalness:.3}));sk.scale.set(Math.min(1.4,Math.abs(x1-x0)/.4),1,Math.min(1,Math.abs(z1-z0)/.4));sk.position.set((x0+x1)/2,y+.845,(z0+z1)/2);DIO.add(sk)}}
+  /* סקיצה 1060: כלים סניטריים מהתוכנית — ארון+כיור, אסלה, אמבטיה, מקלחון */
+  const WH=mt(0xffffff,{roughness:.25}),CH=mt(0xc9ced2,{roughness:.2,metalness:.4});
+  /* הצמדה לקירות: מרחק מכל צלע של הכלי לפני הקיר הקרוב (עם חפיפה) */
+  const wallD=(x0,x1,z0,z1)=>{const R={xn:[9,0],xp:[9,0],zn:[9,0],zp:[9,0]};for(const r of window.__WR||[]){const oz=Math.min(z1,r[3])-Math.max(z0,r[2]),ox=Math.min(x1,r[1])-Math.max(x0,r[0]);
+    if(oz>.05){if(r[1]<=x0+.06&&x0-r[1]<R.xn[0])R.xn=[x0-r[1],r[1]];if(r[0]>=x1-.06&&r[0]-x1<R.xp[0])R.xp=[r[0]-x1,r[0]]}if(ox>.05){if(r[3]<=z0+.06&&z0-r[3]<R.zn[0])R.zn=[z0-r[3],r[3]];if(r[2]>=z1-.06&&r[2]-z1<R.zp[0])R.zp=[r[2]-z1,r[2]]}}return R};
+  const snapR=(x0,x1,z0,z1,lim)=>{const R=wallD(x0,x1,z0,z1);if(R.xn[0]<lim)x0=R.xn[1];if(R.xp[0]<lim)x1=R.xp[1];if(R.zn[0]<lim)z0=R.zn[1];if(R.zp[0]<lim)z1=R.zp[1];return[x0,x1,z0,z1,R]};
+  const backOf=R=>Object.entries(R).sort((p,q)=>p[1][0]-q[1][0])[0];
+  const grp=(face,dir,ca)=>{/* קבוצה מקומית: z=0 על פני הקיר, +z לכיוון החדר */const g=new T.Group();const r={xn:[1,0],xp:[-1,0],zn:[0,1],zp:[0,-1]}[dir];g.rotation.y=Math.atan2(r[0],r[1]);if(dir[0]=='x')g.position.set(face,y,ca);else g.position.set(ca,y,face);DIO.add(g);return g};
+  const lb=(g,m,w,h,d,px,py,pz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+  const lc=(g,m,r0,r1,h,px,py,pz,sx,sz)=>{const o=new T.Mesh(new T.CylinderGeometry(r0,r1,h,28),m);o.scale.set(sx||1,1,sz||1);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o};
+  for(const [k,n,a,b,c,d] of P9.S||[]){let x0=Math.min(cx(a),cx(c)),x1=Math.max(cx(a),cx(c)),z0=Math.min(cz(b),cz(d)),z1=Math.max(cz(b),cz(d)),mx=(x0+x1)/2,mz=(z0+z1)/2,w=x1-x0,dz=z1-z0;
+   if(k=='v'){if(VX.includes(n)){ghost(x0,x1,z0,z1,.85);continue}{const R=wallD(x0,x1,z0,z1),[dr,[dd,fc]]=backOf(R);if(dd<.3){const sh={xn:()=>{x1+=fc-x0;x0=fc},xp:()=>{x0+=fc-x1;x1=fc},zn:()=>{z1+=fc-z0;z0=fc},zp:()=>{z0+=fc-z1;z1=fc}}[dr];sh&&sh();mx=(x0+x1)/2;mz=(z0+z1)/2}}mb(mt(0x8b6a4a,{roughness:.6}),x0+.01,x1-.01,y,y+.8,z0+.01,z1-.01);mb(mt(0xffffff,{roughness:.2}),x0,x1,y+.8,y+.84,z0,z1);const sk=new T.Mesh(new T.CylinderGeometry(.16,.16,.01,20),CH);sk.scale.set(Math.min(1.3,w/.4),1,Math.min(1.3,dz/.4));sk.position.set(mx,y+.845,mz);DIO.add(sk)}
+   else if(k=='t'){/* אמבטיה: ממלאת את הנישה מקיר לקיר */const [X0,X1,Z0,Z1]=snapR(x0,x1,z0,z1,.35);const W2=X1-X0,D2=Z1-Z0,lng=W2>D2;mb(WH,X0,X1,y,y+.55,Z0,Z1);
+    mb(mt(0xe9f1f4,{roughness:.12}),X0+.07,X1-.07,y+.3,y+.552,Z0+.07,Z1-.07);const R=wallD(X0,X1,Z0,Z1);const f=new T.Mesh(new T.CylinderGeometry(.022,.022,.16,12),CH);const ex=lng?(R.xn[0]<R.xp[0]?X0+.12:X1-.12):(X0+X1)/2,ez=lng?(Z0+Z1)/2:(R.zn[0]<R.zp[0]?Z0+.12:Z1-.12);f.position.set(ex,y+.68,ez);DIO.add(f);mb(CH,ex-.05,ex+.05,y+.75,y+.78,ez-.05,ez+.05)}
+   else if(k=='w'){(window.__WCs=window.__WCs||[]).push([n,mx,y,mz]);/* אסלה תלויה + ניאגרה סמויה (קופסת גבס) + לחצן הדחה, גב צמוד לקיר */const R=wallD(x0,x1,z0,z1),[dir,[dd,face]]=backOf(R);const ca=dir[0]=='x'?mz:mx;const g=grp(face,dir,ca);
+    lb(g,mt(0xf3f1ec,{roughness:.6}),.62,1.12,.2,0,.56,.1);lb(g,CH,.24,.15,.012,0,.98,.206);lb(g,mt(0xe8eaec,{roughness:.25}),.1,.11,.014,-.055,.98,.212);lb(g,mt(0xe8eaec,{roughness:.25}),.1,.11,.014,.055,.98,.212);
+    lc(g,WH,.19,.15,.3,0,.27,.44,1,1.45);lb(g,WH,.34,.3,.14,0,.27,.27);lc(g,mt(0xffffff,{roughness:.2}),.2,.2,.035,0,.437,.45,1,1.42);lc(g,mt(0xf7f7f5,{roughness:.2}),.2,.2,.025,0,.47,.44,.98,1.38)}
+   else if(k=='s'){/* מקלחון: מגש מקיר לקיר, זכוכית רק בצדדים הפתוחים, דלת הזזה, ראש גשם על הקיר */const [X0,X1,Z0,Z1,R]=snapR(x0,x1,z0,z1,.35);mb(WH,X0,X1,y,y+.05,Z0,Z1);mb(mt(0xd5e3ea,{roughness:.1}),X0+.04,X1-.04,y+.05,y+.055,Z0+.04,Z1-.04);
+    const GL=mt(0xbfe3ee,{transparent:true,opacity:.28,roughness:.05,depthWrite:false}),PR=mt(0xc9ced2,{roughness:.2,metalness:.6});const R2=wallD(X0,X1,Z0,Z1),op=k2=>R2[k2][0]>.08;
+    if(op('zn')){mb(GL,X0,X1,y+.05,y+1.55,Z0,Z0+.012);mb(PR,X0,X1,y+1.53,y+1.55,Z0-.004,Z0+.016)}if(op('zp')){mb(GL,X0,X1,y+.05,y+1.55,Z1-.012,Z1);mb(PR,X0,X1,y+1.53,y+1.55,Z1-.016,Z1+.004)}
+    if(op('xn')){mb(GL,X0,X0+.012,y+.05,y+1.55,Z0,Z1);mb(PR,X0-.004,X0+.016,y+1.53,y+1.55,Z0,Z1)}if(op('xp')){mb(GL,X1-.012,X1,y+.05,y+1.55,Z0,Z1);mb(PR,X1-.016,X1+.004,y+1.53,y+1.55,Z0,Z1)}
+    const [wd,[,wf]]=backOf(R2);const sx=wd[0]=='x'?wf+(wd=='xn'?.05:-.05):(X0+X1)/2,sz=wd[0]=='z'?wf+(wd=='zn'?.05:-.05):(Z0+Z1)/2;const hd=new T.Mesh(new T.CylinderGeometry(.11,.11,.015,20),CH);hd.position.set(wd[0]=='x'?wf+(wd=='xn'?.16:-.16):sx,y+1.5,wd[0]=='z'?wf+(wd=='zn'?.16:-.16):sz);DIO.add(hd);mb(CH,sx-.04,sx+.04,y+1.0,y+1.12,sz-.04,sz+.04)}}
+
+ }
+
+ if(CFG.walls&&Z===ZT){/* סקיצה 1060: מרפסות + מספר דירה על הרצפה */
+  const ftx=(t,sub,col,x,z,w,h,hy,rot)=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');if(t=='מרפסת'){g.fillStyle='rgba(255,252,240,.82)';g.beginPath();g.roundRect?g.roundRect(14,58,484,140,40):g.rect(14,58,484,140);g.fill()}g.textAlign='center';g.textBaseline='middle';g.font='900 '+(t.length>4?118:150)+'px Heebo,Arial';g.lineWidth=14;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(t,256,sub?110:128);g.fillStyle=col;g.fillText(t,256,sub?110:128);if(sub){g.font='800 58px Heebo,Arial';g.lineWidth=10;g.strokeText(sub,256,215);g.fillText(sub,256,215)}const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=ANI;const m=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false});m.userData.own=1;const pg=new T.PlaneGeometry(w,h);pg.rotateX(-Math.PI/2);if(rot)pg.rotateY(-Math.PI/2);const me=new T.Mesh(pg,m);me.position.set(x,y+(hy||.07),z);me.renderOrder=3;me.userData.ns=1;DIO.add(me)};
+  const cu=x=>(x*2.13571-23)/2960,cvv=v=>(v*2.13571-36)/2888;
+  const BAL=BNO==2?[[490,700,20,205,4],[705,925,20,205,0],[12,200,665,758,4],[12,200,765,858,3],[1305,1390,505,600,0],[1305,1390,615,770,1],[490,700,1170,1385,3],[705,930,1170,1385,2]]:[[480,695,22,165,4],[712,925,22,165,0],[12,200,667,750,4],[12,200,762,848,3],[1310,1388,532,612,0],[1310,1390,622,750,1],[475,700,1215,1385,3],[712,935,1215,1385,2]];
+  const bm=new T.MeshStandardMaterial({color:0xffffff,map:window.__tiB,roughness:.6});bm.userData.own=1;
+  for(const [a,b,c,d,k] of BAL){const x0=U2X(cu(b)),x1=U2X(cu(a)),z0=V2Z(cvv(d)),z1=V2Z(cvv(c));const g=new T.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,y+.02,(z0+z1)/2);const uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/2,P.getZ(i)/2);const me=new T.Mesh(g,bm);me.receiveShadow=true;const an=apts[k];me.userData.z=an?{n:an.n}:null;DIO.add(me);if(an)ZPICK.push(me);
+   const w=Math.abs(x1-x0),h=Math.abs(z1-z0),nar=h>w*.9,L=Math.max(1.9,Math.min((nar?h:w)*.92,3.2));ftx('מרפסת','',"#5a4526",(x0+x1)/2,(z0+z1)/2,L,L/2,.04,nar)}
+  const TC={0:'#b07d12',1:'#2f6fae',2:'#3f8a2c',3:'#b8443a',4:'#6f4bb8'};
+  for(const z of ZT){if(z.i=='L')continue;const a=apts[z.i];if(!a)continue;const NP=(BNO==2?{0:[1050,180],1:[1150,640],2:[800,1000],3:[330,1190],4:[330,200]}:{0:[1040,190],1:[1075,725],2:[950,1115],3:[330,1255],4:[345,240]})[z.i];ftx(String(a.n),'דירה',TC[z.i],U2X(cu(NP[0])),V2Z(cvv(NP[1])),3.3,1.65,.09)}
+  ftx('לובי','','#3c3f42',U2X(cu(BNO==2?715:690)),V2Z(cvv(BNO==2?704:645)),2.2,1.1,.1);{}
+ }
+ DIO.traverse(o=>{if(o.isMesh&&!o.userData.ns){o.castShadow=true;o.receiveShadow=true}})}
 
 // ---------- מצב תצוגה ----------
 let OPEN=null,CUT=0,CUTG=0;
@@ -432,7 +604,7 @@ function setCut(c){CUT=c;const f=OPEN;
 const VIEWS={front:{yaw:-.22,pit:.06,dist:104,ty:30},photo:{yaw:.16,pit:-.5,dist:64,ty:43},corner:{yaw:-.8,pit:.2,dist:88,ty:29},street:{yaw:.42,pit:.1,dist:46,ty:11},roof:{yaw:.6,pit:.42,dist:56,ty:52},trees:{yaw:.22,pit:.06,dist:46,ty:5}};
 let V=Object.assign({},VIEWS[CFG.view]||VIEWS.front),goal=null,dirty=true,dead=false;
 const tgt=new T.Vector3();
-function place(){tgt.set(0,V.ty,0);const c=Math.cos(V.pit);cam.position.set(V.dist*Math.sin(V.yaw)*c,V.ty+V.dist*Math.sin(V.pit),V.dist*Math.cos(V.yaw)*c);if(cam.position.y<1.6)cam.position.y=1.6;cam.lookAt(tgt)}
+function place(){const TX=V.tx||0,TZ=V.tz||0;tgt.set(TX,V.ty,TZ);const c=Math.cos(V.pit);cam.position.set(TX+V.dist*Math.sin(V.yaw)*c,V.ty+V.dist*Math.sin(V.pit),TZ+V.dist*Math.cos(V.yaw)*c);if(cam.position.y<1.6)cam.position.y=1.6;cam.lookAt(tgt)}
 function resize(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?55:42;cam.updateProjectionMatrix();dirty=true}
 const RO=window.ResizeObserver?new ResizeObserver(resize):null;if(RO)RO.observe(host);addEventListener('resize',resize);resize();
 const pts=new Map();let drag=null,pinch=null,mid=null,mv=0,multi=false;
@@ -452,7 +624,7 @@ setTimeout(hideHint,4500);
 // ---------- נגיעה ----------
 const BB=new T.Box3(new T.Vector3(-W/2-.4,0,-D/2-.4),new T.Vector3(W/2+.4,TOP,D/2+.4)),RC=new T.Raycaster(),HV=new T.Vector3();
 function tap(cx,cy){const r=host.getBoundingClientRect();RC.setFromCamera(new T.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1),cam);
- if(OPEN!=null&&CUT>.5){const h=RC.intersectObjects(ZPICK,false)[0];if(h){const z=h.object.userData.z;if(z.L!=null)CFG.onLobby&&CFG.onLobby(z.L);else CFG.onApt&&CFG.onApt(z.n,OPEN);return}}
+ if(OPEN!=null&&CUT>.5){const h=RC.intersectObjects(ZPICK,false)[0];if(h){const z=h.object.userData.z,go=()=>{if(z.L!=null)CFG.onLobby&&CFG.onLobby(z.L);else CFG.onApt&&CFG.onApt(z.n,OPEN)};if(CFG.sk){for(const m of ZPICK){const same=JSON.stringify(m.userData.z)==JSON.stringify(z);if(!m.userData.m0)m.userData.m0=m.material;if(same){const hm=m.userData.m0.clone();hm.userData.own=1;hm.emissive=new T.Color(0x22a05f);hm.emissiveIntensity=.8;m.material=hm}else m.material=m.userData.m0}dirty=true;CFG.onPick&&CFG.onPick(z);setTimeout(go,550)}else go();return}}
  const h=RC.ray.intersectBox(BB,HV);if(!h){if(OPEN!=null)closeFloor();return}
  const f=h.y<GH?0:Math.min(PH,Math.floor((h.y-GH)/FH)+1);
  if(OPEN!=null&&f>=OPEN){const hh=RC.intersectObjects(ZPICK,false)[0];if(!hh)closeFloor();return}
@@ -471,13 +643,13 @@ function sheet(f){const fd=(DATA.fl||{})[f]||{},apts=fd.apts||[],sk=MODE=='today
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let anim=null,saveV=null;
 function openFloor(f){hideHint();f=Math.max(0,Math.min(PH,f|0));if(MODE=='today'&&SK&&f>=SK.cur){if(OPEN!=null)closeFloor();sheet(f);return}if(OPEN!=null&&OPEN!=f)setCut(0);OPEN=f;buildDio(f);sheet(f);
- if(!saveV)saveV=Object.assign({},V);goal={yaw:V.yaw,pit:.95,dist:MOB?50:44,ty:yF(f)-(MOB?8:3)};anim={from:CUT,to:1,t0:performance.now()};CUTG=1}
+ if(!saveV)saveV=Object.assign({},V);goal={yaw:CFG.walls?0:V.yaw,pit:CFG.walls?1.32:.95,dist:MOB?(CFG.walls?46:50):44,ty:yF(f)-(MOB?8:3)};anim={from:CUT,to:1,t0:performance.now()};CUTG=1}
 function closeFloor(quick){if(OPEN==null)return;q('.fcd-sh').classList.remove('on');CUTG=0;anim={from:CUT,to:0,t0:performance.now(),end:1};if(saveV&&!quick)goal=saveV;saveV=null;if(quick){setCut(0);OPEN=null;clear(DIO);ZPICK.length=0;anim=null;R.shadowMap.needsUpdate=true}}
 
 // ---------- לולאה ----------
 function loop(){if(dead)return;requestAnimationFrame(loop);
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setCut(anim.from+(anim.to-anim.from)*e);if(k>=1){if(anim.end){OPEN=null;clear(DIO);ZPICK.length=0;setCut(0)}anim=null;R.shadowMap.needsUpdate=true}}
- if(goal){let done=true;for(const k in goal){const d=goal[k]-V[k];if(Math.abs(d)>1e-3){V[k]+=d*.12;done=false}}if(done){V=Object.assign({},goal);goal=null}dirty=true}
+ if(window.__dbgV){goal=null;V=Object.assign({},window.__dbgV);window.__dbgV=null;dirty=true} if(goal){let done=true;for(const k in goal){const d=goal[k]-V[k];if(Math.abs(d)>1e-3){V[k]+=d*.12;done=false}}if(done){V=Object.assign({},goal);goal=null}dirty=true}
  if(WKT.length){const t=performance.now();if(t-(WKT.t||0)>66){WKT.t=t;wkTick(t);dirty=true}}if(!dirty)return;dirty=false;place();R.render(scene,cam);FCD.frames=(FCD.frames||0)+1}
 /* 932 (יהב): יומן העבודה של היום על החזית — פועלים בווסטים במרפסות של הקומה שרשומה ביומן + תווית כמה ומי. data.wk = {קומה:[{tr,n}]} */
 const WKM={v1:new T.MeshStandardMaterial({color:0xff7a1a,roughness:.7}),v2:new T.MeshStandardMaterial({color:0xe6d21e,roughness:.7}),pn:new T.MeshStandardMaterial({color:0x34404c,roughness:.9}),sk:new T.MeshStandardMaterial({color:0xc69a74,roughness:.8}),hm:new T.MeshStandardMaterial({color:0xf5f5f0,roughness:.5})};
@@ -534,7 +706,7 @@ return{
  destroy(){dead=true;try{RO&&RO.disconnect()}catch(e){}removeEventListener('resize',resize);scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});R.dispose();try{R.forceContextLoss()}catch(e){}MOUNT.innerHTML=''}};
 };
 /* נתונים משותפים (מבט חוץ ב-apt.html, בדיקות) */
-Object.assign(window.FCD,{GAP,DIM,FACP,BLDS,flA,zonesOf,CORE,ZT,ZG,ZP});
+Object.assign(window.FCD,{GAP,DIM,FACP,BLDS,flA,zonesOf,CORE,ZT:ZT1,ZT2,ZG,ZP});
 window.FCD.css='.fcd{position:absolute;inset:0;overflow:hidden;font:15px/1.45 Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1f2328;direction:rtl;-webkit-user-select:none;user-select:none;background:#cfd8df}'+
 '.fcd-st{position:absolute;inset:0;touch-action:none}.fcd-st canvas{display:block;width:100%;height:100%}'+
 '.fcd-top{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:2;pointer-events:none}.fcd-top>*{pointer-events:auto}'+
