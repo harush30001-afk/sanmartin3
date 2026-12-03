@@ -58,6 +58,45 @@ run claude plugin install mcp-for-blender@mcp-for-blender
 run claude plugin marketplace add arjun988/blender-skills
 run claude plugin install blender-skills@blender-skills
 
+# 17: default model + advisor for every session (Opus does the work, Fable advises/reviews)
+#     and the standing rule about when to consult the advisor (global ~/.claude/CLAUDE.md)
+set_model_defaults() {
+  python3 - <<'PY'
+import json, os
+p = os.path.expanduser("~/.claude/settings.json")
+os.makedirs(os.path.dirname(p), exist_ok=True)
+try:
+    d = json.load(open(p, encoding="utf-8"))
+except Exception:
+    d = {}
+d["model"] = "opus"
+d["advisorModel"] = "fable"
+json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+print("settings.json: model=opus, advisorModel=fable")
+PY
+  python3 - <<'PY'
+import os, re
+p = os.path.expanduser("~/.claude/CLAUDE.md")
+B, E = "<!-- advisor-rule:start -->", "<!-- advisor-rule:end -->"
+rule = B + """
+## עבודה עם יועץ (הוראה קבועה של המשתמשת, בכל הצ'אטים)
+- המודל הראשי (Opus) עושה את כל העבודה. היועץ (Fable) רק מייעץ ובודק. ההחלטה איזו רמה – של Claude, אוטומטית.
+- עבודה כבדה (דוח או מערכת חדשה, גרסה חדשה, הדמיה, Power Query, מאקרו, חוקים או הגדרות נעולות חדשות):
+  1. בהתחלה – להתייעץ עם היועץ על תוכנית קצרה: מה לבנות, באיזה סדר, איפה קל לטעות.
+  2. באמצע – המודל הראשי מבצע ומריץ בדיקות. נתקע – שאלה קצרה ליועץ.
+  3. בסוף, לפני ששולחים קובץ או מסיימים – לבקש מהיועץ לבדוק, ולתקן רק מה שמצא.
+- עבודה בינונית (תיקון באג, הוספת עמודה/טבלה/מסך, שינוי בכמה נוסחאות): המודל הראשי מבצע, ורק בסוף – בדיקה של היועץ.
+- עבודה קטנה (שאלה, כותרת, צבע, ניסוח, שינוי קטן אחד): בלי יועץ.
+- אם היועץ לא זמין בשיחה – להגיד למשתמשת ולהמשיך בלי.
+""" + E
+s = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+s = re.sub(re.escape(B) + ".*?" + re.escape(E), "", s, flags=re.S).rstrip()
+open(p, "w", encoding="utf-8").write((s + "\n\n" if s else "") + rule + "\n")
+print("CLAUDE.md: advisor rule written")
+PY
+}
+run set_model_defaults
+
 echo
 echo "== Installed skills (~/.claude/skills) =="
 ls "$HOME/.claude/skills"
