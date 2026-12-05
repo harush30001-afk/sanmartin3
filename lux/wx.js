@@ -1037,7 +1037,7 @@
     var birdOK = p.birds * smooth(-1.5, 4, el) * (1 - rain);
     if (!this.reduced) this.updateBirds(dt, birdOK); else this.birds = [];
     this.birdA = (this.birdA || 0) + (birdOK - (this.birdA || 0)) * (1 - Math.exp(-dt / 1.2));
-    var litFrac = (+this.lights || 0) * clamp(smooth(2, -8, el) * 0.55 + p.lit * 0.4 * smooth(-6, 4, el), 0, 0.7);
+    var litFrac = (+this.lights || 0) * clamp(smooth(2, -8, el) * 0.04 + p.lit * 0.4 * smooth(-6, 4, el), 0, 0.7);
 
     // ------------------ draw
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
