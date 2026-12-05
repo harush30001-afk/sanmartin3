@@ -37443,5 +37443,16 @@ try {
 location.replace(location.pathname + "?r=" + v); }).catch(() => { });
 }
 catch (e) { }</script>
+<script>
+(function seed(){try{
+ if(typeof BL!=='function'||typeof S==='undefined'||typeof allA!=='function'||typeof render!=='function'){return setTimeout(seed,500);}
+ if(window.__demoSeeded)return;
+ if(S.lists&&S.lists.length){window.__demoSeeded=1;return;}
+ window.__demoSeeded=1;
+ var id=9600,T=[['דלתות פנים','doors'],['ברזים','faucets'],['מטבחים','kitchen'],['מיזוג אוויר','acx']];
+ (BL()||[]).forEach(function(b){var A=allA(b)||[];T.forEach(function(t){S.lists.push({id:id++,name:t[0],sc:b,tpl:t[1],rows:A.map(function(k){return {k:k,v:''};})});});});
+ try{render();}catch(e){}
+}catch(e){}})();
+</script>
 </body>
 </html>
