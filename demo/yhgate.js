@@ -1,0 +1,81 @@
+/* YH — מסך טעינה + כניסה לדמה בלבד (יהב 5.12: "אתה עובד כרגע רק על הדמיה").
+   שכבה מעל האפליקציה; לא נוגע בקוד האפליקציה. כפתור Google בדמה רק נכנס (אין התחברות אמיתית).
+   ערכה: ?th=light|dark, או מה שנבחר בכפתור, או לפי הגדרת המכשיר.
+   מזג אוויר לתצוגה: ?wx=morning|noon|sunset|night|cloudy|rain|storm|wind|haze  · ?t=HH:MM (שעה קבועה) */
+(function () {
+  'use strict';
+  var D = document, W = window, Q = new URLSearchParams(location.search);
+  function th0() {
+    var q = Q.get('th'); if (q === 'light' || q === 'dark') return q;
+    try { var s = localStorage.getItem('yhg_th'); if (s === 'light' || s === 'dark') return s; } catch (e) { }
+    return W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  var TH = th0();
+  var css = '' +
+    '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
+    '#yhg.out{opacity:0;pointer-events:none}' +
+    '#yhg.dark{background:#08080A;color:#F3F5F7;--d0:#3A414B}#yhg.light{background:#F3F4F6;color:#171C24;--d0:#C9CDD3}' +
+    '#yhg .yg-top{margin-top:calc(env(safe-area-inset-top,0px) + 58px);font-size:15px;font-weight:600;letter-spacing:.2px}' +
+    '#yhg.dark .yg-top{color:#9BA3AE}#yhg.light .yg-top{color:#5F6672}' +
+    '#yhg .yg-tl{width:240px;height:1px;background:currentColor;opacity:.14;margin-top:18px}' +
+    '#yhg .yg-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;width:100%}' +
+    '#yhg .yg-lg{width:min(250px,62vw);height:min(250px,62vw);border-radius:28px;display:block;object-fit:cover;transition:width .4s ease,height .4s ease}' +
+    '#yhg.light .yg-lg{box-shadow:0 18px 40px rgba(23,28,36,.22),0 2px 6px rgba(23,28,36,.12)}' +
+    '#yhg .yg-ld{display:flex;flex-direction:column;align-items:center;gap:14px}' +
+    '#yhg .yg-lt{font-size:16px;font-weight:600}#yhg.dark .yg-lt{color:#C7CDD6}#yhg.light .yg-lt{color:#3A414B}' +
+    '#yhg .yg-dots{display:flex;gap:8px}#yhg .yg-dots i{width:7px;height:7px;border-radius:50%;background:var(--d0);animation:yhgd 1.2s infinite ease-in-out}' +
+    '#yhg .yg-dots i:nth-child(2){animation-delay:.2s}#yhg .yg-dots i:nth-child(3){animation-delay:.4s}' +
+    '@keyframes yhgd{0%,100%{background:var(--d0)}40%{background:#C9A96A}}' +
+    '#yhg .yg-lgn{display:none;flex-direction:column;align-items:center;width:100%}' +
+    '#yhg.login .yg-ld{display:none}#yhg.login .yg-lgn{display:flex}' +
+    '#yhg.login .yg-lg{width:min(170px,44vw);height:min(170px,44vw);border-radius:22px}' +
+    '#yhg .yg-gd{width:64px;height:2px;border-radius:2px;background:linear-gradient(90deg,#C9A46A,#A8875A);margin:4px 0 22px}' +
+    '#yhg .yg-h1{font-size:28px;font-weight:800;letter-spacing:.3px}' +
+    '#yhg .yg-sub{font-size:16px;margin-top:6px}#yhg.dark .yg-sub{color:#9BA3AE}#yhg.light .yg-sub{color:#5F6672}' +
+    '#yhg .yg-gb{width:min(300px,84vw);height:56px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;font:600 17px Heebo,system-ui,sans-serif;margin-top:30px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}' +
+    '#yhg.dark .yg-gb{background:#F3F1EC;color:#171C24}#yhg.light .yg-gb{background:#1B2026;color:#F6F6F4}' +
+    '#yhg .yg-gb svg{width:22px;height:22px}' +
+    '#yhg .yg-ge{min-height:18px;margin-top:8px;font-size:13px;color:#b42318}' +
+    '#yhg .yg-tg{margin-top:6px;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;background:transparent;font:600 14px Heebo,system-ui,sans-serif;cursor:pointer}' +
+    '#yhg.dark .yg-tg{color:#C9A96A;border:1px solid rgba(201,169,106,.35)}#yhg.light .yg-tg{color:#8A6A3C;border:1px solid rgba(168,135,90,.4)}' +
+    '#yhg .yg-ft{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;align-items:center;gap:7px}' +
+    '#yhg .yg-ft .yg-a{font-size:13px}#yhg.dark .yg-ft .yg-a{color:#7B828C}#yhg.light .yg-ft .yg-a{color:#6B7280}' +
+    '#yhg .yg-ft .yg-b{font-size:11px;font-weight:600;letter-spacing:.4px;opacity:.55}#yhg .yg-ft .yg-b b{font-weight:800}' +
+    '@media (prefers-reduced-motion:reduce){#yhg .yg-dots i{animation:none}#yhg,#yhg .yg-lg{transition:none}}';
+  var G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.8-6.8C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.9 7.2l7.6 5.9c4.4-4.1 7.1-10.1 7.1-17.6z"/><path fill="#FBBC05" d="M10.5 28.3c-.5-1.4-.8-2.8-.8-4.3s.3-3 .8-4.3l-7.9-6.1C1 16.9 0 20.3 0 24s1 7.1 2.6 10.4l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.6-5.9c-2.1 1.4-4.8 2.3-7.6 2.3-6.3 0-11.7-3.7-13.5-9.1l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+  var st = D.createElement('style'); st.textContent = css; (D.head || D.documentElement).appendChild(st);
+  var g = D.createElement('div'); g.id = 'yhg'; g.className = TH; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'כניסה למערכת');
+  g.innerHTML =
+    '<div class="yg-top">מערכת לניהול פרויקטי בנייה</div><div class="yg-tl"></div>' +
+    '<div class="yg-mid">' +
+    '<img class="yg-lg" src="yh-load.jpg?v=1" alt="YH">' +
+    '<div class="yg-ld"><div class="yg-lt">טוען את סביבת העבודה…</div><div class="yg-dots"><i></i><i></i><i></i></div></div>' +
+    '<div class="yg-lgn"><div class="yg-gd"></div><div class="yg-h1">כניסה למערכת</div><div class="yg-sub">התחברות לחשבון הארגוני</div>' +
+    '<button type="button" class="yg-gb" id="ygb">' + G + '<span>התחברות עם Google</span></button><div class="yg-ge" id="yge"></div>' +
+    '<button type="button" class="yg-tg" id="ytg"></button></div>' +
+    '</div>' +
+    '<div class="yg-ft"><div class="yg-a">ניהול ובקרת ביצוע</div><div class="yg-b">Crafted with precision by <b>יהב הרוש</b></div></div>';
+  if (D.body) D.body.appendChild(g); else D.addEventListener('DOMContentLoaded', function () { D.body.appendChild(g); });
+  function tgLabel() { var b = g.querySelector('#ytg'); if (b) b.textContent = TH === 'dark' ? '☀ מצב בהיר' : '☾ מצב כהה'; }
+  tgLabel();
+  g.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.id === 'ytg') { TH = TH === 'dark' ? 'light' : 'dark'; g.classList.remove('dark', 'light'); g.classList.add(TH); try { localStorage.setItem('yhg_th', TH); } catch (x) { } tgLabel(); }
+    if (t.id === 'ygb') { g.classList.add('out'); setTimeout(function () { g.remove(); }, 500); applyWx(); }
+  });
+  /* טעינה: מוצג עד שהאפליקציה עלתה (ולפחות רגע קצר כדי לראות), ואז מסך הכניסה */
+  var t0 = Date.now();
+  function toLogin() { setTimeout(function () { g.classList.add('login'); }, Math.max(0, 1600 - (Date.now() - t0))); }
+  if (D.readyState === 'complete') toLogin(); else W.addEventListener('load', toLogin);
+  /* מזג אוויר/שעה לתצוגה בלבד */
+  function applyWx() {
+    var wx = Q.get('wx'), tm = Q.get('t'); if (!wx && !tm) return;
+    var n = 0, iv = setInterval(function () {
+      var e = W.__lux && W.__lux.eng; if (!e && ++n < 60) return; clearInterval(iv); if (!e) return;
+      try {
+        if (tm && /^\d{1,2}:\d{2}$/.test(tm)) { var p = tm.split(':'), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); e.setTime(d.getTime()); }
+        if (wx) e.set(wx);
+      } catch (x) { }
+    }, 500);
+  }
+})();
