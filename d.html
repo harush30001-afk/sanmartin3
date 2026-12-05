@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>מערכת ניהול פרויקטים YH</title><meta name="description" content="ליקויים לטיפול · לחץ לפתיחה"><meta property="og:title" content="מערכת ניהול פרויקטים YH"><meta property="og:description" content="ליקויים לטיפול · לחץ לפתיחה"><meta property="og:image" content="https://harush30001-afk.github.io/sanmartin3/app-512.png"><meta property="og:type" content="website"><link rel="apple-touch-icon" href="app-180.png"><link rel="icon" type="image/png" href="app-180.png">
-<!-- v: d 1071 -->
+<!-- v: d 1072 -->
 <style>
 #ld{position:fixed;inset:0;z-index:50;background:#15171b;display:flex;align-items:center;justify-content:center;transition:opacity .35s}#ld.out{opacity:0;pointer-events:none}
 
@@ -341,6 +341,51 @@ sm.textContent = "\u05DC\u05D7\u05E5 \u05E9\u05D5\u05D1";
 }
 }
 async function ptSigImg(id) { const c = $(id), w = 300, h = 110, o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(c, 0, 0, w, h); return o.toDataURL("image/png"); }
+async function rsvpPage(tok) {
+lgxMount();
+document.title = "\u05D0\u05D9\u05E9\u05D5\u05E8 \u05D4\u05D2\u05E2\u05D4 \u00B7 \u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD YH";
+document.documentElement.dataset.theme = "tech";
+document.body.innerHTML = "<div id=\"sgp\" class=\"sgp\"><div class=\"sgh\"><b>\u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD <span>YH</span></b></div><div class=\"sgb\"><div class=\"mu\">\u05D8\u05D5\u05E2\u05DF\u2026</div></div></div>";
+const B = document.querySelector("#sgp .sgb");
+let api = null, d = null;
+try {
+api = await window.signFS();
+d = await api.get(tok);
+}
+catch (e) { }
+if (!d || d.k != "rsvp") {
+B.innerHTML = "<h2>\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0 \u05D1\u05EA\u05D5\u05E7\u05E3</h2>";
+return;
+}
+const E = d.ev || {};
+if (d.st == "s") {
+let j = {};
+try {
+j = JSON.parse(d.sg || "{}");
+}
+catch (e) { }
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>✓ תודה, ${j.go ? "\u05E8\u05E9\u05DE\u05E0\u05D5 \u05E9\u05D0\u05EA\u05D4 \u05DE\u05D2\u05D9\u05E2" : "\u05E8\u05E9\u05DE\u05E0\u05D5 \u05E9\u05DC\u05D0 \u05EA\u05D2\u05D9\u05E2"}</h2><p>${esc(E.t || "")} · ${esc(E.day || "")} · ${esc(E.hh || "")}</p>${j.go && E.adr ? `<a class="btn sb" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" href="https://waze.com/ul?q=${encodeURIComponent(E.adr)}&navigate=yes">ניווט לאתר</a>` : ""}`;
+return;
+}
+let go = null;
+const draw = () => {
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>שלום ${esc((d.n || "").replace(" (\u05D5\u05D9\u05E8\u05D8\u05D5\u05D0\u05DC\u05D9)", ""))}</h2><p><b>${esc(E.t || "")}</b><br>${esc(E.day || "")} · ${esc(E.hh || "")}${E.pl ? " \u00B7 " + esc(E.pl) : ""}</p><div class="hopk" style="grid-template-columns:1fr 1fr"><button class="${go === 1 ? "on" : ""}" id="rg1">✓ מגיע</button><button class="${go === 0 ? "on" : ""}" id="rg0">✗ לא מגיע</button></div>${go === 0 ? `<label>למה? (לא חובה)<input id="rgw" placeholder="למשל: בשטח באתר אחר, שולח את מנהל העבודה"></label>` : ""}<button class="btn pr" id="rgok" ${go == null ? "disabled" : ""}>שלח</button>`;
+$("rg1").onclick = () => { go = 1; draw(); };
+$("rg0").onclick = () => { go = 0; draw(); };
+$("rgok").onclick = async () => { const b = $("rgok"); b.disabled = true; b.textContent = "\u05E9\u05D5\u05DC\u05D7\u2026"; try {
+await api.upd(tok, { st: "s", sg: JSON.stringify({ go, why: (($("rgw") || {}).value || "").trim() }), nm: String(d.n || "").slice(0, 100), ts: Date.now() });
+d.st = "s";
+d.sg = JSON.stringify({ go });
+rsvpPage(tok);
+}
+catch (e) {
+b.disabled = false;
+b.textContent = "\u05E9\u05DC\u05D7";
+alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+} };
+};
+draw();
+}
 function twLg(tok, k) { DFLG = k; DFLO = 0; try {
 document.documentElement.dir = ["en", "ru", "zh", "hi"].includes(k) ? "ltr" : "rtl";
 }
@@ -504,6 +549,61 @@ return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).dat
 if (d[i] > 0)
 return 1; return 0; }
 const gzPadH=id => `<canvas id="${id}" width="600" height="220" class="gzpad"></canvas><button class="chip" onclick="const c=$('${id}');c.getContext('2d').clearRect(0,0,c.width,c.height)">נקה חתימה</button>`;
+async function signPage(tok) {
+lgxMount();
+document.title = "\u05D1\u05E7\u05E9\u05EA \u05D0\u05D9\u05E9\u05D5\u05E8 \u00B7 \u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD YH";
+document.documentElement.dataset.theme = "tech";
+document.body.innerHTML = "<div id=\"sgp\" class=\"sgp\"><div class=\"sgh\"><b>\u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD <span>YH</span></b></div><div class=\"sgb\"><div class=\"mu\">\u05D8\u05D5\u05E2\u05DF\u2026</div></div></div>";
+const B = document.querySelector("#sgp .sgb");
+let api = null, d = null;
+try {
+api = await window.signFS();
+d = await api.get(tok);
+}
+catch (e) { }
+if (!d) {
+B.innerHTML = "<h2>\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0 \u05D1\u05EA\u05D5\u05E7\u05E3</h2><p>\u05D9\u05D9\u05EA\u05DB\u05DF \u05E9\u05DB\u05D1\u05E8 \u05E0\u05D7\u05EA\u05DD \u05D0\u05D5 \u05D1\u05D5\u05D8\u05DC. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05D7\u05D3\u05E9 \u05DE\u05DE\u05D9 \u05E9\u05E9\u05DC\u05D7.</p>";
+return;
+}
+if (d.st == "s") {
+B.innerHTML = "<h2>\u2713 \u05DB\u05D1\u05E8 \u05E0\u05D7\u05EA\u05DD</h2><p>\u05EA\u05D5\u05D3\u05D4. \u05D4\u05D0\u05D9\u05E9\u05D5\u05E8 \u05D4\u05EA\u05E7\u05D1\u05DC \u05D1\u05DE\u05E2\u05E8\u05DB\u05EA.</p>";
+return;
+}
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>${esc(d.sn || "\u05D1\u05E7\u05E9\u05EA \u05D0\u05D9\u05E9\u05D5\u05E8")}</h2><p>שלום ${esc(d.cn || "")}, ${esc(d.by || "")} מבקש את אישורך.</p>${(d.u || []).length ? `<ul>${d.u.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${(d.pics || []).length ? `<div class="sgi">${d.pics.map(p => `<img src="${esc(p)}" alt="">`).join("")}</div>` : ""}<label>שם מלא<input id="sgnm" value="${esc(d.cn || "")}"></label><label>חתימה<canvas id="sgpad" width="600" height="240" class="gzpad"></canvas></label><div class="row" style="gap:8px"><button class="btn sb" onclick="const c=document.getElementById('sgpad');c.getContext('2d').clearRect(0,0,c.width,c.height)">נקה</button><button class="btn pr" style="flex:2" id="sgok">אני מאשר וחותם</button></div><p class="mu">בלחיצה אתה מאשר את האמור למעלה. החתימה נשמרת בתיק הפרויקט עם התאריך והשעה.</p>`;
+gzPad("sgpad");
+setTimeout(() => {
+document.getElementById("sgok").onclick = async () => {
+const nm = (document.getElementById("sgnm").value || "").trim();
+if (!nm) {
+alert("\u05E0\u05D0 \u05DC\u05D4\u05D6\u05D9\u05DF \u05E9\u05DD");
+return;
+}
+if (!gzInk("sgpad")) {
+alert("\u05E0\u05D0 \u05DC\u05D7\u05EA\u05D5\u05DD \u05D1\u05DE\u05E1\u05D2\u05E8\u05EA");
+return;
+}
+const b = document.getElementById("sgok");
+b.disabled = true;
+b.textContent = "\u05E9\u05D5\u05DC\u05D7\u2026";
+try {
+const c = document.getElementById("sgpad"), o = document.createElement("canvas");
+o.width = c.width;
+o.height = c.height;
+const x = o.getContext("2d");
+x.fillStyle = "#fff";
+x.fillRect(0, 0, o.width, o.height);
+x.drawImage(c, 0, 0);
+await api.upd(tok, { st: "s", sg: o.toDataURL("image/jpeg", 0.8), nm, ts: Date.now() });
+B.innerHTML = "<h2>\u2713 \u05EA\u05D5\u05D3\u05D4, \u05D4\u05D0\u05D9\u05E9\u05D5\u05E8 \u05E0\u05E9\u05DC\u05D7</h2><p>\u05D4\u05D7\u05EA\u05D9\u05DE\u05D4 \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D1\u05DE\u05E2\u05E8\u05DB\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E1\u05D2\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D3\u05E3.</p>";
+}
+catch (e) {
+b.disabled = false;
+b.textContent = "\u05D0\u05E0\u05D9 \u05DE\u05D0\u05E9\u05E8 \u05D5\u05D7\u05D5\u05EA\u05DD";
+alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+}
+};
+}, 60);
+}
 function dfSmall(blob, W, q, stp) { return new Promise(ok => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { const k = Math.min(1, W / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext("2d"); g.drawImage(im, 0, 0, c.width, c.height); if (stp) { const fs = Math.max(12, Math.round(c.width / 28)); g.font = "bold " + fs + "px sans-serif"; g.direction = "rtl"; const w = g.measureText(stp).width + fs; g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(c.width - w - 6, c.height - fs * 1.7 - 6, w, fs * 1.7); g.fillStyle = "#fff"; g.textAlign = "right"; g.fillText(stp, c.width - 6 - fs / 2, c.height - 6 - fs * .5); } /* 739: חותמת דירה + תאריך ושעה */ URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q)); }; im.onerror = () => ok(""); im.src = u; }); }
 async function dfPhRef(u, i, tok) { try { const D = window.DFD || {}, api = await window.signFS(); if (!api.ph || !D.ph || navigator.onLine === false) return u; /* רק כשהכללים מאפשרים (DFPHW) */ const id = "pf" + Date.now() + Math.random().toString(36).slice(2, 6); await Promise.race([api.ph(id, u, D.prj || "sm3", tok), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 12000))]); return id; } catch (e) { return u; } }
 async function dfFit(f, stp) { let u = ""; for (const W of [1000, 860, 720, 600]) {
@@ -878,6 +978,50 @@ ${d.kind == "ct" ? dfItemsC(tok, d) : dfItems(tok, d)}
 ${ph ? `<div class="row" style="gap:8px;margin-top:10px"><a class="btn wa" style="flex:1;text-align:center;text-decoration:none" href="https://wa.me/${ph}" target="_blank" rel="noopener">ענה בוואטסאפ</a><a class="btn sb" style="flex:1;text-align:center;text-decoration:none" href="tel:${esc(m.ph)}">התקשר</a></div>` : ""}</div>`;
 dfLgApply(); /* 869 */
 }
+const anD=k => new Date(String(k) + "T12:00");
+const anToday=() => dKey(new Date());
+const anNorm=k => { let d = anD(k); while (d.getDay() > 4) d.setDate(d.getDate() + 1); return dKey(d); };
+const anAdd=(k, n) => { let d = anD(k), st = n < 0 ? -1 : 1, m = Math.abs(n); while (m > 0) { d.setDate(d.getDate() + st); if (d.getDay() <= 4) m--; } return dKey(d); };
+function ctlTx(a, d0, lg) { lg = lg && lg != "he" ? lg : ""; const F = k => { if (lg) return c9Day(k, lg); try { return fuFmt(k); } catch (e) { return k; } }, T = k => lg ? c9(k, lg) : C9[k][0]; if (a.a == "ok") return T("arr") + F(a.d || d0); if (a.a == "date") return T("arr") + F(a.d); if (a.a == "prob") return [a.why == "crew" ? T("crew") : "", +a.n ? T("in") + " " + a.n + " " + T("dd") : "", a.tx || ""].filter(Boolean).join(", "); return ""; }
+const C9={ hi: ["שלום", "Hello", "مرحبًا", "Здравствуйте", "您好", "नमस्ते"], rdy: ["מוכן מיום", "Ready from", "جاهز من", "Готово с", "可开工日期", "तैयार तारीख"], arr: ["מגיע ב-", "Coming on ", "سأحضر يوم ", "Приду ", "到场：", "आऊँगा "], oth: ["מגיע בתאריך אחר", "Coming on another date", "سأحضر في يوم آخر", "Приду в другой день", "换个日期到场", "दूसरी तारीख को आऊँगा"], prob: ["יש בעיה", "There is a problem", "توجد مشكلة", "Есть проблема", "有问题", "समस्या है"], crew: ["אין צוות", "No crew", "لا يوجد طاقم", "Нет бригады", "没有人手", "टीम नहीं है"], days: ["עוד כמה ימים", "A few more days", "بعد بضعة أيام", "Ещё несколько дней", "还需几天", "कुछ और दिन"], in: ["עוד", "In", "بعد", "Через", "还需", "और"], dd: ["ימים", "days", "أيام", "дн.", "天", "दिन"], less: ["פחות", "Less", "أقل", "Меньше", "减少", "कम"], more: ["יותר", "More", "أكثر", "Больше", "增加", "ज़्यादा"], note: ["מילה למנהל העבודה (לא חובה)", "A note for the site manager (optional)", "كلمة لمدير العمل (اختياري)", "Сообщение прорабу (не обязательно)", "给工地经理留言（可选）", "साइट मैनेजर के लिए संदेश (वैकल्पिक)"], send: ["שלח", "Send", "إرسال", "Отправить", "发送", "भेजें"], snda: ["שלח · מגיע", "Send · coming", "إرسال · سأحضر", "Отправить · приду", "发送 · 到场", "भेजें · आऊँगा"], thx: ["תודה, התשובה התקבלה", "Thank you, your answer was received", "شكرًا، تم استلام الرد", "Спасибо, ответ получен", "谢谢，已收到回复", "धन्यवाद, जवाब मिल गया"], fm: ["מנהל העבודה רואה את התשובה. לשינוי אפשר להתקשר אליו.", "The site manager sees your answer. To change it, call him.", "مدير العمل يرى الرد. للتغيير يمكن الاتصال به.", "Прораб видит ответ. Чтобы изменить — позвоните ему.", "工地经理会看到回复。如需更改，请给他打电话。", "साइट मैनेजर जवाब देख रहे हैं। बदलने के लिए उन्हें फ़ोन करें।"], nav: ["ניווט לאתר", "Navigate to the site", "الملاحة إلى الموقع", "Маршрут до объекта", "导航到工地", "साइट तक नेविगेशन"], safe: ["חובה להגיע עם נעלי עבודה, קסדה ואישור עבודה בגובה.", "Work shoes, a helmet and a work-at-height permit are required.", "يجب الحضور مع حذاء عمل وخوذة وتصريح عمل على ارتفاع.", "Обязательно: рабочая обувь, каска и допуск к работе на высоте.", "必须穿工作鞋、戴安全帽并持有高空作业证。", "काम के जूते, हेलमेट और ऊँचाई पर काम की अनुमति ज़रूरी है।"] };
+const LG9LOC={ en: "en-GB", ar: "ar-u-nu-latn", ru: "ru-RU", zh: "zh-CN", hi: "hi-IN-u-nu-latn" };
+function c9(k, lg) { const r = C9[k]; if (!r) return k; const i = LGXL.findIndex(x => x[0] == (lg || LGXK || "he")); return (i > 0 && r[i]) || r[0]; }
+function c9Day(k, lg) { lg = lg || LGXK; if (!lg || lg == "he" || !LG9LOC[lg]) { try { return fuFmt(k); } catch (e) { return k; } } try { const d = fuDk(k); return d ? d.toLocaleDateString(LG9LOC[lg], { weekday: "short" }) + " " + d.getDate() + "." + (d.getMonth() + 1) : ""; /* אותו תאריך כמו אצל מנהל העבודה (1.12) */ } catch (e) { try { return fuFmt(k); } catch (x) { return k; } } }
+const c9Pl=s => !LGXK || LGXK == "he" ? String(s || "") : lgxTx(String(s || ""));
+const c9W=x => !LGXK || LGXK == "he" ? String(x.w || "") : ((x.tl || {})[LGXK] || lgxTx(String(x.w || "")));
+function ctlPage(B, d, api, tok) {
+  try { window.LGXW = 1; lgxMount(); lgxDraw(); } catch (e) { } /* 869: פעם ראשונה שואלים (לא עברית בכוח) */
+  document.title = "תשובת קבלן · " + (d.pn || ""); try { window.LGXCB = () => { try { draw(); } catch (e) { } }; } catch (e) { } /* 869: החלפת שפה מציירת מחדש */
+  if (d.st == "p" && !d.op) { try { Promise.resolve(api.upd(tok, { op: Date.now() })).catch(() => { }); } catch (e) { } }
+  const F = k => c9Day(k), T = k => c9(k), it = d.it || [], d0 = d.d0 || (it[0] || {}).d || "";
+  const SAFE0 = () => `<div class="li" style="display:block;background:#fbf0de;border:1.5px solid #e08a1e;font-weight:800;line-height:1.5;margin-top:14px">${esc(LGXK && LGXK != "he" ? T("safe") : String(RDYSAFE).replace(/^[^\u0590-\u05FFA-Za-z]+/, ""))}</div>`;
+  const NAV0 = () => d.adr ? `<a class="btn sb" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="https://waze.com/ul?q=${encodeURIComponent(d.adr)}&navigate=yes">${T("nav")}</a>` : "";
+  const A = { a: "", d: "", n: 3, why: "", tx: "" }; let md = "";
+  const DAYS = []; { let k = anNorm(anToday()); for (let i = 0; DAYS.length < 12 && i < 40; i++) { if (i) k = anAdd(k, 1); DAYS.push(k); } }
+  const big = (id, t, st) => `<button id="${id}" style="display:block;width:100%;min-height:56px;margin-top:10px;border-radius:14px;font-size:18px;font-weight:800;${st}">${t}</button>`;
+  const ch = (on, c) => on ? `background:${c};color:#fff;border:0` : `background:#fff;border:1.5px solid ${c};color:${c == "#e08a1e" ? "#8a5a12" : c}`;
+  const draw = () => {
+    if (d.st == "s") { let a = {}; try { a = JSON.parse(d.sg || "{}"); } catch (e) { } B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>${T("thx")}</h2><p style="font-size:17px">${esc(ctlTx(a, d0, LGXK))}</p><p class="mu">${T("fm")}</p>${NAV0()}${SAFE0()}`; return; }
+    let h = `<small>${esc(d.pn || "")}</small><h2>${T("hi")} ${esc(String(d.ct || "").split(" ")[0])}</h2>${it.map(x => `<p style="margin:4px 0;font-size:17px">${esc(c9Pl(x.pl))}: ${esc(c9W(x))}</p>`).join("")}<p style="font-size:17px;margin-top:6px">${T("rdy")} <b>${esc(F(d0))}</b></p>`;
+    h += big("cta", T("arr") + esc(F(d0)), "background:#25a35a;color:#fff;border:0") + big("ctd", T("oth"), ch(md == "d", "#0F4C2F"));
+    /* 860 סעיף 7 (857): ימים ככפתורים גדולים — יום + תאריך ("ג׳ 8.12"), בחירה בלחיצה אחת, ואז "שלח" */
+    if (md == "d") h += `<div class="ctdays" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${DAYS.map(k => { const t = F(k), [dn, dt] = [t.split(" ")[0], t.split(" ").slice(1).join(" ")], on = A.d == k; return `<button data-d="${k}" aria-pressed="${on}" aria-label="${esc(t)}" style="min-height:72px;border-radius:14px;line-height:1.15;${on ? "background:#0F4C2F;color:#fff;border:0;box-shadow:0 0 0 3px #9cc9ad" : "background:#fff;border:2px solid #9fb8a8;color:#16191D"}"><b style="display:block;font-size:21px;font-weight:800">${on ? "✓ " : ""}${esc(dn)}</b><span style="display:block;font-size:19px;font-weight:700">${esc(dt)}</span></button>`; }).join("")}</div>${A.d ? big("cts", T("snda") + " " + esc(F(A.d)), "background:#25a35a;color:#fff;border:0;min-height:60px;font-size:19px") : ""}`;
+    h += big("ctp", T("prob"), ch(md == "p", "#e08a1e"));
+    if (md == "p") h += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button data-w="crew" style="min-height:48px;padding:0 14px;border-radius:12px;font-size:16px;font-weight:700;${ch(A.why == "crew", "#e08a1e")}">${T("crew")}</button><button data-w="days" style="min-height:48px;padding:0 14px;border-radius:12px;font-size:16px;font-weight:700;${ch(A.why == "days", "#e08a1e")}">${T("days")}</button></div>${A.why == "days" ? `<div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:17px">${T("in")} <button data-n="-1" aria-label="${T("less")}" style="width:48px;height:48px;border-radius:12px;border:1.5px solid #ccc;background:#fff;font-size:20px">-</button><b id="ctn">${A.n}</b><button data-n="1" aria-label="${T("more")}" style="width:48px;height:48px;border-radius:12px;border:1.5px solid #ccc;background:#fff;font-size:20px">+</button> ${T("dd")}</div>` : ""}<input id="cttx" maxlength="200" placeholder="${T("note")}" value="${esc(A.tx)}" style="width:100%;min-height:48px;font-size:16px;margin-top:10px">${A.why ? big("cts", T("send"), "background:#e08a1e;color:#fff;border:0") : ""}`;
+    B.innerHTML = h + NAV0() + SAFE0();
+  };
+  const send = async a => { const sg = JSON.stringify(a); B.querySelectorAll("button").forEach(b => b.disabled = true); try { await api.upd(tok, { st: "s", sg, nm: String(d.ct || "קבלן").slice(0, 100), ts: Date.now() }); d.st = "s"; d.sg = sg; draw(); window.scrollTo(0, 0); } catch (err) { B.querySelectorAll("button").forEach(b => b.disabled = false); try { toast("לא נשלח · נסה שוב", 2000); } catch (e) { } } };
+  B.onclick = e => { const b = e.target.closest("button"); if (!b || d.st == "s") return; const tx = document.getElementById("cttx"); if (tx) A.tx = tx.value.slice(0, 200);
+    if (b.id == "cta") return send({ a: "ok", d: d0 });
+    if (b.id == "ctd") { md = md == "d" ? "" : "d"; return draw(); }
+    if (b.id == "ctp") { md = md == "p" ? "" : "p"; return draw(); }
+    if (b.dataset.d) { A.d = b.dataset.d; draw(); try { const c = document.getElementById("cts"); if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) { } return; }
+    if (b.dataset.w) { A.why = b.dataset.w; return draw(); }
+    if (b.dataset.n) { A.n = Math.max(1, Math.min(30, A.n + +b.dataset.n)); return draw(); }
+    if (b.id == "cts") return md == "d" ? send({ a: "date", d: A.d }) : send({ a: "prob", why: A.why, n: A.why == "days" ? A.n : 0, tx: A.tx });
+  };
+  draw();
+}
 async function hpPage(tok, pre) {
 document.title = "\u05E4\u05E8\u05D5\u05D8\u05D5\u05E7\u05D5\u05DC \u05DE\u05E1\u05D9\u05E8\u05D4 \u00B7 \u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD YH";
 document.documentElement.dataset.theme = "tech";
@@ -953,6 +1097,165 @@ return;
 }
 hoWiz(B, d, api, tok, nav);
 }
+const SPVL={ ok: "\u05D4\u05D5\u05EA\u05E7\u05DF", no: "\u05D7\u05E1\u05E8", bad: "\u05E4\u05D2\u05D5\u05DD", pt: "\u05DC\u05D0 \u05DE\u05D5\u05E8\u05DB\u05D1", or: "\u05D4\u05D5\u05D6\u05DE\u05DF", zk: "\u05D6\u05D9\u05DB\u05D5\u05D9", na: "\u05DC\u05D0 \u05E8\u05DC\u05D5\u05D5\u05E0\u05D8\u05D9", todo: "\u05DC\u05D0 \u05E0\u05D1\u05D3\u05E7" };
+async function spvPage(tok) {
+lgxMount();
+document.title = "\u05D8\u05D1\u05DC\u05EA \u05E1\u05E4\u05E7 \u00B7 \u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD YH";
+document.documentElement.dataset.theme = "tech";
+document.body.innerHTML = "<div id=\"sgp\" class=\"sgp\"><div class=\"sgh\"><b>\u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD <span>YH</span></b></div><div class=\"sgb\"><div class=\"mu\">\u05D8\u05D5\u05E2\u05DF\u2026</div></div></div>";
+const B = document.querySelector("#sgp .sgb");
+let d = null;
+try {
+const api = await window.signFS();
+d = await api.get(tok);
+}
+catch (e) { }
+if (!d || d.k != "spv") {
+B.innerHTML = "<h2>\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0 \u05D1\u05EA\u05D5\u05E7\u05E3</h2>";
+return;
+}
+let D = [];
+try {
+D = JSON.parse(d.data || "[]");
+}
+catch (e) { }
+let F = "all";
+const draw = () => {
+const cnt = {};
+D.forEach(x => x.rows.forEach(r => r.c.forEach(([c, s]) => { cnt[s] = (cnt[s] || 0) + 1; })));
+B.innerHTML = `<small>${esc(d.pn || "")} · עודכן ${new Date(d.t).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</small><h2>${esc(d.n)} · ${esc(d.tp)}</h2><div class="hopk" style="grid-template-columns:repeat(3,1fr)">${[["all", "\u05D4\u05DB\u05DC"], ["no", "\u05D7\u05E1\u05E8"], ["bad", "\u05E4\u05D2\u05D5\u05DD"], ["pt", "\u05DC\u05D0 \u05DE\u05D5\u05E8\u05DB\u05D1"], ["ok", "\u05D4\u05D5\u05EA\u05E7\u05DF"], ["todo", "\u05DC\u05D0 \u05E0\u05D1\u05D3\u05E7"]].map(([k, n]) => `<button class="${F == k ? "on" : ""}" data-f="${k}">${n}${k != "all" ? " \u00B7 " + (cnt[k] || 0) : ""}</button>`).join("")}</div>
+${D.map(x => { const R = x.rows.filter(r => F == "all" || r.c.some(([c, s]) => s == F)); return R.length ? `<h3 style="margin:14px 0 6px">${esc(x.b)}</h3>${R.map(r => `<div class="sprow" style="cursor:default"><b>${esc(r.k)}</b><span>${r.lk ? "<i class=\"mu\">\u05E0\u05E2\u05D5\u05DC\u05D4</i>" : r.c.map(([c, s]) => `<em class="s-${s}">${r.c.length > 1 ? esc(c) + " " : ""}${SPVL[s] || ""}</em>`).join("")}${r.nt || r.ph ? `<small>${esc(r.nt || "")}${r.ph ? " \u00B7 \u05D9\u05E9 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05E6\u05DC\u05E0\u05D5" : ""}</small>` : ""}</span></div>`).join("")}` : ""; }).join("") || "<p>\u05D0\u05D9\u05DF \u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF.</p>"}<p class="mu" style="margin-top:12px">הטבלה מתעדכנת מהאתר. לשאלות: ${esc(d.by || "")}.</p>`;
+B.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { F = b.dataset.f; draw(); });
+};
+draw();
+}
+const RDYSAFE="⚠ חובה להגיע עם נעלי עבודה, קסדה ואישור עבודה בגובה.";
+const SAW=["07:00\u201309:00", "09:00\u201310:00", "10:00\u201312:00", "12:45\u201314:00", "14:00\u201316:30"];
+const skMin=t => { const [p, q] = String(t || "").split(":").map(Number); return (p || 0) * 60 + (q || 0); };
+function svDays(MV) { const b = MV && MV.d ? new Date(MV.d + "T12:00") : new Date(), out = []; for (let i = 7; i <= 14; i++) {
+const x = new Date(b);
+x.setDate(b.getDate() + i);
+if (x.getDay() > 4)
+continue;
+out.push(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"));
+} return out; }
+async function sprPage(tok) {
+lgxMount();
+document.title = "\u05E2\u05D3\u05DB\u05D5\u05DF \u05E1\u05E4\u05E7 \u00B7 \u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD YH";
+document.documentElement.dataset.theme = "tech";
+document.body.innerHTML = "<div id=\"sgp\" class=\"sgp\"><div class=\"sgh\"><b>\u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD <span>YH</span></b></div><div class=\"sgb\"><div class=\"mu\">\u05D8\u05D5\u05E2\u05DF\u2026</div></div></div>";
+const B = document.querySelector("#sgp .sgb");
+let api = null, d = null, er = null;
+const TO = ms => new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms));
+try {
+api = await Promise.race([window.signFS(), TO(15000)]);
+d = await Promise.race([api.get(tok), TO(15000)]);
+}
+catch (e) { er = e; }
+if (window.SGDONE) return; /* 858: "כבר נחתם" כבר מוצג */
+/* 859: בלי קליטה — "אין קליטה, נסו שוב" ולא "הקישור לא בתוקף". "טוען…" מוגבל בזמן */
+if ((er || !d) && (er || (() => { try { return navigator.onLine === false; } catch (x) { return false; } })())) { B.innerHTML = "<h2>אין קליטה, נסו שוב</h2><p>לא הצלחנו לטעון את הקישור. בדקו שיש אינטרנט ולחצו שוב.</p><button class=\"btn pr\" style=\"min-height:52px;width:100%\" onclick=\"location.reload()\">נסו שוב</button>"; return; }
+if (d && d.k == "ctl") { ctlPage(B, d, api, tok); return; }
+if (!d || d.k != "spr") {
+B.innerHTML = "<h2>\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0 \u05D1\u05EA\u05D5\u05E7\u05E3</h2><p>\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05D7\u05D3\u05E9 \u05DE\u05DE\u05D9 \u05E9\u05E9\u05DC\u05D7.</p>";
+return;
+}
+if (d.st == "s") {
+let ar = null, J = {};
+try {
+J = JSON.parse(d.sg || "{}") || {};
+ar = J.arr;
+}
+catch (e) { }
+const fw = o => o && o.d ? esc(new Date(o.d + "T12:00").toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "numeric" })) + " \u00B7 " + esc(o.w.slice(0, 5) + " \u05E2\u05D3 " + o.w.slice(6)) : "";
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>✓ תודה! העדכון התקבל</h2>${J.mv ? `<p>המודד מגיע: <b>${fw(J.mv)}</b></p>` : ""}${J.sv ? `<p>השיש מגיע: <b>${fw(J.sv)}</b></p>` : ""}${ar && ar.d ? `<p>נרשמתם להגעה: <b>${esc(new Date(ar.d + "T12:00").toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "numeric" }))} · ${esc(ar.w.slice(0, 5) + " \u05E2\u05D3 " + ar.w.slice(6))}</b></p>` : ""}<p>הצוות ב${esc(d.pn || "\u05D0\u05EA\u05E8")} רואה את העדכון. שינוי או ביטול: אפשר לבקש קישור חדש ממי ששלח.</p><a class="btn sb" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" href="https://waze.com/ul?q=${encodeURIComponent(d.adr || d.pn || "")}&navigate=yes">ניווט לאתר</a>`;
+return;
+}
+const A = (d.apts || []).map(a => Object.assign({ ms: 0, eta: "", nt: "" }, a)), AR = { d: "", w: "", nt: "" }, MV = { d: "", w: "" }, SV = { d: "", w: "" }, MS = !!d.msr, WS = (d.ws || SAW).map(w => w == "11:00\u201313:00" ? "11:00\u201312:00" : w);
+const SAFE = "<div class=\"li\" style=\"display:block;background:#fbf0de;border:1.5px solid #e08a1e;font-weight:800;line-height:1.5;margin-top:10px\">\u05E1\u05E4\u05E7 / \u05E7\u05D1\u05DC\u05DF \u05D9\u05E7\u05E8, \u05D7\u05D5\u05D1\u05D4 \u05DC\u05D4\u05D2\u05D9\u05E2 \u05E2\u05DD \u05E0\u05E2\u05DC\u05D9 \u05E2\u05D1\u05D5\u05D3\u05D4, \u05E7\u05E1\u05D3\u05D4 \u05D5\u05E6\u05D9\u05D5\u05D3 \u05DC\u05E2\u05D1\u05D5\u05D3\u05D4 \u05D1\u05D2\u05D5\u05D1\u05D4.</div>", NAV = d.adr ? `<a class="btn sb" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://waze.com/ul?q=${encodeURIComponent(d.adr)}&navigate=yes">ניווט לאתר</a>` : "";
+setTimeout(() => { try {
+if (!document.getElementById("sprsafe")) {
+const x = document.createElement("div");
+x.id = "sprsafe";
+x.innerHTML = NAV + SAFE;
+x.style.padding = "0 16px 24px";
+(B.parentElement || B).appendChild(x);
+}
+}
+catch (e) { } }, 50);
+const BRK = w => w.startsWith("10:00") ? "<div class=\"mu\" style=\"text-align:center;padding:8px;border:1.5px dashed #c9a46c;border-radius:12px;background:#fbf6ee;font-weight:700\">12:00 \u05E2\u05D3 12:45 \u00B7 \u05D4\u05E4\u05E1\u05E7\u05D4</div>" : "";
+let BZ = {};
+try {
+BZ = JSON.parse(d.busy || "{}");
+}
+catch (e) { }
+const DAYS = [];
+{
+const t = new Date();
+for (let i = 1; DAYS.length < 10 && i < 20; i++) {
+const x = new Date(t);
+x.setDate(t.getDate() + i);
+if (x.getDay() > 4)
+continue;
+DAYS.push(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"));
+}
+}
+if (!MS) {
+sprWiz(B, d, api, tok, A, AR, WS, BZ, DAYS);
+return;
+}
+const draw = () => {
+B.innerHTML = `<small>${esc(d.pn || "")} · ${esc(d.tp || "")}</small><h2>שלום ${esc(d.sp || "")}</h2><p>${esc(d.m || "")}<br>${MS ? "\u05D1\u05D7\u05E8\u05D5 \u05DE\u05EA\u05D9 \u05D4\u05DE\u05D5\u05D3\u05D3 \u05DE\u05D2\u05D9\u05E2 \u05D5\u05DE\u05EA\u05D9 \u05D4\u05E9\u05D9\u05E9 \u05DE\u05D2\u05D9\u05E2 \u2014 \u05D9\u05D5\u05DD \u05D5\u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA." : d.ao ? "\u05D1\u05D7\u05E8\u05D5 \u05DE\u05EA\u05D9 \u05DE\u05D2\u05D9\u05E2\u05D9\u05DD \u05DC\u05D0\u05EA\u05E8." : "\u05E1\u05DE\u05E0\u05D5 \u05DE\u05D4 \u05E0\u05DE\u05D3\u05D3 \u05D5\u05DE\u05EA\u05D9 \u05E6\u05E4\u05D5\u05D9\u05D4 \u05D0\u05E1\u05E4\u05E7\u05D4 \u05DC\u05DB\u05DC \u05D3\u05D9\u05E8\u05D4, \u05D5\u05DE\u05EA\u05D9 \u05DE\u05D2\u05D9\u05E2\u05D9\u05DD \u05DC\u05D0\u05EA\u05E8."} העדכון נכנס ישר למערכת של האתר.</p>${MS ? `<div class="li" style="display:block"><b>הדירות (${A.length})</b><div class="mu" style="margin-top:4px">${A.map(a => esc(a.a)).join(" \u00B7 ")}</div></div>` : ""}
+${A.length && !MS ? `<div class="li" style="display:block;background:#fbf6ee;border-color:#c9a46c"><b>לכל הדירות בבת אחת</b><div class="row" style="gap:8px;margin-top:6px;align-items:center"><button class="btn sb" style="flex:1" id="spa1">נמדד בכולן ✓</button><input type="date" id="spa2" style="flex:1"></div></div>` : ""}
+${MS ? "" : A.map((a, i) => `<div class="li" style="display:block"><div class="crrow"><b>${esc(a.a)}</b><button class="chip ${a.ms ? "on" : ""}" data-i="${i}" data-k="ms">${a.ms ? "\u2713 \u05E0\u05DE\u05D3\u05D3" : "\u05E0\u05DE\u05D3\u05D3?"}</button></div><div class="row" style="gap:8px;margin-top:6px;align-items:center"><label class="mu" style="flex:none">צפי אספקה</label><input type="date" data-i="${i}" data-k="eta" value="${esc(a.eta)}" style="flex:1"></div><input data-i="${i}" data-k="nt" placeholder="הערה (לא חובה)" value="${esc(a.nt)}" style="margin-top:6px"></div>`).join("")}
+${MS ? [["mv", MV, "\u05DE\u05EA\u05D9 \u05D4\u05DE\u05D5\u05D3\u05D3 \u05DE\u05D2\u05D9\u05E2?", "\u05D9\u05D5\u05DD \u05D5\u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA \u05DC\u05DE\u05D3\u05D9\u05D3\u05EA \u05D4\u05E9\u05D9\u05E9 \u05D1\u05D3\u05D9\u05E8\u05D5\u05EA"], ["sv", SV, "\u05DE\u05EA\u05D9 \u05D4\u05E9\u05D9\u05E9 \u05DE\u05D2\u05D9\u05E2?", "\u05D1\u05D9\u05DF \u05E9\u05D1\u05D5\u05E2 \u05DC\u05E9\u05D1\u05D5\u05E2\u05D9\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9 \u05D4\u05DE\u05D3\u05D9\u05D3\u05D4 \u00B7 \u05E2\u05D3 \u05E9\u05D1\u05D5\u05E2\u05D9\u05D9\u05DD \u05D7\u05D5\u05D1\u05D4 \u05DC\u05E1\u05E4\u05E7"]].map(([k, o, t, sub]) => `<div class="li" style="display:block;border-color:${k == "mv" ? "#8a5a12" : "#2b6cd6"};background:${k == "mv" ? "#fbf3e4" : "#eef3fb"}"><b style="font-size:18px">${t}</b><div class="mu" style="margin-top:2px">${sub}</div>${(() => { const tot = x => Object.values(BZ[x] || {}).reduce((p, q) => p + q, 0), mx = +d.mx || 3, rec = DAYS.slice().sort((p, q) => tot(p) - tot(q) || (p < q ? -1 : 1)).slice(0, 2); return `<div class="mu" style="margin-top:6px">מומלץ: <b>${rec.map(x => new Date(x + "T12:00").toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "numeric" })).join(" \u05D0\u05D5 ")}</b> · באתר פחות עומס</div><div class="hopk" style="grid-template-columns:repeat(3,1fr)">${(k == "sv" ? svDays(MV) : DAYS).map(dk => { const dd = new Date(dk + "T12:00"), n = tot(dk); return `<button class="${o.d == dk ? "on" : ""}" data-pd="${k}|${dk}" style="${n >= mx && o.d != dk ? "opacity:.55;border-style:dashed" : ""}">${dd.toLocaleDateString("he-IL", { weekday: "short" })} ${dd.getDate()}.${dd.getMonth() + 1}<small style="display:block;font-size:11px;font-weight:600">${rec.includes(dk) ? "\u2605 \u05DE\u05D5\u05DE\u05DC\u05E5" : n >= mx ? "\u05E2\u05DE\u05D5\u05E1" : n ? n + " \u05D4\u05D2\u05E2\u05D5\u05EA" : "\u05E4\u05E0\u05D5\u05D9"}</small></button>`; }).join("")}</div>`; })()}${o.d ? `<div class="hopk" style="grid-template-columns:1fr">${WS.map(w => { const n = (BZ[o.d] || {})[w] || 0; return `<button class="${o.w == w ? "on" : ""}" data-pw="${k}|${w}">${w.slice(0, 5)} עד ${w.slice(6)}${n >= 2 ? " \u00B7 \u05E2\u05DE\u05D5\u05E1 \u05D1\u05D0\u05EA\u05E8" : n == 1 ? " \u00B7 \u05D9\u05E9 \u05E2\u05D5\u05D3 \u05D4\u05D2\u05E2\u05D4" : " \u00B7 \u05E4\u05E0\u05D5\u05D9"}</button>` + BRK(w); }).join("")}</div>` : ""}</div>`).join("") : ""}
+<div class="li" style="display:${MS ? "none" : "block"};border-color:#2b6cd6;background:#eef3fb"><b style="font-size:18px">מתי מגיעים לאתר?</b><div class="mu" style="margin-top:2px">בוחרים יום וחלון שעות. חלון "עמוס" כבר מלא בהובלות אחרות, עדיף לבחור אחר.</div>
+${(() => { const tot = k => Object.values(BZ[k] || {}).reduce((a, b) => a + b, 0), mx = +d.mx || 3, rec = DAYS.slice().sort((a, b) => tot(a) - tot(b) || (a < b ? -1 : 1)).slice(0, 2); return `<div class="mu" style="margin-top:6px">מומלץ: <b>${rec.map(k => new Date(k + "T12:00").toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "numeric" })).join(" \u05D0\u05D5 ")}</b> · באתר פחות עומס</div><div class="hopk" style="grid-template-columns:repeat(3,1fr)">${DAYS.map(k => { const dd = new Date(k + "T12:00"), n = tot(k); return `<button class="${AR.d == k ? "on" : ""}" data-d="${k}" style="${n >= mx && AR.d != k ? "opacity:.55;border-style:dashed" : ""}">${dd.toLocaleDateString("he-IL", { weekday: "short" })} ${dd.getDate()}.${dd.getMonth() + 1}<small style="display:block;font-size:11px;font-weight:600">${rec.includes(k) ? "\u2605 \u05DE\u05D5\u05DE\u05DC\u05E5" : n >= mx ? "\u05E2\u05DE\u05D5\u05E1" : n ? n + " \u05D4\u05D2\u05E2\u05D5\u05EA" : "\u05E4\u05E0\u05D5\u05D9"}</small></button>`; }).join("")}</div>`; })()}
+${AR.d ? `<div class="hopk" style="grid-template-columns:1fr">${WS.map(w => { const n = (BZ[AR.d] || {})[w] || 0; return `<button class="${AR.w == w ? "on" : ""}" data-w="${w}" style="${n >= 2 && AR.w != w ? "opacity:.55;border-style:dashed" : ""}">${w.slice(0, 5)} עד ${w.slice(6)}${n >= 2 ? " \u00B7 \u05E2\u05DE\u05D5\u05E1" : n == 1 ? " \u00B7 \u05D9\u05E9 \u05E2\u05D5\u05D3 \u05D4\u05D2\u05E2\u05D4" : " \u00B7 \u05E4\u05E0\u05D5\u05D9"}</button>` + BRK(w); }).join("")}</div>` : ""}
+<input id="arnt" placeholder="מה מגיע? (למשל: 4 משטחי שיש, משאית מנוף)" value="${esc(AR.nt || "")}"></div>
+<label>שם ממלא העדכון<input id="spnm" value="${esc(d.sp || "")}"></label><button class="btn pr" id="spok">שלח עדכון</button>`;
+B.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { sv(); AR.d = b.dataset.d; AR.w = ""; draw(); });
+B.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => { sv(); const [k, v] = b.dataset.pd.split("|"), o = k == "mv" ? MV : SV; o.d = v; o.w = ""; draw(); });
+B.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => { sv(); const [k, v] = b.dataset.pw.split("|"), o = k == "mv" ? MV : SV; o.w = v; draw(); });
+B.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { sv(); AR.w = b.dataset.w; draw(); });
+B.querySelectorAll("[data-k=\"ms\"]").forEach(b => b.onclick = () => { const a = A[+b.dataset.i]; a.ms = a.ms ? 0 : 1; sv(); draw(); });
+B.querySelectorAll("input[data-k]").forEach(e => e.oninput = () => { A[+e.dataset.i][e.dataset.k] = e.value; });
+if ($("spa1")) {
+$("spa1").onclick = () => { sv(); A.forEach(a => a.ms = 1); draw(); };
+$("spa2").oninput = e => { const v = e.target.value; A.forEach(a => a.eta = v); B.querySelectorAll("input[data-k=\"eta\"]").forEach(x => x.value = v); };
+}
+$("spok").onclick = async () => { sv(); if (MS) {
+if (!MV.d || !MV.w) {
+alert("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05EA\u05D9 \u05D4\u05DE\u05D5\u05D3\u05D3 \u05DE\u05D2\u05D9\u05E2 \u2014 \u05D9\u05D5\u05DD \u05D5\u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA");
+return;
+}
+if (SV.d && !SV.w) {
+alert("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA \u05DC\u05D4\u05D2\u05E2\u05EA \u05D4\u05E9\u05D9\u05E9");
+return;
+}
+} if (AR.d && !AR.w) {
+alert("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D7\u05DC\u05D5\u05DF \u05E9\u05E2\u05D5\u05EA");
+return;
+} if (!MS && !A.some(a => a.ms || a.eta || a.nt) && !AR.d) {
+alert(d.ao ? "\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D9\u05D5\u05DD \u05D5\u05E9\u05E2\u05D4" : "\u05E0\u05D0 \u05DC\u05E1\u05DE\u05DF \u05DC\u05E4\u05D7\u05D5\u05EA \u05D3\u05D9\u05E8\u05D4 \u05D0\u05D7\u05EA \u05D0\u05D5 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05EA\u05D9 \u05DE\u05D2\u05D9\u05E2\u05D9\u05DD");
+return;
+} const b = $("spok"); b.disabled = true; b.textContent = "\u05E9\u05D5\u05DC\u05D7\u2026"; try {
+await api.upd(tok, { st: "s", sg: JSON.stringify({ apts: A.map(a => MS && SV.d && !a.eta ? Object.assign({}, a, { eta: SV.d }) : a), arr: AR.d ? AR : null, mv: MV.d ? MV : null, sv: SV.d ? SV : null }), nm: (($("spnm").value || "").trim() || d.sp || "\u05E1\u05E4\u05E7").slice(0, 100), ts: Date.now() });
+d.st = "s";
+sprPage(tok);
+}
+catch (e) {
+b.disabled = false;
+b.textContent = "\u05E9\u05DC\u05D7 \u05E2\u05D3\u05DB\u05D5\u05DF";
+alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+} };
+};
+const sv = () => { B.querySelectorAll("input[data-k]").forEach(e => { A[+e.dataset.i][e.dataset.k] = e.value; }); const n = $("arnt"); if (n)
+AR.nt = n.value; };
+draw();
+}
+const wzDay=k => new Date(k + "T12:00").toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "numeric" });
+const wzDayS=k => { const x = new Date(k + "T12:00"); return x.toLocaleDateString("he-IL", { weekday: "short" }) + " " + x.getDate() + "." + (x.getMonth() + 1); };
 function wzTop(st, tot, pn) { return `<div class="wzt">${st > 1 ? "<button class=\"wzbk\" data-bk=\"1\">\u2192 \u05D7\u05D6\u05E8\u05D4</button>" : "<span></span>"}<span class="wzd">${Array.from({ length: tot }, (_, i) => `<i class="${i < st ? "on" : ""}"></i>`).join("")}</span><span class="wzn">${st} מתוך ${tot}</span></div>${pn ? `<small class="mu">${esc(pn)}</small>` : ""}`; }
 function hoWiz(B, d, api, tok, nav) {
 const sl = d.sl || [], T0 = [...new Set(sl.map(a => a.slice(11, 16)))].sort(), T = T0.length ? T0 : ["09:00", "13:00"], ds = [...new Set(sl.map(a => a.slice(0, 10)))].sort(), k2 = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"), wkOf = k => { const x = new Date(k + "T12:00"); x.setDate(x.getDate() - x.getDay()); return k2(x); }, W = [...new Set(ds.map(wkOf))];
@@ -1007,7 +1310,156 @@ alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05
 };
 draw();
 }
+function sprWiz(B, d, api, tok, A, AR, WS, BZ, DAYS) {
+let ELV = {};
+try { ELV = JSON.parse(d.elv || "{}") || {}; } catch (e) { }
+const elvHit = (k, w) => (ELV[k] || []).some(e => { const a = skMin(e.t), b = e.te ? skMin(e.te) : a + 60, w0 = skMin(w.slice(0, 5)), w1 = skMin(w.slice(6, 11)); return a < w1 && b > w0; });
+const hasA = A.length && !d.ao, tot = hasA ? 4 : 3;
+let st = 1;
+const go = n => { st = n; draw(); window.scrollTo(0, 0); }, S0 = hasA ? 0 : 1, tot2 = k => Object.values(BZ[k] || {}).reduce((a, b) => a + b, 0), mx = +d.mx || 3, rec = DAYS.slice().sort((a, b) => tot2(a) - tot2(b) || (a < b ? -1 : 1)).slice(0, 2);
+const step = () => st + S0;
+const draw = () => {
+const k = step();
+let h = wzTop(st, tot, d.pn + (d.tp ? " \u00B7 " + d.tp : ""));
+if (k == 1)
+h += `<h2 class="wzq">${esc(d.m || "\u05D4\u05D3\u05D9\u05E8\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D5\u05EA")}</h2><p class="mu">מה כבר נמדד? לוחצים על כל דירה שנמדדה.</p><div class="wzl">${A.map((a, i) => `<button class="${a.ms ? "on" : ""}" data-ms="${i}">${a.ms ? "\u2713 " : ""}${esc(a.a)}</button>`).join("")}</div><button class="btn sb" id="wzall" style="margin-top:6px">${A.every(a => a.ms) ? "\u05E0\u05E7\u05D4 \u05D4\u05DB\u05DC" : "\u05E0\u05DE\u05D3\u05D3 \u05D1\u05DB\u05D5\u05DC\u05DF"}</button><button class="btn pr wzgo" id="wznx">הבא</button>`;
+if (k == 2)
+h += `${d.adr ? `<div class="wzadr"><b>📍 ${esc(d.adr)}</b><div class="row"><a class="btn sb" target="_blank" rel="noopener" href="https://waze.com/ul?q=${encodeURIComponent(d.adr)}&navigate=yes">Waze</a><a class="btn sb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.adr)}">Google Maps</a></div></div>` : ""}<h2 class="wzq">מתי מגיעים לאתר?</h2><p class="mu">★ מומלץ = פחות עומס באתר</p><div class="wzg">${DAYS.map(x => { const n = tot2(x); return `<button class="${AR.d == x ? "on" : ""}" data-d="${x}" style="${n >= mx && AR.d != x ? "opacity:.55;border-style:dashed" : ""}">${esc(wzDayS(x))}<small>${ELV[x] ? `🛗 מעלית סגורה <span dir="ltr">${esc(ELV[x].map(e => e.t + (e.te ? "–" + e.te : "")).join(", "))}</span><br>` : ""}${rec.includes(x) ? "\u2605 \u05DE\u05D5\u05DE\u05DC\u05E5" : n >= mx ? "\u05E2\u05DE\u05D5\u05E1" : n ? n + " \u05D4\u05D2\u05E2\u05D5\u05EA" : "\u05E4\u05E0\u05D5\u05D9"}</small></button>`; }).join("")}</div>`;
+if (k == 3)
+h += `<h2 class="wzq">באיזו שעה?</h2><p class="mu">${esc(wzDay(AR.d))}</p>${d.lf ? `<div class="wzs" style="font-size:15px;white-space:pre-line">${esc(d.lf)}</div>` : ""}${(ELV[AR.d] || []).map(e => `<div class="wzelv">🛗 מעלית סגורה <span dir="ltr">${esc(e.t)}${e.te ? "–" + esc(e.te) : ""}</span>${e.w ? " \u00B7 " + esc(e.w) : ""}${e.x ? " \u00B7 " + esc(e.x) : ""}</div>`).join("")}<div class="wzl">${WS.map(w => { const n = (BZ[AR.d] || {})[w] || 0, el = elvHit(AR.d, w); return `<button class="${AR.w == w ? "on" : ""}" data-w="${w}" style="${(n >= 2 || el) && AR.w != w ? "opacity:.55;border-style:dashed" : ""}"><span dir="ltr">${w.slice(0, 5)}–${w.slice(6)}</span><small>${el ? "מעלית סגורה" : n >= 2 ? "\u05E2\u05DE\u05D5\u05E1" : n == 1 ? "\u05D9\u05E9 \u05E2\u05D5\u05D3 \u05D4\u05D2\u05E2\u05D4" : "\u05E4\u05E0\u05D5\u05D9"}</small></button>` + (w.startsWith("11:00") ? "<div class=\"wzbrk\"><span dir=\"ltr\">12:00\u201313:00</span> \u00B7 \u05D4\u05E4\u05E1\u05E7\u05EA \u05D0\u05D5\u05DB\u05DC</div>" : w == "10:00\u201312:00" ? "<div class=\"wzbrk\"><span dir=\"ltr\">12:00\u201312:45</span> \u00B7 הפסקה \u00B7 האתר סגור</div>" : w == WS[WS.length - 1] ? (() => { const z = skMin(w.slice(6, 11)) + 60, hh = String(Math.floor(z / 60)).padStart(2, "0") + ":" + String(z % 60).padStart(2, "0"); return "<div class=\"wzbrk\"><span dir=\"ltr\">" + w.slice(6, 11) + "\u2013" + hh + "</span> \u00B7 אין הגעות \u00B7 שעה לפני סגירה</div>"; })() /* 875: אחרי החלון האחרון (854: 16:30–17:30; קישורים ישנים 17:30–18:30) */ : ""); }).join("")}</div>`;
+if (k == 4)
+h += `<h2 class="wzq">✓ כמעט סיימנו</h2><div class="wzs">${d.tp ? `<b>${esc(d.tp)}${A.length ? " \u00B7 " + A.length + " \u05D3\u05D9\u05E8\u05D5\u05EA" : ""}</b>` : ""}${hasA ? `<span>נמדד: ${A.filter(a => a.ms).map(a => esc(String(a.a).replace(/^.*דירה /, ""))).join(", ") || "\u05E2\u05D5\u05D3 \u05DC\u05D0"}</span>` : ""}<span>${esc(wzDay(AR.d))} · <span dir="ltr">${AR.w.slice(0, 5)}–${AR.w.slice(6)}</span></span>${d.lf ? `<span style="white-space:pre-line;font-size:15px">${esc(d.lf)}</span>` : ""}</div><input id="arnt" placeholder="מה מגיע? (לא חובה)" value="${esc(AR.nt || "")}"><label>שם<input id="spnm" value="${esc(d.sp || "")}"></label><button class="btn pr wzgo" id="spok">שלח</button>`;
+B.innerHTML = h;
+B.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => { const n = $("arnt"); if (n)
+AR.nt = n.value; go(st - 1); });
+B.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { const a = A[+b.dataset.ms]; a.ms = a.ms ? 0 : 1; draw(); });
+if ($("wzall"))
+$("wzall").onclick = () => { const all = A.every(a => a.ms); A.forEach(a => a.ms = all ? 0 : 1); draw(); };
+if ($("wznx"))
+$("wznx").onclick = () => go(st + 1);
+B.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { AR.d = b.dataset.d; AR.w = ""; go(st + 1); });
+B.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { AR.w = b.dataset.w; go(st + 1); });
+const ok = $("spok");
+if (ok)
+ok.onclick = async () => { AR.nt = ($("arnt").value || "").trim(); ok.disabled = true; ok.textContent = "\u05E9\u05D5\u05DC\u05D7\u2026"; try {
+await api.upd(tok, { st: "s", sg: JSON.stringify({ apts: A, arr: AR.d ? AR : null, mv: null, sv: null }), nm: (($("spnm").value || "").trim() || d.sp || "\u05E1\u05E4\u05E7").slice(0, 100), ts: Date.now() });
+d.st = "s";
+sprPage(tok);
+}
+catch (e) {
+ok.disabled = false;
+ok.textContent = "\u05E9\u05DC\u05D7";
+alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+} };
+};
+draw();
+}
+const fuDk=s => { const d = new Date(String(s) + "T12:00"); return isNaN(d) ? null : d; };
+const fuFmt=s => { const d = fuDk(s); return d ? ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"][d.getDay()] + " " + d.getDate() + "." + (d.getMonth() + 1) : ""; };
+async function sflPage(tok) { try { lgxMount(); } catch (e) { } document.title = "ממונה בטיחות · מערכת ניהול פרויקטים YH"; document.documentElement.dataset.theme = "tech";
+document.body.innerHTML = "<div id=\"sgp\" class=\"sgp\"><div class=\"sgh\"><b>מערכת ניהול פרויקטים <span>YH</span></b></div><div class=\"sgb\"><div class=\"mu\">טוען…</div></div></div>"; const B = document.querySelector("#sgp .sgb"); let api = null, d = null;
+try { api = await window.signFS(); d = await api.get(tok); } catch (e) { }
+if (!d || d.k != "sfl") { B.innerHTML = "<h2>הקישור לא בתוקף</h2><p>אפשר לבקש קישור חדש ממי ששלח.</p>"; return; }
+const F = window.SFLS = window.SFLS || { x: "", w: "", loc: "", u: 0, p: "", p0: "", a: "", as: 0, nm: "" }, X = s => String(s || "").replace(/[<&"]/g, ""), SX = d.sx || {}, Q = (d.q || []).slice().sort((a, b) => b.t - a.t);
+const stL = { open: ["פתוח", "#fef3c7", "#92400e"], fixed: ["טופל · לאישורך", "#dbeafe", "#1e40af"], ok: ["✓ אישרת", "#dcfce7", "#166534"], ret: ["הוחזר לאתר", "#fdecea", "#a8322a"] };
+B.innerHTML = `<p class="mu" style="margin:0">${X(d.pn)}</p><h2>ליקוי בטיחות חדש</h2>
+<label class="btn ${F.p ? "sb" : "pr"}" style="display:block;text-align:center;min-height:56px;line-height:40px">${F.p ? "✓ יש תמונה · להחליף" : "📷 צלם · חובה"}<input type="file" accept="image/*" capture="environment" hidden id="sflf"></label>${F.p ? `<div style="position:relative;margin-top:6px"><canvas id="sflcv" style="width:100%;border-radius:12px;touch-action:none;display:block"></canvas></div><div class="row" style="gap:6px;margin-top:4px"><span class="mu" style="flex:1">✏️ סמן על התמונה באצבע</span><button class="chip" id="sflclr" style="min-height:44px">נקה סימון</button></div>` : ""}
+<h3>מה הליקוי?</h3><textarea id="sflx" style="width:100%;height:80px;font:inherit;padding:10px;border-radius:12px;border:1px solid #dedad4" placeholder="למשל: פיגום בלי תווית תקינות">${X(F.x)}</textarea>
+<h3>איפה?</h3><div class="row" style="flex-wrap:wrap;gap:6px">${[...(d.bl || []), "כל האתר"].map(b => `<button class="chip ${F.w == b ? "on" : ""}" data-w="${X(b)}">${X(b)}</button>`).join("")}</div><input id="sfll" value="${X(F.loc)}" placeholder="קומה / אזור" style="width:100%;margin-top:6px;min-height:44px;padding:8px;border-radius:12px;border:1px solid #dedad4">
+<h3>רמה</h3><div class="row" style="gap:6px">${["ליקוי", "ליקוי חמור"].map((u, i) => `<button class="chip ${F.u == i ? "on" : ""}" data-u="${i}" style="flex:1;min-height:48px;${i ? "color:#a8322a;border-color:#a8322a;font-weight:800" : ""}">${u}</button>`).join("")}</div>
+<h3>הקלטה (לא חובה)</h3><div class="row" style="gap:6px;align-items:center"><button class="btn sb" id="sflrec" style="flex:1;min-height:48px">${window.SFLR ? "⏹ עצור הקלטה" : F.a ? "🎤 הקלט מחדש" : "🎤 הקלט"}</button>${F.a ? `<audio controls src="${F.a}" style="flex:1;max-width:60%"></audio>` : ""}</div>
+<input id="sfln" value="${X(F.nm)}" placeholder="השם שלך" style="width:100%;margin-top:10px;min-height:44px;padding:8px;border-radius:12px;border:1px solid #dedad4">
+<button class="btn pr" id="sflgo" style="width:100%;margin-top:12px;min-height:56px">שלח לאתר</button><p class="mu" id="sflm"></p>
+${Q.length ? `<h2 style="margin-top:18px">התיקייה שלי · ${Q.length} ליקויים</h2>${Q.map((q, qi) => { const dd = new Date(q.t).toLocaleDateString("he-IL"), hd = qi == 0 || new Date(Q[qi - 1].t).toLocaleDateString("he-IL") != dd ? `<h3 style="margin:14px 0 4px">ביקור ${dd} · ${Q.filter(x => new Date(x.t).toLocaleDateString("he-IL") == dd).length}</h3>` : ""; const z = SX[q.id] || { st: "open" }, L = stL[z.st] || stL.open; return hd + `<div style="border:1px solid #dedad4;border-radius:12px;padding:10px;margin:8px 0;background:#fff"><div style="display:flex;justify-content:space-between;gap:6px"><b>${X(q.x)}</b><span style="background:${L[1]};color:${L[2]};border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap">${L[0]}</span></div><div class="mu">${X([q.w, q.loc].filter(Boolean).join(" · "))}${+q.u ? ` · <b style="color:#a8322a">ליקוי חמור</b>` : ""}${q.a ? " · 🎤" : ""}</div><div style="display:flex;gap:6px;margin-top:6px">${q.p ? `<div style="flex:1"><small>לפני</small><img src="${q.p}" style="width:100%;border-radius:8px"></div>` : ""}${z.cp ? `<div style="flex:1"><small>אחרי · האתר</small><img src="${z.cp}" style="width:100%;border-radius:8px"></div>` : ""}</div>${z.ret ? `<div class="mu" style="color:#a8322a">החזרת: ${X(z.ret)}</div>` : ""}${z.st == "fixed" ? `<div style="display:flex;gap:6px;margin-top:6px"><button class="btn pr" style="flex:1;min-height:48px" data-ok="${q.id}">✓ מאשר</button><button class="btn sb" style="flex:1;min-height:48px;color:#a8322a" data-ret="${q.id}">החזר</button></div>` : ""}</div>`; }).join("")}` : ""}`;
+const keep = () => { F.x = (document.getElementById("sflx") || {}).value || F.x; F.loc = (document.getElementById("sfll") || {}).value || F.loc; F.nm = (document.getElementById("sfln") || {}).value || F.nm; };
+B.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { keep(); F.w = b.dataset.w; sflPage(tok); });
+B.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { keep(); F.u = +b.dataset.u; sflPage(tok); });
+document.getElementById("sflf").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; keep(); try { F.p = await dfSmall(f, 640, 0.55); F.p0 = F.p; } catch (e) { } sflPage(tok); };
+const cv = document.getElementById("sflcv"); if (cv && F.p) { const im = new Image(); im.onload = () => { cv.width = im.width; cv.height = im.height; const g = cv.getContext("2d"); g.drawImage(im, 0, 0); g.strokeStyle = "#e11d1d"; g.lineWidth = Math.max(4, im.width / 110); g.lineCap = g.lineJoin = "round"; let dr = 0; const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+cv.onpointerdown = e => { dr = 1; try { cv.setPointerCapture(e.pointerId); } catch (x) { } const [x, y] = P(e); g.beginPath(); g.moveTo(x, y); }; cv.onpointermove = e => { if (!dr) return; const [x, y] = P(e); g.lineTo(x, y); g.stroke(); }; cv.onpointerup = cv.onpointercancel = () => { if (!dr) return; dr = 0; F.p = cv.toDataURL("image/jpeg", 0.6); }; }; im.src = F.p; }
+const clr = document.getElementById("sflclr"); if (clr) clr.onclick = () => { keep(); if (F.p0) F.p = F.p0; sflPage(tok); };
+const rb = document.getElementById("sflrec"); if (rb) rb.onclick = async () => { keep(); if (window.SFLR) { try { window.SFLR.stop(); } catch (e) { } return; } try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(st, { audioBitsPerSecond: 24000 }), ch = [], t0 = Date.now(); window.SFLR = mr; mr.ondataavailable = e => ch.push(e.data); mr.onstop = () => { st.getTracks().forEach(t => t.stop()); window.SFLR = null; const b = new Blob(ch, { type: mr.mimeType || "audio/webm" }), fr = new FileReader(); fr.onload = () => { F.a = String(fr.result || ""); F.as = Math.round((Date.now() - t0) / 1000); sflPage(tok); }; fr.readAsDataURL(b); }; mr.start(); setTimeout(() => { try { if (mr.state == "recording") mr.stop(); } catch (e) { } }, 40000); sflPage(tok); } catch (e) { alert("אין גישה למיקרופון"); } };
+B.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { b.disabled = true; try { const cur = await api.get(tok), ap = Object.assign({}, cur.ap || {}); ap[b.dataset.ok] = 1; await api.upd(tok, { ap }); } catch (e) { alert("לא נשמר. בדוק אינטרנט."); } sflPage(tok); });
+B.querySelectorAll("[data-ret]").forEach(b => b.onclick = async () => { const n = (prompt("מה לא תקין?") || "").trim(); if (!n) return; try { const cur = await api.get(tok), ap = Object.assign({}, cur.ap || {}); ap[b.dataset.ret] = { ret: n, t: Date.now() }; await api.upd(tok, { ap }); } catch (e) { alert("לא נשמר. בדוק אינטרנט."); } sflPage(tok); });
+document.getElementById("sflgo").onclick = async () => { keep(); const m = document.getElementById("sflm"); if (!F.p) { m.textContent = "צלם תמונה · חובה"; return; } if (!F.x.trim()) { m.textContent = "כתוב מה הליקוי"; return; } if (!F.w) { m.textContent = "בחר איפה"; return; }
+const btn = document.getElementById("sflgo"); btn.disabled = true; m.textContent = "שולח…";
+try { const cur = await api.get(tok), q = (cur && cur.q) || []; if (q.length >= 120) { m.textContent = "הגעת למספר המרבי בקישור הזה. בקש קישור חדש."; btn.disabled = false; return; } q.push({ id: Date.now(), x: F.x.trim().slice(0, 600), w: F.w, loc: F.loc.trim().slice(0, 80), u: F.u ? 1 : 0, p: F.p, a: F.a && F.a.length < 400000 ? F.a : "", as: F.as || 0, nm: F.nm.trim().slice(0, 60), t: Date.now() }); await api.upd(tok, { q, qt: Date.now() }); Object.assign(F, { x: "", loc: "", u: 0, p: "", p0: "", a: "", as: 0 }); sflPage(tok); }
+catch (e) { btn.disabled = false; m.textContent = "השליחה נכשלה. בדוק אינטרנט ונסה שוב."; } }; }
 const fdt=t => new Date(t).toLocaleString("he-IL", { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+async function regPage(tok) {
+lgxMount();
+document.title = "\u05D4\u05E8\u05E9\u05DE\u05D4 \u00B7 \u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD YH";
+document.documentElement.dataset.theme = "tech";
+document.body.innerHTML = "<div id=\"sgp\" class=\"sgp\"><div class=\"sgh\"><b>\u05DE\u05E2\u05E8\u05DB\u05EA \u05E0\u05D9\u05D4\u05D5\u05DC \u05E4\u05E8\u05D5\u05D9\u05E7\u05D8\u05D9\u05DD <span>YH</span></b></div><div class=\"sgb\"><div class=\"mu\">\u05D8\u05D5\u05E2\u05DF\u2026</div></div></div>";
+const B = document.querySelector("#sgp .sgb");
+let api = null, d = null, cur = tok;
+try {
+api = await window.signFS();
+for (let i = 0; i < 30 && cur; i++) {
+d = await api.get(cur);
+if (!d || d.k != "reg")
+break;
+if (d.st == "p")
+break;
+cur = d.nx || "";
+d = cur ? null : d;
+}
+}
+catch (e) { }
+if (!d || d.k != "reg" || d.st != "p") {
+B.innerHTML = "<h2>\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DB\u05D1\u05E8 \u05DE\u05DC\u05D0</h2><p>\u05D1\u05E7\u05E9\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05D7\u05D3\u05E9 \u05DE\u05DE\u05D9 \u05E9\u05E9\u05DC\u05D7.</p>";
+return;
+}
+let bs = [], trs = [], sps = [];
+try {
+bs = JSON.parse(d.bs || "[]");
+trs = JSON.parse(d.trs || "[]");
+sps = JSON.parse(d.sps || "[]");
+}
+catch (e) { }
+const F = { t: "ct", tr: "", z: [] };
+const zs = [["all", "\u05DB\u05DC \u05D4\u05E4\u05E8\u05D5\u05D9\u05E7\u05D8"], ...bs.map(([b, n]) => ["b" + b, n]), ...(d.sto ? [["sto", "\u05D7\u05E0\u05D9\u05D5\u05DF \u05D5\u05DE\u05D7\u05E1\u05E0\u05D9\u05DD"]] : []), ["dev", "\u05E4\u05D9\u05EA\u05D5\u05D7"]];
+const v = id => (document.getElementById(id) || {}).value || "", keep = () => ["n", "co", "ro", "ph", "em"].forEach(k => F[k] = v("r" + k));
+const draw = () => {
+const L = F.t == "ct" ? trs : sps;
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>הרשמה למערכת של האתר</h2><p>ממלאים פעם אחת. הפרטים מגיעים ישר למנהל העבודה.</p>
+<div class="hopk"><button class="${F.t == "ct" ? "on" : ""}" data-t="ct">אני קבלן</button><button class="${F.t == "sp" ? "on" : ""}" data-t="sp">אני ספק</button></div>
+<label>מקצוע</label><div class="hopk" style="grid-template-columns:repeat(3,1fr)">${L.map(t => `<button class="${F.tr == t ? "on" : ""}" data-r="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+<label>שם החברה<input id="rco" value="${esc(F.co || "")}"></label><label>שם מלא *<input id="rn" value="${esc(F.n || "")}"></label><label>תפקיד<input id="rro" placeholder="בעלים, מנהל עבודה…" value="${esc(F.ro || "")}"></label>
+<label>נייד *<input id="rph" inputmode="tel" dir="ltr" value="${esc(F.ph || "")}"></label><label>מייל<input id="rem" inputmode="email" dir="ltr" value="${esc(F.em || "")}"></label>
+<label>איפה ${F.t == "ct" ? "\u05E2\u05D5\u05D1\u05D3\u05D9\u05DD" : "\u05DE\u05E1\u05E4\u05E7\u05D9\u05DD"} בפרויקט</label><div class="hopk">${zs.map(([k, n]) => `<button class="${F.z.includes(k) ? "on" : ""}" data-z="${k}">${esc(n)}</button>`).join("")}</div>
+<button class="btn pr" id="rok">שלח</button>`;
+B.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { keep(); F.t = b.dataset.t; F.tr = ""; draw(); });
+B.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { keep(); F.tr = b.dataset.r; draw(); });
+B.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { keep(); const k = b.dataset.z; if (k == "all")
+F.z = F.z.includes("all") ? [] : ["all"];
+else {
+F.z = F.z.filter(x => x != "all");
+F.z = F.z.includes(k) ? F.z.filter(x => x != k) : [...F.z, k];
+} draw(); });
+document.getElementById("rok").onclick = async () => {
+keep();
+if (!F.n || !/\d{9,}/.test(F.ph.replace(/\D/g, ""))) {
+alert("\u05E0\u05D0 \u05DC\u05DE\u05DC\u05D0 \u05E9\u05DD \u05D5\u05E0\u05D9\u05D9\u05D3");
+return;
+}
+const b = document.getElementById("rok");
+b.disabled = true;
+b.textContent = "\u05E9\u05D5\u05DC\u05D7\u2026";
+try {
+await api.upd(cur, { st: "s", sg: JSON.stringify(F), nm: (F.co || F.n).slice(0, 100), ts: Date.now() });
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>✓ תודה ${esc(F.n)}!</h2><p>הפרטים נכנסו למערכת של ${esc(d.pn || "\u05D4\u05D0\u05EA\u05E8")}. מעכשיו עדכונים, ליקויים ותיאומים יגיעו אליכם בוואטסאפ.</p>`;
+}
+catch (e) {
+b.disabled = false;
+b.textContent = "\u05E9\u05DC\u05D7";
+alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
+}
+};
+};
+draw();
+}
+const dKey=d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
 const BDKTR=["חשמלאי", "אינסטלטור", "אלומיניום", "רצף", "שיש", "נגר", "צבעי", "טייח", "גבס", "מסגר", "איטום", "מיזוג", "מנהל עבודה"];
 let BDLT="";
 const BDLNT="בלי מקצוע";
@@ -1168,25 +1620,26 @@ setTimeout(()=>lcOp('readwrite',s=>{const q=s.openCursor();q.onsuccess=()=>{cons
 const lcMrg=(o,p)=>{for(const k in p){const v=p[k];if(v&&typeof v=='object'&&!Array.isArray(v)&&o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))lcMrg(o[k],v);else o[k]=v}return o};
 const lcTxt=async r=>{const t=await r.text();LNKRD.bytes+=t.length;return JSON.parse(t)};
 window.signFS=async()=>({
-  get:async id=>{const c=await lcGet(id);
+  get:async id=>{try{return await (async()=>{const c=await lcGet(id);
     if(c&&c.ut&&c.d){let r;try{r=await fetch(FSB+encodeURIComponent(id)+'?key='+CFG.apiKey+'&mask.fieldPaths=_m896')}catch(e){r=null}
       if(r&&r.status==404){lcDel(id);return null}
       if(r&&r.ok){LNKRD.meta++;const j=await lcTxt(r);if(j.updateTime&&j.updateTime==c.ut){LNKRD.hit++;lcPut(id,{ut:c.ut,d:c.d});return c.d}
         if(j.fields&&Object.keys(j.fields).length){const d=fsO(j.fields);if(j.updateTime)lcPut(id,{ut:j.updateTime,d});return d}}}
-    let r;try{r=await fetch(FSB+encodeURIComponent(id)+'?key='+CFG.apiKey)}catch(e){r=null}if(r&&r.status==404){lcDel(id);return null}if(!r||!r.ok)return(await fsSDK()).get(id);LNKRD.full++;const j=await lcTxt(r),d=fsO(j.fields||{});if(j.updateTime)lcPut(id,{ut:j.updateTime,d});else lcDel(id);return d},
+    let r;try{r=await fetch(FSB+encodeURIComponent(id)+'?key='+CFG.apiKey)}catch(e){r=null}if(r&&r.status==404){lcDel(id);return null}if(!r||!r.ok)return(await fsSDK()).get(id);LNKRD.full++;const j=await lcTxt(r),d=fsO(j.fields||{});if(j.updateTime)lcPut(id,{ut:j.updateTime,d});else lcDel(id);return d})()}catch(e){/* 1073: כמו באפליקציה (858) — בדפים שעברו מהאפליקציה, מסמך שננעל אחרי חתימה = "כבר נחתם", לא שגיאה */if(window.DPAPP&&/permission|insufficient/i.test(String((e&&(e.code||e.message))||e))){const B=document.querySelector('#sgp .sgb');if(B){B.innerHTML='<h2>✓ כבר נחתם · תודה</h2><p>הקישור סגור. אם צריך לשנות משהו — פנה למי ששלח את הקישור.</p>';window.SGDONE=1;return new Promise(()=>{})}}throw e}},
   upd:async(id,d)=>{const root={},mask=[];for(const [p,v] of Object.entries(d)){const seg=p.split('.');let o=root;for(let i=0;i<seg.length-1;i++){o[seg[i]]=o[seg[i]]||{};o=o[seg[i]]}o[seg[seg.length-1]]=v;mask.push(seg.map(fsQ).join('.'))}
     const q=mask.map(m=>'updateMask.fieldPaths='+encodeURIComponent(m)).join('&');let r;try{r=await fetch(FSB+encodeURIComponent(id)+'?key='+CFG.apiKey+'&currentDocument.exists=true&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fsF(root)})})}catch(e){r=null}if(!r||!r.ok){lcDel(id);return(await fsSDK()).upd(id,d)}
     try{const j=await r.clone().json(),c=await lcGet(id);if(c&&c.d&&j.updateTime)lcPut(id,{ut:j.updateTime,d:lcMrg(c.d,JSON.parse(JSON.stringify(root)))});else lcDel(id)}catch(e){lcDel(id)}},
   // 869/871: תמונת "טופל" של הקבלן (df:), תמונת ליקוי מהדייר (tw:) וחתימת הדייר (pii) — דרך הספרייה, רק כשצריך
   ph:async(...a)=>(await fsSDK()).ph(...a),tph:async(...a)=>(await fsSDK()).tph(...a),tsg:async(...a)=>(await fsSDK()).tsg(...a)
 });
+function dpCss(){return new Promise(ok=>{const H=document.documentElement;H.className='th879 lux lux-light';H.dataset.lxast='3';document.body.className='th-lux-light';const F='https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Heebo:wght@400;600;800&family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@700;900&family=Suez+One&family=Great+Vibes&display=swap';const lf=document.createElement('link');lf.rel='stylesheet';lf.href=F;document.head.appendChild(lf);const l=document.createElement('link');l.rel='stylesheet';l.href='dp.css?v='+"1072";let done=0;const go=()=>{if(done)return;done=1;document.querySelectorAll('head style').forEach(x=>x.remove());const j=document.createElement('script');j.src='dp.js?v='+"1072";let d2=0;const fin=()=>{if(d2)return;d2=1;try{delete H.dataset.ac;H.className='th879 lux lux-light';H.style.webkitTextSizeAdjust=H.style.textSizeAdjust='100%'}catch(e){}ok()};j.onload=fin;j.onerror=fin;setTimeout(fin,6000);document.head.appendChild(j)};l.onload=go;l.onerror=go;setTimeout(go,6000);document.head.appendChild(l)})}
 function dExtras(){try{const h=document.querySelector('#sgp .sgh');const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(h&&!h.querySelector('.dbk')&&(sa||history.length>1)){const b=document.createElement('button');b.className='dbk';b.textContent='→ חזרה';b.onclick=()=>{if(history.length>1)history.back();else location.href='./'};h.appendChild(b)}}catch(e){}
   if(!dExtras.on){dExtras.on=1;document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sgb img');if(!im||!im.src||im.closest('#dpv'))return;const o=document.createElement('div');o.id='dpv';o.innerHTML='<button>✕ סגור</button><img alt="">';o.querySelector('img').src=im.src;o.onclick=()=>{o.remove();if(history.state&&history.state.dpv)history.back()};document.body.appendChild(o);try{history.pushState({dpv:1},'')}catch(x){}});window.addEventListener('popstate',()=>{const o=document.getElementById('dpv');if(o)o.remove()})}}
-(async function(){const Q=new URLSearchParams(location.search),H=Q.get('h'),PP=Q.get('p'),TW=Q.get('w'),PR=Q.get('r'),BK=Q.get('b'),v=Q.get('d')||H||PP||TW||PR||BK;if(!v||!/^[a-z0-9]{10,40}$/.test(v)){document.querySelector('#sgp .sgb').innerHTML='<h2>הקישור לא בתוקף</h2>';return}
+(async function(){const Q=new URLSearchParams(location.search),tk=x=>{const y=Q.get(x);return y&&/^[a-z0-9]{10,40}$/.test(y)?y:null},SG=tk('s'),H=Q.get('h'),PP=Q.get('p'),TW=Q.get('w'),PR=Q.get('r'),BK=Q.get('b'),OLD=Q.get('d')||H||PP||TW||PR||BK,RJ=OLD?null:tk('j'),SF=OLD?null:tk('f'),RM=OLD?null:tk('m'),SV=OLD?null:tk('v'),v=SG||OLD||RJ||SF||RM||SV;if(!v||!/^[a-z0-9]{10,40}$/.test(v)){document.querySelector('#sgp .sgb').innerHTML='<h2>הקישור לא בתוקף</h2>';return}
   if(H){document.title='מסירת דירה · מערכת ניהול פרויקטים YH';const m=document.querySelector('meta[property="og:description"]');if(m)m.content='קבלת המפתח · בחירת מועד'}
   const ld=document.createElement('div');ld.id='ld';ld.innerHTML='<div class="ldbox"><div class="ldbr ldlogo"><span class="ldyhw"><svg class="ldyh" viewBox="0 0 182 100" role="img" aria-label="YH"><defs><linearGradient id="ldgd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="182" y2="30"><stop offset="0" stop-color="#9a7836"/><stop offset=".45" stop-color="#dcc07c"/><stop offset=".7" stop-color="#b8924a"/><stop offset="1" stop-color="#8d6c2f"/></linearGradient></defs><g fill="url(#ldgd)"><path d="M0 0H15L42 44L69 0H84L48.5 58V100H35.5V58Z"/><path d="M104 0h13v43.5h52V0h13v100h-13V56.5h-52V100h-13Z"/></g></svg></span><i class="ldln"></i><span class="ldsb">מערכת ניהול פרויקטים</span></div><div class="ldpr" id="ldpr"></div><div class="ldbar"><i></i></div><div class="ldtx">'+(BK&&!Q.get('d')&&!H&&!PP&&!TW&&!PR?'מכין את הדוח…':TW?'פותח את הדירה שלך…':PP?'מכין את הפרוטוקול…':H?'הבית שלכם מחכה…':'מכין את הליקויים…')+'</div></div>';document.body.appendChild(ld);
   const t0=Date.now();let d=null;try{d=await (await window.signFS()).get(v)}catch(e){}
   try{const pr=document.getElementById('ldpr');if(d&&pr)pr.innerHTML='<b>'+String(d.pn||'').replace(/[<&]/g,'')+'</b>'+(d.cn?' · '+String(d.cn).replace(/[<&]/g,''):'')}catch(e){}
   const w=Math.max(0,1100-(Date.now()-t0));await new Promise(r=>setTimeout(r,w));
-  if(BK&&!Q.get('d')&&!H&&!PP&&!TW&&!PR)await bdlPage(v,d&&d.k=='df'&&d.kind=='bk'?d:null);else if(PR)await prPage(v,d&&d.k=='pr'?d:null);else if(TW)await twPage(v,d&&d.k=='tw'?d:null);else if(PP)await hpPage(v,d&&d.k=='hp'?d:null);else if(H)await hoPage(v,d&&d.k=='ho'?d:null);else await defPage(v,d&&d.k=='df'?d:null);if(!ld.isConnected)document.body.appendChild(ld);dExtras();setInterval(dExtras,700);requestAnimationFrame(()=>{ld.classList.add('out');setTimeout(()=>ld.remove(),400)})})();
+  const NP=SG||RJ||SF||RM||SV||(PR&&!(d&&d.k=='pr'));if(NP){window.DPAPP=1;await dpCss();ld.remove();if(SG)await signPage(SG);else if(RJ)await regPage(RJ);else if(SF)await sflPage(SF);else if(RM)await rsvpPage(RM);else if(SV)await spvPage(SV);else await sprPage(PR);return}if(BK&&!Q.get('d')&&!H&&!PP&&!TW&&!PR)await bdlPage(v,d&&d.k=='df'&&d.kind=='bk'?d:null);else if(PR)await prPage(v,d&&d.k=='pr'?d:null);else if(TW)await twPage(v,d&&d.k=='tw'?d:null);else if(PP)await hpPage(v,d&&d.k=='hp'?d:null);else if(H)await hoPage(v,d&&d.k=='ho'?d:null);else await defPage(v,d&&d.k=='df'?d:null);if(!ld.isConnected)document.body.appendChild(ld);dExtras();setInterval(dExtras,700);requestAnimationFrame(()=>{ld.classList.add('out');setTimeout(()=>ld.remove(),400)})})();
 </script></body></html>
