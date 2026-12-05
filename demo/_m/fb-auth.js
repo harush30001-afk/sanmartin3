@@ -1,0 +1,3 @@
+const U=window.__MOCKU||{uid:'u1',email:'demo-owner@sanmartin.local',displayName:'יהב הרוש'};
+export function getAuth(){return {}} export function onAuthStateChanged(a,cb){setTimeout(()=>cb(U),((performance.getEntriesByType('navigation')[0]||{}).type=='reload'?(window.__ADR||10):10));return ()=>{}}
+export class GoogleAuthProvider{} export async function signInWithPopup(){return {user:U}} export async function signOut(){}
