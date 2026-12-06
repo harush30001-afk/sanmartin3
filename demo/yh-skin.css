@@ -283,8 +283,9 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhd{--yh-bg
  --yh-metal:linear-gradient(116deg,#202227 0%,#31353B 43%,#23262B 75%,#1C1E23 100%);--yh-texture-opacity:.10;--yh-metal-edge:#44474E;--yh-lip:inset 0 1px 0 rgba(255,255,255,.075),0 2px 7px rgba(0,0,0,.20)}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin:not(.yhd){--yh-bg:#F4F0E8;--yh-panel:#FFFDF8;--yh-raised:#EBE5DA;--yh-selected:#E4D9C7;--yh-ink:#25221E;--yh-muted:#635B52;--yh-border:#CDC5B8;--yh-accent:#6E512E;
  --yh-metal:linear-gradient(116deg,#F0EBE2 0%,#FFFCF6 43%,#EFE9DE 75%,#E9E3D7 100%);--yh-texture-opacity:.08;--yh-metal-edge:#C4B8A7;--yh-lip:inset 0 1px 0 rgba(255,255,255,.80),0 2px 6px rgba(67,53,31,.12)}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin body{background:var(--yh-bg)!important}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #luxh .lxfade{background:linear-gradient(180deg,transparent calc(100% - 70px),var(--yh-bg) 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin{background-color:var(--yh-bg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin body{background:transparent!important}
+
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(#yhh .yhbox,#yhh .yhbtn,#yhh .yhtabs,.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.sh .shc,.ov .bx){background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important;box-shadow:none!important;color:var(--yh-ink)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhbtn{background:var(--yh-raised)!important;filter:none!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhtabs button.on{background:var(--yh-selected)!important;filter:none!important}
@@ -320,6 +321,10 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .dzdock{bac
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow{background:var(--yh-raised)!important;border:1px solid var(--yh-accent)!important;box-shadow:none!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow *{color:var(--yh-ink)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow small,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow span{color:var(--yh-muted)!important}
+/* סיור משולב על רקע בהיר (יהב 6.12) — טקסט כהה וקריא בשתי הערכות */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo{background:#EFE6D4!important;border:1px solid #BA9D69!important;color:#181411!important;-webkit-text-fill-color:#181411!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo *,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo :is(small,span){color:#181411!important;-webkit-text-fill-color:#181411!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo :is(small,span){opacity:.78!important}
 /* העוזר: הדמות המאושרת (canvas) במקום הקובייה */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .yhast{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;z-index:5}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg:has(.yhast) :is(.yhbot,.yb2){display:none!important}
