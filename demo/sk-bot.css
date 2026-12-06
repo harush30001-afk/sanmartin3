@@ -64,3 +64,7 @@ html.yhsk:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .yhsky,
 /* ===== סקיצה: מזג אוויר מתחת לשם הפרויקט, קטן ומסודר ===== */
 html.yhsk:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7).yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 120px)!important;right:16px!important;left:auto!important;justify-content:flex-start!important;min-height:30px!important;gap:5px!important;font-size:12.5px!important;text-shadow:0 1px 6px rgba(10,14,20,.7)}
 html.yhsk:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7).yhhome #main .crhd2 .wxline b{font-size:13px!important}
+
+/* גשם אמיתי (יהב 6.12): במקום קווי ה־CSS — קנבס עם טיפות, עומק וניתזים (yhrain.js) */
+html.yhsk:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .yhrain{display:none!important}
+html.yhsk:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .yhrcv{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s}
