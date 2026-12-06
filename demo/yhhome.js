@@ -74,7 +74,7 @@
     [].forEach.call(D.querySelectorAll('#main .lstile'), function (t) {
       var n = txt(t.querySelector('b')); if (t.dataset.yimgn === n) return; t.dataset.yimgn = n;
       var f = null; for (var i = 0; i < CAT.length; i++) if (CAT[i][0].test(n)) { f = CAT[i][1]; break; }
-      if (f) { t.style.setProperty('--yimg', 'url(' + (C2[f] ? 'cat2/' : 'cat/') + f + '.jpg?v=1)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
+      if (f) { t.style.setProperty('--yimg', 'url(' + (C2[f] ? 'cat2/' : 'cat/') + f + '.jpg?v=2)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
     });
   }
 
