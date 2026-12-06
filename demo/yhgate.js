@@ -13,6 +13,8 @@
 
   /* שכבת עיצוב GPT (yh-skin.css): בהיר/כהה משלנו; ערכת lux נשארת "בהיר" כבסיס. ?skin=0 = המראה הקודם להשוואה */
   var SKIN = Q.get('skin') !== '0', HT = D.documentElement;
+  /* מהירות: תמונת הבניינים והעוזר מתחילות לרדת מיד, בעדיפות גבוהה, כדי שיהיו מוכנות כשנכנסים */
+  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw.webp', 'yh-advisor.webp?v=1'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
   function skin() {
     if (!SKIN) return;
     try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
