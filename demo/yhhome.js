@@ -54,8 +54,21 @@
       if (b.dataset.yc != null) { var c = D.querySelectorAll('#main .colbar button')[+b.dataset.yc]; if (c) c.click(); }
     });
   }
+
+  /* רשימות: תמונה מהקטלוג לכל רשימה (יהב 6.12) — רק מראה, הכפתור והפעולה לא משתנים */
+  var CAT = [[/ממ.?ד.*שלד/, 'sk_mamad'], [/משקופ/, 'sk_frames'], [/שרוול|פתחים/, 'sk_slv'], [/ממ.?ד/, 'mamad'], [/מטבח/, 'kitchen'], [/ארונות אמבטיה/, 'bathcab'],
+    [/דלתות פנים/, 'doors'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/ברז|נקודות מים/, 'faucets'], [/אסלות|כיור|סניטרי/, 'sanitary'], [/אלומיניום|חלונות/, 'alum'],
+    [/מיזוג/, 'acx'], [/מזגנ/, 'ac'], [/גריל/, 'acgr'], [/מעק/, 'rail'], [/ונט/, 'vents'], [/ניאגר|לחצנ/, 'flush'], [/חשמל|תקשורת/, 'elec'], [/גבס/, 'gyp'],
+    [/קרמיק|ריצוף|חיפוי/, 'tile'], [/לובי|אש|כיבוי/, 'lob_fire']];
+  function lists() {
+    [].forEach.call(D.querySelectorAll('#main .lstile'), function (t) {
+      var n = txt(t.querySelector('b')); if (t.dataset.yimgn === n) return; t.dataset.yimgn = n;
+      var f = null; for (var i = 0; i < CAT.length; i++) if (CAT[i][0].test(n)) { f = CAT[i][1]; break; }
+      if (f) { t.style.setProperty('--yimg', 'url(cat/' + f + '.jpg)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
+    });
+  }
   var T = 0;
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } }, 60); }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();

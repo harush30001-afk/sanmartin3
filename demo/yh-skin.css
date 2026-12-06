@@ -147,3 +147,16 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{margi
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 128px)!important;max-width:58%!important;min-height:0!important;padding:0 16px 0 0!important;justify-content:flex-end;flex-wrap:wrap;font-size:12px!important;line-height:1.35!important;gap:0 4px}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline *{font-size:12px!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb svg{width:28px!important;height:28px!important}
+/* רוחב מלא בכל המסכים (16px) */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) body{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main{padding-left:16px!important;padding-right:16px!important}
+/* רשימות: שורה לכל רשימה עם תמונה גדולה מימין, כמו 02-Checklists */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lsgrid{display:flex!important;flex-direction:column!important;gap:10px!important;grid-template-columns:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;width:100%!important;min-height:76px!important;height:auto!important;padding:12px 16px 12px 40px!important;text-align:right!important;overflow:hidden!important;border-radius:10px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile.yhimg{padding-right:calc(36% + 14px)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile.yhimg::before{content:"";position:absolute;top:0;bottom:0;right:0;width:36%;background:var(--yimg) center/cover no-repeat;border-left:1px solid var(--yd)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile::after{content:"";position:absolute;left:16px;top:50%;width:9px;height:9px;margin-top:-5px;border-left:1.6px solid var(--ym);border-bottom:1.6px solid var(--ym);transform:rotate(45deg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile b{font-size:16px!important;font-weight:750!important;line-height:1.25!important;white-space:normal!important;overflow:visible!important;display:block!important;-webkit-line-clamp:unset!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile small{font-size:12.5px!important;margin-top:3px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile i{width:100%!important;max-width:150px;margin-top:7px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .card.k3:has(.lsgrid){padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
