@@ -48,7 +48,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=18'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=4'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=20'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=4'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   var css = '' +
     '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
@@ -106,6 +106,23 @@
   var t0 = Date.now();
   function toLogin() { setTimeout(function () { g.classList.add('login'); }, Math.max(0, 1600 - (Date.now() - t0))); }
   if (D.readyState === 'complete') toLogin(); else W.addEventListener('load', toLogin);
+
+  /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
+  function photoSky() {
+    if (!SKIN || Q.get('hero') === 'live') return;
+    var n = 0, iv = setInterval(function () {
+      var e = W.__lux && W.__lux.eng; if (!e && ++n < 120) return; clearInterval(iv); if (!e) return;
+      try { e.setBuildingVisible(false); } catch (x) { }
+    }, 400);
+    function tod() {
+      var tm = Q.get('t'), h;
+      if (tm && /^\d{1,2}:\d{2}$/.test(tm)) { var p = tm.split(':'); h = +p[0] + p[1] / 60; } else { var d = new Date(); h = d.getHours() + d.getMinutes() / 60; }
+      var c = h >= 7.2 && h < 15.6 ? 'day' : (h >= 5.8 && h < 7.2) || (h >= 15.6 && h < 17.3) ? 'dusk' : 'night';
+      HT.classList.remove('yhtod-day', 'yhtod-dusk', 'yhtod-night'); HT.classList.add('yhtod-' + c);
+    }
+    tod(); setInterval(tod, 60000);
+  }
+  photoSky();
   /* מזג אוויר/שעה לתצוגה בלבד */
   function applyWx() {
     var wx = Q.get('wx'), tm = Q.get('t'); if (!wx && !tm) return;
