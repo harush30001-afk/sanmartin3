@@ -56,25 +56,29 @@
   }
 
   /* רשימות: תמונה מהקטלוג לכל רשימה (יהב 6.12) — רק מראה, הכפתור והפעולה לא משתנים */
-  var CAT = [[/ממ.?ד.*שלד/, 'sk_mamad'], [/משקופ/, 'sk_frames'], [/שרוול|פתחים/, 'sk_slv'], [/ממ.?ד/, 'mamad'], [/מטבח/, 'kitchen'], [/ארונות אמבטיה/, 'bathcab'],
-    [/דלתות פנים/, 'doors'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/ברז|נקודות מים/, 'faucets'], [/אסלות|כיור|סניטרי/, 'sanitary'], [/אלומיניום|חלונות/, 'alum'],
-    [/מיזוג/, 'acx'], [/מזגנ/, 'ac'], [/גריל/, 'acgr'], [/מעק/, 'rail'], [/ונט/, 'vents'], [/ניאגר|לחצנ/, 'flush'], [/חשמל|תקשורת/, 'elec'], [/גבס/, 'gyp'],
-    [/קרמיק|ריצוף|חיפוי/, 'tile'], [/לובי|אש|כיבוי/, 'lob_fire']];
-  /* תמונות מהתמונה של יהב (6.12, "תעשה לפי התמונות האלה") */
-  var C2 = { kitchen: 1, bathcab: 1, sanitary: 1, entry: 1, doors: 1, alum: 1 };
-  var DZI = [[/חשמל|תקשורת/, 'f_elec'], [/אינסטל|צנרת|מים/, 'f_plumb'], [/מיזוג|מזגנ/, 'f_ac'], [/דלתות כניסה|דלת כניסה/, 'f_entry'], [/דלתות פנים|נגר/, 'f_doors'], [/אלומיניום|חלונ/, 'f_alum'], [/גמר|ריצוף|קרמיק|צבע|טיח/, 'f_fin']];
+  /* קטלוג YH (יהב 6.12, חבילת GPT "Catalog-Complete"): WebP אחד לכל נושא, לפי מיפוי.csv. הספציפי קודם. */
+  var CAT = [[/ממ.?ד.*שלד/, 'sk_mamad'], [/משקופ.*לוב|לוב.*משקופ/, 'sk_lobfr'], [/משקופ/, 'sk_frames'], [/פיר/, 'sk_shaft'], [/שרוול|פתחים/, 'sk_slv'], [/ממ.?ד/, 'mamad'],
+    [/מדרגות.*א.*שלד/, 'stairSA'], [/מדרגות.*ב.*שלד/, 'stairSB'], [/מדרגות.*ב[׳']/, 'stairB'], [/מדרגות/, 'stairA'], [/מחסנ.*גמר/, 'sto_fin'], [/מחסנ/, 'sto_main'], [/חניון/, 'sto_lob'],
+    [/ארונות פח/, 'lob_cab'], [/דלתות אש/, 'lob_fire'], [/לובי ראשי/, 'lob_main'], [/תאורה/, 'lob_light'], [/גבס.*לוב|לוב.*גבס/, 'lob_gyp'], [/(ריצוף|חיפוי).*לוב|לוב.*(ריצוף|חיפוי)/, 'lob_floor'],
+    [/מטבח/, 'kitchen'], [/ארונות אמבטיה/, 'bathcab'], [/דלתות פנים/, 'doors'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/ברז|נקודות מים/, 'faucets'], [/אסלות|כיור|סניטרי/, 'sanitary'],
+    [/אלומיניום|חלונות/, 'alum'], [/מיזוג|מזגנ|גריל/, 'acx'], [/מעק/, 'rail'], [/ונט/, 'vents'], [/ניאגר|לחצנ/, 'flush'], [/חשמל|תקשורת/, 'elec'], [/גבס/, 'gyp'],
+    [/קרמיק|ריצוף|חיפוי/, 'tile'], [/שטחים משותפים|ציבורי/, 'public']];
+  /* תיקיות קבלנים לפי המקצוע בפועל (מיפוי.csv). מקצוע שלא במיפוי — נשאר הקיים (גמר) */
+  var DZI = [[/חשמל|תקשורת/, 'elec'], [/אינסטל|צנרת|מים/, 'plumbing'], [/מיזוג|מזגנ/, 'acx'], [/אוורור|ונט/, 'vents'], [/אלומיניום|חלונ/, 'alum'], [/גבס/, 'gyp'], [/מטבח/, 'kitchen'],
+    [/ארונות אמבטיה/, 'bathcab'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/דלתות אש/, 'lob_fire'], [/דלתות פנים|נגר/, 'doors'], [/מעק/, 'rail'], [/ריצוף|חיפוי|קרמיק/, 'tile'],
+    [/שלד/, 'structure'], [/מערכות/, 'mechanical'], [/שטחים משותפים/, 'public'], [/גמר|צבע|טיח/, '../cat2/f_fin']];
   /* תיקיות קבלנים: תמונה קטנה במקום הסמל הצבעוני — רק מראה */
   function dzimg() {
     [].forEach.call(D.querySelectorAll('.dztile .dzbdg:not([data-yi])'), function (b) {
       var t = b.closest('.dztile'), n = txt(t && t.querySelector('.dztn b')); b.setAttribute('data-yi', '1');
-      for (var i = 0; i < DZI.length; i++) if (DZI[i][0].test(n)) { b.style.setProperty('--yi', 'url(cat2/' + DZI[i][1] + '.jpg?v=1)'); b.classList.add('yhdzi'); break; }
+      for (var i = 0; i < DZI.length; i++) if (DZI[i][0].test(n)) { b.style.setProperty('--yi', 'url(cat3/' + DZI[i][1] + (DZI[i][1].indexOf('../') ? '.webp?v=1)' : '.jpg?v=1)')); b.classList.add('yhdzi'); break; }
     });
   }
   function lists() {
     [].forEach.call(D.querySelectorAll('#main .lstile'), function (t) {
       var n = txt(t.querySelector('b')); if (t.dataset.yimgn === n) return; t.dataset.yimgn = n;
       var f = null; for (var i = 0; i < CAT.length; i++) if (CAT[i][0].test(n)) { f = CAT[i][1]; break; }
-      if (f) { t.style.setProperty('--yimg', 'url(' + (C2[f] ? 'cat2/' : 'cat/') + f + '.jpg?v=2)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
+      if (f) { t.style.setProperty('--yimg', 'url(cat3/' + f + '.webp?v=1)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
     });
   }
 
