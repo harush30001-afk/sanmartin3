@@ -84,7 +84,7 @@
     if (!eng || !eng.ok || !eng.visible || D.hidden) return;
     var f = eng.fps || 0; if (!f) return;
     if (f < 28) lowN++; else lowN = 0;
-    if (lowN >= 2 && eng.maxDpr > 1) { eng.maxDpr = 1; eng.quality = .75; eng.cloudScaleOpt = .3; eng.fScene = null; eng.resize(); lowN = 0; }
+    if (!eng.yhHQ && lowN >= 2 && eng.maxDpr > 1) { eng.maxDpr = 1; eng.quality = .75; eng.cloudScaleOpt = .3; eng.fScene = null; eng.resize(); lowN = 0; }
     else if (lowN >= 2 && (eng._thr || 0) < 50) { eng._thr = eng._thr ? 50 : 33; lowN = 0; }
   }
   /* מגביל קצב (רק כשהמכשיר איטי) + עצירה כשהעוזר פתוח/מקשיב — השמיים לא גוזלים זמן מהעוזר */

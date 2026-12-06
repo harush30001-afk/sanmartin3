@@ -167,6 +167,63 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhtod-dus
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhtod-night #luxh::before{filter:brightness(.82) saturate(.9)}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{max-width:150px!important;font-size:11.5px!important;line-height:1.3!important;top:calc(var(--lx-ctop,16px) + 126px)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline *{font-size:11.5px!important}
+/* ===== יהב 6.12: הכל שחור — גוונים של שחור מוברש + זהב עדין מוברש ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd{--yb:#0A0B0D;--yc:#151619;--yc2:#1B1C20;--yi:#F1EEE7;--ym:#9D988E;--yd:rgba(214,186,130,.13);--yg:#C9AE7A;--yon:#222327;--ypr:#CDB383;--ypri:#121314;
+ --ybr:repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,rgba(0,0,0,.05) 1px 2px,transparent 2px 4px),linear-gradient(165deg,#1E1F23 0%,#141518 55%,#0F1012 100%);
+ --ygold:linear-gradient(100deg,#8A6E43 0%,#D9C192 28%,#F0E2BF 46%,#B9996A 66%,#8E7247 100%);color-scheme:dark}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd body,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #main,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crw{background-color:transparent!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd{background:#0A0B0D!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #luxh .lxfade{background:linear-gradient(180deg,rgba(10,11,13,0) calc(100% - 70px),#0A0B0D 100%)!important}
+/* כרטיסים: שחור מוברש */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhbox,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhbtn,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhtabs,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .hmt,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crt3,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .tkcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .msbox,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crsec,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .card,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lqrow,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .box,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lst,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lstile,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .it,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .seg,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .colbar,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd summary.hmsum,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .sh .shc,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .ov .bx{
+ background-color:#151619!important;background-image:var(--ybr)!important;border-color:rgba(214,186,130,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 24px -18px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhtabs button.on,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhsel{background:linear-gradient(180deg,#26272B,#1B1C1F)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .colbar button.on::after{background:var(--ygold)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhsec{color:#E9DFC9!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhbadge{background:linear-gradient(160deg,#25262A,#17181B)!important;color:#D7BE8E!important;box-shadow:inset 0 0 0 1px rgba(214,186,130,.22)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhrow{border-bottom-color:rgba(214,186,130,.1)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhlist{border-top-color:rgba(214,186,130,.1)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .nav{background:linear-gradient(180deg,#141518,#0C0D0F)!important;border-top:1px solid rgba(214,186,130,.12)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .btn.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd button.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .t9pri,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .wknew,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .cmbgo,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .msbox button{background:var(--ygold)!important;color:#15130F!important;-webkit-text-fill-color:#15130F!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button) *{color:#15130F!important;-webkit-text-fill-color:#15130F!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd :is(.btn.pr,button.pr,.wknew,.cmbgo) :is(small,span:not(:first-child)){opacity:.72}
+/* ליקוי חדש: גדול, פלוס בתוך עיגול זהב מוברש */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhbtn.yhsel{min-height:74px!important;font-size:19px!important;font-weight:750!important;letter-spacing:.01em}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhsel .yi{left:14px!important;width:46px!important;height:46px!important;padding:11px;box-sizing:border-box;border-radius:50%;color:#E8D3A6!important;background:radial-gradient(circle at 35% 30%,#2A2B30,#121316 70%);box-shadow:inset 0 0 0 1.6px #C9AE7A,inset 0 0 0 3px rgba(0,0,0,.4),0 0 14px rgba(214,186,130,.18);stroke-width:2.2}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhsel .yi::before{content:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhsel::after{inset:auto 30% 8px!important}
+/* בלי YH למעלה — נקי */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhbrand{display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{margin-top:64px!important}
+/* מזג אוויר מתומצת למעלה, בין הגלגל לעוזר: [סמל] 19° · מחר 16° גשם */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 12px)!important;right:84px!important;left:64px!important;max-width:none!important;width:auto!important;justify-content:center!important;flex-wrap:nowrap!important;padding:0!important;min-height:44px!important;gap:5px!important;font-size:12.5px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxn,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxa{display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxi{color:#F0E2BF!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxi svg{width:17px!important;height:17px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline b{font-size:14px!important;font-weight:750!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .yhwxc{color:rgba(255,255,255,.88)!important;-webkit-text-fill-color:rgba(255,255,255,.88)!important;font-size:12.5px!important;font-weight:600;white-space:nowrap}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .yhwxc:not(:empty)::before{content:"·";margin:0 5px 0 1px;opacity:.6}
+/* סצנה: המגדלים + עצים ברוח + גשם מלפנים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhscene #luxh::before{content:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscn{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{position:absolute;background:url(yh-hero-tw.webp) 0 0/100% 100% no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhtod-day .yhscb{filter:brightness(1.12) contrast(1.04) saturate(.92)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhtod-night .yhscb{filter:brightness(.82) saturate(.9)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhscene:is(.yhwx-rain,.yhwx-storm) .yhscb{filter:brightness(.8) saturate(.82) contrast(1.06)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhscene:is(.yhwx-cloudy,.yhwx-drizzle,.yhwx-haze) .yhscb{filter:brightness(.92) saturate(.9)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhtr{position:absolute;background:center/100% 100% no-repeat;transform-origin:50% 100%;animation:yhsway 3.4s ease-in-out infinite;will-change:transform}
+@keyframes yhsway{0%,100%{transform:rotate(-1.4deg) skewX(.6deg)}50%{transform:rotate(1.6deg) skewX(-.8deg) translateY(-.3px)}}
+@keyframes yhswayW{0%,100%{transform:rotate(-3deg) skewX(2deg)}30%{transform:rotate(3.6deg) skewX(-2.4deg)}60%{transform:rotate(-1deg) skewX(1deg)}}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-wind,.yhwx-storm) .yhtr{animation-name:yhswayW!important;animation-duration:1.5s!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-rain,.yhwx-drizzle) .yhtr{animation-duration:2.4s!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhrain{position:absolute;inset:-20% -10%;opacity:0;transition:opacity 1.2s;background:
+ repeating-linear-gradient(104deg,transparent 0 9px,rgba(220,228,240,.22) 9px 10px,transparent 10px 23px),
+ repeating-linear-gradient(101deg,transparent 0 17px,rgba(220,228,240,.14) 17px 18px,transparent 18px 41px);
+ background-size:120px 140px,190px 230px;animation:yhrn .42s linear infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-rain,.yhwx-storm) .yhrain{opacity:.85}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhwx-drizzle .yhrain{opacity:.6;animation-duration:.7s}
+@keyframes yhrn{to{background-position:-30px 140px,-45px 230px}}
+@media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhtr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhrain,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{animation:none!important}}
 /* ===== דמות העוזר: קובייה תלת־ממדית בצבעי המערכת (גרפיט + זהב מוברש) ===== */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:none!important;width:58px!important;height:58px!important;filter:none!important;box-shadow:none!important;overflow:visible!important;border:0!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .ast9in,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .aring,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .adot{opacity:0!important}

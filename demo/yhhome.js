@@ -77,7 +77,14 @@
     a.appendChild(b);
   }
   var T = 0;
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { bot(); } catch (e) { } }, 60); }
+  /* מזג אוויר מתומצת (יהב 6.12): היום + מחר, קטן, למעלה. הטקסט המקורי נשאר (מוסתר) והלחיצה פותחת את אותו מסך */
+  function wxc() {
+    var w = D.querySelector('#main .crhd2 .wxline'); if (!w) return; var n = w.querySelector('.wxn'); if (!n) return;
+    var m = (n.textContent || '').match(/מחר\s*([^·]+)/), t = m ? 'מחר ' + m[1].trim() : '';
+    var c = w.querySelector('.yhwxc'); if (!c) { c = D.createElement('span'); c.className = 'yhwxc'; w.appendChild(c); }
+    if (c.textContent !== t) c.textContent = t;
+  }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();

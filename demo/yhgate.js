@@ -7,8 +7,7 @@
   var D = document, W = window, Q = new URLSearchParams(location.search);
   function th0() {
     var q = Q.get('th'); if (q === 'light' || q === 'dark') return q;
-    try { var s = localStorage.getItem('yhg_th'); if (s === 'light' || s === 'dark') return s; } catch (e) { }
-    return W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'dark'; /* יהב 6.12: "הכל שחור, יפה" — שחור קבוע; ?th=light רק להשוואה */
   }
   var TH = th0();
 
@@ -18,7 +17,7 @@
     if (!SKIN) return;
     try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
     HT.classList.remove('lux-dark', 'lux-wx'); HT.classList.add('lux-light', 'yhs'); HT.classList.toggle('yhphoto', Q.get('hero') !== 'live'); HT.classList.toggle('yhd', TH === 'dark');
-    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = TH === 'dark' ? '#101318' : '#F3F4F6';
+    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = TH === 'dark' ? '#0A0B0D' : '#F3F4F6';
   }
 
   /* כהה: האפליקציה מלאה רקעים לבנים "קשיחים". בדמה בלבד — מעבר אוטומטי שמחליף רקע בהיר בכרטיס כהה וטקסט כהה בבהיר (צבעי סטטוס נשמרים) */
@@ -48,7 +47,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=26'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=6'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=28'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=7'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   var css = '' +
     '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
@@ -113,7 +112,24 @@
     var n = 0, iv = setInterval(function () {
       var e = W.__lux && W.__lux.eng; if (!e && ++n < 120) return; clearInterval(iv); if (!e) return;
       try { e.setBuildingVisible(false); } catch (x) { }
+      /* איכות גבוהה קבועה (יהב 6.12: "שהגרפיקה תהיה ממש גבוהה") — בלי הורדת איכות אוטומטית */
+      try { e.o.quality = 1; e.yhHQ = 1; e.quality = 1; e.maxDpr = 2; e.cloudScaleOpt = 0.62; e.fScene = null; e.resize(); } catch (x) { }
+      /* מזג האוויר הנוכחי כמחלקה — לגשם מלפני המגדלים ולרוח בעצים */
+      var lastWx = '';
+      setInterval(function () { var n2 = ''; try { n2 = e.weatherName(); } catch (x) { } if (n2 && n2 !== lastWx) { if (lastWx) HT.classList.remove('yhwx-' + lastWx); HT.classList.add('yhwx-' + n2); lastWx = n2; } }, 1000);
     }, 400);
+    /* סצנה: תמונת המגדלים + עצים שזזים ברוח (כל עץ שכבה נפרדת, באותו מיקום בדיוק כמו בתמונה) */
+    var TR = [[4.391, 75.195, 12.294, 10.742], [17.563, 75.977, 11.526, 9.961], [33.589, 76.465, 10.867, 8.984], [48.299, 77.148, 12.075, 8.008], [79.912, 78.125, 8.782, 6.641], [89.462, 78.613, 7.684, 6.152], [97.475, 79.297, 2.525, 5.273]];
+    var sn = 0, siv = setInterval(function () {
+      var h = D.getElementById('luxh'); if (!h && ++sn < 100) return; clearInterval(siv); if (!h || h.querySelector('.yhscn')) return;
+      var sc = D.createElement('div'); sc.className = 'yhscn'; sc.setAttribute('aria-hidden', 'true');
+      var bx = D.createElement('div'); bx.className = 'yhscb'; sc.appendChild(bx);
+      TR.forEach(function (t, i) { var im = D.createElement('i'); im.className = 'yhtr'; im.style.cssText = 'left:' + t[0] + '%;top:' + t[1] + '%;width:' + t[2] + '%;height:' + t[3] + '%;background-image:url(trees/t' + i + '.png);animation-delay:' + (-i * 0.73).toFixed(2) + 's;animation-duration:' + (3.1 + (i % 3) * 0.55).toFixed(2) + 's'; bx.appendChild(im); });
+      var rn = D.createElement('div'); rn.className = 'yhrain'; sc.appendChild(rn);
+      h.appendChild(sc); HT.classList.add('yhscene');
+      function fit() { var r = h.getBoundingClientRect(), k = Math.max(r.width / 911, r.height / 1024), w = 911 * k, hh = 1024 * k; bx.style.cssText = 'width:' + w + 'px;height:' + hh + 'px;left:' + ((r.width - w) / 2) + 'px;top:0'; }
+      fit(); try { new ResizeObserver(fit).observe(h); } catch (x) { W.addEventListener('resize', fit); }
+    }, 300);
     function tod() {
       var tm = Q.get('t'), h;
       if (tm && /^\d{1,2}:\d{2}$/.test(tm)) { var p = tm.split(':'); h = +p[0] + p[1] / 60; } else { var d = new Date(); h = d.getHours() + d.getMinutes() / 60; }
