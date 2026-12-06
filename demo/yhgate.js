@@ -16,7 +16,7 @@
   function skin() {
     if (!SKIN) return;
     try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
-    HT.classList.remove('lux-dark', 'lux-wx'); HT.classList.add('lux-light', 'yhs'); HT.classList.toggle('yhphoto', Q.get('hero') !== 'live'); HT.classList.toggle('yhd', TH === 'dark'); var PAL = Q.get('pal'); HT.classList.toggle('yhpal', PAL === 'a' || PAL === 'b'); HT.classList.toggle('yhpal-b', PAL === 'b');
+    HT.classList.remove('lux-dark', 'lux-wx'); HT.classList.add('lux-light', 'yhs'); HT.classList.toggle('yhphoto', Q.get('hero') !== 'live'); HT.classList.toggle('yhd', TH === 'dark'); var PAL = Q.get('pal'); HT.classList.toggle('yhpal', PAL === 'a' || PAL === 'b'); HT.classList.toggle('yhpal-b', PAL === 'b'); var SK = Q.get('sk') === '1'; HT.classList.toggle('yhsk', SK); if (SK && !D.getElementById('yhskc')) { var LS = D.createElement('link'); LS.id = 'yhskc'; LS.rel = 'stylesheet'; LS.href = 'sk-bot.css?v=1'; (D.head || HT).appendChild(LS); }
     var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = TH === 'dark' ? '#0A0B0D' : '#F3F4F6';
   }
 
@@ -49,7 +49,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=31'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=7'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=31'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=8'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   var css = '' +
     '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
@@ -128,6 +128,7 @@
       var bx = D.createElement('div'); bx.className = 'yhscb'; sc.appendChild(bx);
       TR.forEach(function (t, i) { var im = D.createElement('i'); im.className = 'yhtr'; im.style.cssText = 'left:' + t[0] + '%;top:' + t[1] + '%;width:' + t[2] + '%;height:' + t[3] + '%;background-image:url(trees/t' + i + '.png);animation-delay:' + (-i * 0.73).toFixed(2) + 's;animation-duration:' + (3.1 + (i % 3) * 0.55).toFixed(2) + 's'; bx.appendChild(im); });
       var rn = D.createElement('div'); rn.className = 'yhrain'; sc.appendChild(rn);
+      if (Q.get('sk') === '1') { var sk1 = D.createElement('div'); sk1.className = 'yhsky'; var sk2 = D.createElement('div'); sk2.className = 'yhmist'; sc.insertBefore(sk2, bx); sc.insertBefore(sk1, sk2); var fl = D.createElement('div'); fl.className = 'yhflash'; sc.appendChild(fl); }
       h.appendChild(sc); HT.classList.add('yhscene');
       function fit() { var r = h.getBoundingClientRect(), k = Math.max(r.width / 911, r.height / 1024), w = 911 * k, hh = 1024 * k; bx.style.cssText = 'width:' + w + 'px;height:' + hh + 'px;left:' + ((r.width - w) / 2) + 'px;top:0'; }
       fit(); try { new ResizeObserver(fit).observe(h); } catch (x) { W.addEventListener('resize', fit); }

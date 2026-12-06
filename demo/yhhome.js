@@ -70,7 +70,15 @@
 
   /* דמות העוזר (יהב 6.12): גוף תלת־ממדי, עיניים ממצמצות ומסתכלות, פה שזז כשמדבר. רק מראה — הלחיצה והפעולות של העוזר לא משתנות.
      המצבים מגיעים מהעוזר עצמו: ai-listen / ai-think / ai-talk על #ast9lg */
+  /* סקיצה ?sk=1: עוזר חדש — קובייה כהה מלאה (15 שכבות), זהב רק בקצוות, פנים עם גבות וחיוך */
+  function bot2(a) {
+    if (a.querySelector('.yb2')) return; var h = '';
+    for (var i = 0; i < 15; i++) h += i === 14 ? '<i class="yb2-s yb2-fr" style="--i:14"><span class="yb2-face"><i class="yb2-e"></i><i class="yb2-e"></i><i class="yb2-b"></i><i class="yb2-b"></i><b class="yb2-m"></b><b class="yb2-mo"></b></span></i>' : '<i class="yb2-s' + (i === 0 ? ' g' : i === 1 || i === 13 ? ' g2' : '') + '" style="--i:' + i + '"></i>';
+    var b = D.createElement('div'); b.className = 'yb2'; b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<div class="yb2-sh"></div><i class="yb2-halo"></i><i class="yb2-spin"></i><div class="yb2-head">' + h + '</div>'; a.appendChild(b);
+  }
   function bot() {
+    if (D.documentElement.classList.contains('yhsk')) { var a2 = D.getElementById('ast9lg'); if (a2) bot2(a2); }
     var a = D.getElementById('ast9lg'); if (!a || a.querySelector('.yhbot .yhb-cube')) return; var o = a.querySelector('.yhbot'); if (o) o.remove();
     var b = D.createElement('div'); b.className = 'yhbot'; b.setAttribute('aria-hidden', 'true');
     b.innerHTML = '<div class="yhb-sh"></div><i class="yhb-halo"></i><i class="yhb-spin"></i><div class="yhb-cube"><i class="yhb-f yhb-fr"><span class="yhb-face"><i class="yhb-e"></i><i class="yhb-e"></i><b class="yhb-m"></b></span></i><i class="yhb-f yhb-bk"></i><i class="yhb-f yhb-lf"></i><i class="yhb-f yhb-rt"></i><i class="yhb-f yhb-tp"></i><i class="yhb-f yhb-bt"></i></div>';
