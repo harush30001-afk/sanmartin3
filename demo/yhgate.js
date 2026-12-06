@@ -47,7 +47,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=28'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=7'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=29'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=7'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   var css = '' +
     '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
@@ -57,8 +57,8 @@
     '#yhg.dark .yg-top{color:#9BA3AE}#yhg.light .yg-top{color:#5F6672}' +
     '#yhg .yg-tl{width:240px;height:1px;background:currentColor;opacity:.14;margin-top:18px}' +
     '#yhg .yg-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;width:100%}' +
-    '#yhg .yg-lg{width:min(250px,62vw);height:min(250px,62vw);border-radius:28px;display:block;object-fit:cover;transition:width .4s ease,height .4s ease}' +
-    '#yhg.light .yg-lg{box-shadow:0 18px 40px rgba(23,28,36,.22),0 2px 6px rgba(23,28,36,.12)}' +
+    '#yhg .yg-lg{width:min(270px,66vw);height:auto;display:block;transition:width .4s ease;filter:drop-shadow(0 14px 30px rgba(0,0,0,.35));animation:ygLg 2.6s ease-in-out infinite}@keyframes ygLg{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.025);opacity:.9}}#yhg.login .yg-lg{animation:none}' +
+    '#yhg.light .yg-lg{filter:drop-shadow(0 12px 26px rgba(23,28,36,.16))}' +
     '#yhg .yg-ld{display:flex;flex-direction:column;align-items:center;gap:14px}' +
     '#yhg .yg-lt{font-size:16px;font-weight:600}#yhg.dark .yg-lt{color:#C7CDD6}#yhg.light .yg-lt{color:#3A414B}' +
     '#yhg .yg-dots{display:flex;gap:8px}#yhg .yg-dots i{width:7px;height:7px;border-radius:50%;background:var(--d0);animation:yhgd 1.2s infinite ease-in-out}' +
@@ -66,7 +66,7 @@
     '@keyframes yhgd{0%,100%{background:var(--d0)}40%{background:#C9A96A}}' +
     '#yhg .yg-lgn{display:none;flex-direction:column;align-items:center;width:100%}' +
     '#yhg.login .yg-ld{display:none}#yhg.login .yg-lgn{display:flex}' +
-    '#yhg.login .yg-lg{width:min(170px,44vw);height:min(170px,44vw);border-radius:22px}' +
+    '#yhg.login .yg-lg{width:min(190px,48vw);height:auto}' +
     '#yhg .yg-gd{width:64px;height:2px;border-radius:2px;background:linear-gradient(90deg,#C9A46A,#A8875A);margin:4px 0 22px}' +
     '#yhg .yg-h1{font-size:28px;font-weight:800;letter-spacing:.3px}' +
     '#yhg .yg-sub{font-size:16px;margin-top:6px}#yhg.dark .yg-sub{color:#9BA3AE}#yhg.light .yg-sub{color:#5F6672}' +
@@ -86,7 +86,7 @@
   g.innerHTML =
     '<div class="yg-top">מערכת לניהול פרויקטי בנייה</div><div class="yg-tl"></div>' +
     '<div class="yg-mid">' +
-    '<img class="yg-lg" src="yh-load.jpg?v=1" alt="YH">' +
+    '<img class="yg-lg" src="yh-logo.png?v=1" alt="YH">' +
     '<div class="yg-ld"><div class="yg-lt">טוען את סביבת העבודה…</div><div class="yg-dots"><i></i><i></i><i></i></div></div>' +
     '<div class="yg-lgn"><div class="yg-gd"></div><div class="yg-h1">כניסה למערכת</div><div class="yg-sub">התחברות לחשבון הארגוני</div>' +
     '<button type="button" class="yg-gb" id="ygb">' + G + '<span>התחברות עם Google</span></button><div class="yg-ge" id="yge"></div>' +

@@ -224,6 +224,11 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-rain,.yh
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhwx-drizzle .yhrain{opacity:.6;animation-duration:.7s}
 @keyframes yhrn{to{background-position:-30px 140px,-45px 230px}}
 @media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhtr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhrain,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{animation:none!important}}
+/* ===== יהב 6.12: לוגו YH בכל טעינה (מודל, בניין, דפים) ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) :is(.m3ld,#fcdm>.mu:only-child,#fcdHost>.mu:only-child,.sgb>.mu:only-child){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:220px;color:var(--ym)!important;font-weight:600;letter-spacing:.01em}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) :is(.m3ld,#fcdm>.mu:only-child,#fcdHost>.mu:only-child,.sgb>.mu:only-child)::before{content:"";width:132px;height:121px;background:url(yh-logo.png?v=1) center/contain no-repeat;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));animation:yhLg 2.4s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #fcdHost:has(>.mu:only-child),html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #fcdm:has(>.mu:only-child){background:#0A0B0D!important}
+@keyframes yhLg{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.82}}
 /* ===== דמות העוזר: קובייה תלת־ממדית בצבעי המערכת (גרפיט + זהב מוברש) ===== */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:none!important;width:58px!important;height:58px!important;filter:none!important;box-shadow:none!important;overflow:visible!important;border:0!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .ast9in,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .aring,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .adot{opacity:0!important}
