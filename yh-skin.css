@@ -1,0 +1,385 @@
+/* ===== YH · שכבת עיצוב GPT לדמה בלבד (יהב 6.12: "זה לא דומה לא בצבעים ולא בנראות למה ששלח הגיפיטי") =====
+   מראה בלבד: אותו DOM, אותם כפתורים, אותן פעולות. נדלק ע"י html.yhs (yhgate.js). כהה = html.yhs.yhd */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6){--yb:#F3F4F6;--yc:#FFFFFF;--yc2:#EEF0F3;--yi:#171C24;--ym:#5F6672;--yd:#E2E5EA;--yg:#A8875A;--yon:#E6E9EE;--ypr:#1B2026;--ypri:#F6F6F4;
+ --tx:var(--yi)!important;--mu:var(--ym)!important;--bd:var(--yd)!important;--line:var(--yd)!important;--lb:var(--yd)!important;--card:var(--yc)!important;--p:var(--ypr)!important;--a:var(--yg)!important;
+ --t9i:var(--yi)!important;--t9i2:var(--ym)!important;--t9m:var(--ym)!important;--t9g:var(--yg)!important;--t9gd:var(--yg)!important;
+ --t9g2:var(--yc)!important;--t9g3:var(--yc)!important;--t9br:var(--yg)!important;
+ --t9e0:inset 0 0 0 1px var(--yd)!important;--t9e1:inset 0 0 0 1px var(--yd)!important;--t9e2:inset 0 0 0 1px var(--yd)!important;--t9e3:inset 0 0 0 1px var(--yd)!important;--t9pr:inset 0 0 0 1px var(--yd)!important;
+ --lx-bg:var(--yb)!important;--lx-card:var(--yc)!important;--lx-ink:var(--yi)!important;--lx-mu:var(--ym)!important;--lx-bd:var(--yd)!important;--lx-acc:var(--ypr)!important;--lx-acci:var(--ypri)!important;
+ background:var(--yb)!important;color-scheme:light}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd{--yb:#101318;--yc:#1B2026;--yc2:#1B2026;--yi:#F3F5F7;--ym:#9BA3AE;--yd:rgba(255,255,255,.09);--yg:#C9A96A;--yon:#262C34;--ypr:#E3D3B5;--ypri:#171C24;color-scheme:dark}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) body{background:transparent!important;color:var(--yi)!important;font-family:Heebo,Assistant,system-ui,sans-serif!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .lxfade{background:linear-gradient(180deg,rgba(0,0,0,0) 55%,var(--yb) 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crw{background:transparent!important;color:var(--yi)}
+/* כרטיסים: רקע אחיד, קו 1px, פינות 10, בלי צללים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .hmt,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crt3,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .tkcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .msbox,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crsec,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .card,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .lqrow,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .t9srf,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crnoadd,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .box,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .lcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .row9,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .apc,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .lst,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .ov .bx,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .sh .shc{
+ background:var(--yc)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;color:var(--yi)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .hmt b,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crt3 b,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .tkcard b{color:var(--yi)!important;font-weight:700!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .hmt small,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crt3 small,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) small,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crsub,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .wxn{color:var(--ym)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .hm2{gap:8px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .hmt{min-height:76px!important;padding:12px 14px!important;text-align:right}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .hmt small{font-weight:600!important}
+/* ברכה */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crhd2 h2{color:var(--yi)!important;font-weight:800!important;letter-spacing:0!important;text-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .wxline,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .wxline b{color:var(--yi)!important;background:transparent!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .al9 i{background:var(--yc)!important;border:1px solid var(--yd)!important;color:var(--yi)!important;box-shadow:none!important;border-radius:10px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .al9 i b{color:var(--yg)!important}
+/* פס תפקידים = בורר מקטעים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .colbar{background:var(--yc)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;padding:4px!important;gap:2px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .colbar button{background:transparent!important;color:var(--ym)!important;border:0!important;border-radius:8px!important;box-shadow:none!important;font-weight:600!important;min-height:44px;position:relative}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .colbar button.on{background:var(--yon)!important;color:var(--yi)!important;font-weight:700!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .colbar button.on::after{content:"";position:absolute;bottom:7px;left:28%;right:28%;height:2px;border-radius:2px;background:var(--yg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .colwrap::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .colwrap::after{display:none!important}
+/* ליקוי חדש: כמו באטלס — כרטיס עם קו זהב מתחת וסימן + זהב */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr.hm4n{background:var(--yc2)!important;background-image:none!important;color:var(--yi)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;min-height:56px!important;font-size:17px!important;font-weight:700!important;position:relative;text-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr.hm4n::before{background:transparent!important;background-image:none!important;color:var(--yg)!important;box-shadow:none!important;border:0!important;font-size:26px!important;font-weight:300!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr.hm4n::after{content:"";position:absolute;bottom:10px;left:50%;width:80px;margin-left:-40px;height:2px;border-radius:2px;background:var(--yg)}
+/* כפתורים כלליים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn{border-radius:10px!important;box-shadow:none!important;text-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .t9pri{background:var(--ypr)!important;color:var(--ypri)!important;border:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn:not(.pr):not(.hm4n){background:var(--yc)!important;color:var(--yi)!important;border:1px solid var(--yd)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .msbox button{background:var(--ypr)!important;color:var(--ypri)!important;border-radius:10px!important;box-shadow:none!important;border:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) summary.hmsum{background:var(--yc)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;color:var(--yi)!important}
+/* ניווט תחתון: פס שטוח, קו עליון, קו זהב מעל הנבחר */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav{left:0!important;right:0!important;bottom:0!important;width:auto!important;border-radius:0!important;margin:0!important;background:var(--yc)!important;border:0!important;border-top:1px solid var(--yd)!important;box-shadow:none!important;backdrop-filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav button,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav a{background:transparent!important;color:var(--ym)!important;box-shadow:none!important;border:0!important;position:relative}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav button svg,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav a svg{color:inherit!important;stroke:currentColor}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .on,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav [aria-current],html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .act{color:var(--yi)!important;background:transparent!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .act::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--yg);border-radius:0 0 2px 2px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .on *,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .act *{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:inherit!important}
+/* כותרות מסכים פנימיים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) header{background:var(--yb)!important;color:var(--yi)!important;box-shadow:none!important;border-bottom:1px solid var(--yd)!important;backdrop-filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) header h1,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) header h2,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .crhd h2,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .pgh h2{color:var(--yi)!important;font-weight:800!important;text-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #pgbk,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .bk,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .back{background:var(--yc)!important;color:var(--yi)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;min-width:44px;min-height:44px}
+/* שדות */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) input,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) select,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) textarea{background:var(--yc)!important;color:var(--yi)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .brand,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .brand span,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .brand small{color:var(--ym)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) a{color:var(--yi)}
+
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .t9pri,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .wknew,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .cmbgo{background-image:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .wknew,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .cmbgo{background:var(--ypr)!important;color:var(--ypri)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .seg{background:var(--yc)!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;padding:4px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .seg button{background:transparent!important;color:var(--ym)!important;box-shadow:none!important;border:0!important;border-radius:8px!important;position:relative}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .seg button.on{background:var(--yon)!important;color:var(--yi)!important;font-weight:700!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .seg button.on::after{content:"";position:absolute;bottom:6px;left:30%;right:30%;height:2px;border-radius:2px;background:var(--yg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .lstile,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .it,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .lslob,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .qrec,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .t9sec,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .card,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .k3{background:var(--yc)!important;background-image:none!important;border:1px solid var(--yd)!important;border-radius:10px!important;box-shadow:none!important;color:var(--yi)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .chip{background:var(--yc)!important;border:1px solid var(--yd)!important;color:var(--yi)!important;box-shadow:none!important;border-radius:8px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .chip.sel,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .chip.on{background:var(--yon)!important;border-color:var(--yg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .toast,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #toast,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .tst,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .snack{background:var(--yc)!important;color:var(--yi)!important;border:1px solid var(--yd)!important;box-shadow:0 6px 18px rgba(0,0,0,.12)!important;border-radius:10px!important}
+
+/* האפליקציה צובעת טקסט גם ב-text-fill-color — מיישרים לצבע הטקסט (חוץ מסמל העוזר) */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) body *:not(y-l):not(.s9yh):not(.yhmark){-webkit-text-fill-color:currentColor!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr.hm4n{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .btn.pr.hm4n::before{color:var(--yg)!important}
+
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .ni2{background:transparent!important;color:var(--ym)!important;box-shadow:none!important;position:relative;font-weight:600!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .ni2.on{color:var(--yi)!important;font-weight:700!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .nav .ni2.on::before{content:"";position:absolute;top:-8px;left:32%;right:32%;height:2px;background:var(--yg);border-radius:0 0 2px 2px}
+/* ===== מסך הבית לפי GPT (yhhome.js) ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 h2,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .crsub,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .colwrap,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .hm4n,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .hm2{display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2{position:relative}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt{position:absolute;left:0;right:0;top:var(--lx-ctop,16px);z-index:3;pointer-events:none;color:#fff;padding:0 16px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhbrand{display:block;text-align:center;font:800 25px/44px Heebo,sans-serif;letter-spacing:-.04em;direction:ltr;color:#E6C995!important;-webkit-text-fill-color:#E6C995!important;text-shadow:0 1px 6px rgba(23,32,39,.55)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{margin-top:14px;text-align:right;text-shadow:0 1px 6px #172027}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt small{display:block;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:12px;font-weight:600}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt h1{margin:2px 0 0;font:790 26px/1.19 Heebo,sans-serif;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .lxtop{height:calc(env(safe-area-inset-top,0px) + 190px)!important;background:linear-gradient(180deg,rgba(16,23,34,.55),rgba(16,23,34,0))!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .lxfade{background:linear-gradient(180deg,rgba(0,0,0,0) calc(100% - 46px),var(--yb) 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh{display:grid;gap:12px;margin:6px 0 14px;font-family:Heebo,Arial,sans-serif}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhbox{background:var(--yc);border:1px solid var(--yd);border-radius:10px;padding:16px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi>div+div{border-inline-start:1px solid var(--yd);padding-inline-start:9px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi small{display:block;font-size:11px;color:var(--ym)!important;font-weight:500}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi b{display:block;margin-top:4px;font-size:19px;font-weight:800;color:var(--yi)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsec{margin:8px 0 1px;font-size:19px;line-height:1.3;font-weight:750;color:var(--yi)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhbtn{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 11px;font:690 13px/1.25 Heebo,sans-serif;text-align:center;border:1px solid var(--yd);border-radius:10px;background:var(--yc);color:var(--yi);cursor:pointer;width:100%}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhbig{min-height:52px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsel{background:var(--yon);position:relative}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsel::after{content:"";position:absolute;inset:auto 29% 1px;height:2px;background:var(--yg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsel .yi{position:absolute;left:14px;width:20px;height:20px;color:var(--yg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhcols{display:flex;gap:8px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhcols>*{flex:1 1 0}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtabs{display:flex;overflow-x:auto;scrollbar-width:none;border:1px solid var(--yd);background:var(--yc);border-radius:10px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtabs::-webkit-scrollbar{display:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtabs button{flex:0 0 25%;min-height:44px;border:0;background:transparent;font:690 12px Heebo,sans-serif;color:var(--yi);border-radius:10px;position:relative;cursor:pointer}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtabs button.on{background:var(--yon)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtabs button.on::after{content:"";position:absolute;inset:auto 29% 1px;height:2px;background:var(--yg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhlist{border-top:1px solid var(--yd)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhrow{display:flex;align-items:center;gap:11px;width:100%;background:transparent;border:0;border-bottom:1px solid var(--yd);min-height:60px;text-align:start;padding:8px 4px;color:var(--yi);font-family:Heebo,sans-serif;cursor:pointer}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhrow:last-child{border-bottom:0}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhcopy{flex:1;display:block}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhcopy strong{display:block;font-size:14px;font-weight:700;color:var(--yi)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhcopy small{display:block;font-size:12px;font-weight:480;color:var(--ym)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhbadge{background:var(--yon);color:var(--yg);width:34px;height:34px;display:grid;place-items:center;border-radius:8px;flex:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yi{width:19px;height:19px;flex:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yharr{color:var(--ym)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .wxline{margin:0 auto 4px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main{padding-left:16px!important;padding-right:16px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crw{padding-left:0!important;padding-right:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{left:auto!important;right:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{position:absolute!important;top:calc(var(--lx-ctop,16px) + 124px)!important;right:0!important;left:auto!important;margin:0!important;z-index:4;padding:0 16px!important;min-height:32px;color:#fff!important;text-shadow:0 1px 6px #172027}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline b,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline span{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome:not(.yhfin) #main .al9{display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhcols .yhbtn{flex:1 1 0;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #luxh .lxfade{background:linear-gradient(180deg,rgba(0,0,0,0) calc(100% - 26px),var(--yb) 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhcols .yhbtn{font-size:13px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{width:48px!important;height:48px!important;right:16px!important;border-radius:10px!important;background:#182029e8!important;box-shadow:0 6px 18px #0d121a40!important;overflow:hidden}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:#182029e8 url(yh-ast.png?v=3) center/100% no-repeat!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .ast9in{opacity:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb{width:48px!important;height:48px!important;min-height:48px!important;border-radius:10px!important;background:#182029e8!important;border:0!important;color:#fff!important;box-shadow:0 6px 18px #0d121a40!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb svg,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb i{color:#fff!important;stroke:#fff!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{pointer-events:auto;cursor:pointer;display:inline-block;float:right}
+/* תמונת הבית הפוטוריאליסטית של GPT (owner-hero) במקום ציור המנוע — ?hero=live מחזיר את השמיים החיים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh canvas.lxcars{visibility:hidden!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh{background:#1d2230!important;overflow:hidden}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{content:"";position:absolute;inset:0;z-index:5!important;pointer-events:none;opacity:1!important;visibility:visible!important;background:url(yh-hero-tw.webp) 50% 0/cover no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate;z-index:0}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lxtop{background:linear-gradient(180deg,rgba(12,16,26,.5),rgba(12,16,26,0))!important}
+@keyframes yhkb{from{transform:scale(1)}to{transform:scale(1.045) translateX(-1.2%)}}
+@media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{animation:none}}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #luxh .lxch{visibility:hidden!important}
+
+/* יהב 6.12: עוזר בלי רקע, גלגל בלי רקע, YH לא באמצע, מזג אוויר קטן שלא נכנס לבניין */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));width:52px!important;height:52px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb{background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhbrand{position:absolute;right:80px;left:auto;top:6px;text-align:right;font-size:22px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{margin-top:60px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 128px)!important;max-width:58%!important;min-height:0!important;padding:0 16px 0 0!important;justify-content:flex-end;flex-wrap:wrap;font-size:12px!important;line-height:1.35!important;gap:0 4px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline *{font-size:12px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb svg{width:28px!important;height:28px!important}
+/* רוחב מלא בכל המסכים (16px) */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) body{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main{padding-left:16px!important;padding-right:16px!important}
+/* רשימות: שורה לכל רשימה עם תמונה גדולה מימין, כמו 02-Checklists */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lsgrid{display:flex!important;flex-direction:column!important;gap:10px!important;grid-template-columns:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;width:100%!important;min-height:76px!important;height:auto!important;padding:12px 16px 12px 40px!important;text-align:right!important;overflow:hidden!important;border-radius:10px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile.yhimg{padding-right:calc(36% + 14px)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile.yhimg::before{content:"";position:absolute;top:0;bottom:0;right:0;width:36%;background:var(--yimg) center/cover no-repeat;border-left:1px solid var(--yd)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile::after{content:"";position:absolute;left:16px;top:50%;width:9px;height:9px;margin-top:-5px;border-left:1.6px solid var(--ym);border-bottom:1.6px solid var(--ym);transform:rotate(45deg)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile b{font-size:16px!important;font-weight:750!important;line-height:1.25!important;white-space:normal!important;overflow:visible!important;display:block!important;-webkit-line-clamp:unset!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile small{font-size:12.5px!important;margin-top:3px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .lstile i{width:100%!important;max-width:150px;margin-top:7px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .card.k3:has(.lsgrid){padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhbrand{right:80px!important;left:auto!important;top:6px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lxtop,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lxfade{z-index:6!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhtod-day #luxh::before{filter:brightness(1.12) contrast(1.04) saturate(.92)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhtod-dusk #luxh::before{filter:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhtod-night #luxh::before{filter:brightness(.82) saturate(.9)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{max-width:150px!important;font-size:11.5px!important;line-height:1.3!important;top:calc(var(--lx-ctop,16px) + 126px)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline *{font-size:11.5px!important}
+/* ===== יהב 6.12: הכל שחור — גוונים של שחור מוברש + זהב עדין מוברש ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd{--yb:#0A0B0D;--yc:#151619;--yc2:#1B1C20;--yi:#F1EEE7;--ym:#9D988E;--yd:rgba(214,186,130,.13);--yg:#C9AE7A;--yon:#222327;--ypr:#CDB383;--ypri:#121314;
+ --ybr:repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,rgba(0,0,0,.05) 1px 2px,transparent 2px 4px),linear-gradient(165deg,#1E1F23 0%,#141518 55%,#0F1012 100%);
+ --ygold:linear-gradient(100deg,#8A6E43 0%,#D9C192 28%,#F0E2BF 46%,#B9996A 66%,#8E7247 100%);color-scheme:dark}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd body,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #main,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crw{background-color:transparent!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd{background:#0A0B0D!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #luxh .lxfade{background:linear-gradient(180deg,rgba(10,11,13,0) calc(100% - 70px),#0A0B0D 100%)!important}
+/* כרטיסים: שחור מוברש */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhbox,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhbtn,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhtabs,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .hmt,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crt3,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .tkcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .msbox,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crsec,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .card,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .crcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lqrow,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .box,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lcard,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lst,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .lstile,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .it,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .seg,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .colbar,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd summary.hmsum,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .sh .shc,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .ov .bx{
+ background-color:#151619!important;background-image:var(--ybr)!important;border-color:rgba(214,186,130,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 24px -18px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhtabs button.on,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhsel{background:linear-gradient(180deg,#26272B,#1B1C1F)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .colbar button.on::after{background:var(--ygold)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhsec{color:#E9DFC9!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhbadge{background:linear-gradient(160deg,#25262A,#17181B)!important;color:#D7BE8E!important;box-shadow:inset 0 0 0 1px rgba(214,186,130,.22)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhrow{border-bottom-color:rgba(214,186,130,.1)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #yhh .yhlist{border-top-color:rgba(214,186,130,.1)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .nav{background:linear-gradient(180deg,#141518,#0C0D0F)!important;border-top:1px solid rgba(214,186,130,.12)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .btn.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd button.pr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .t9pri,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .wknew,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .cmbgo,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd .msbox button{background:var(--ygold)!important;color:#15130F!important;-webkit-text-fill-color:#15130F!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button) *{color:#15130F!important;-webkit-text-fill-color:#15130F!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd :is(.btn.pr,button.pr,.wknew,.cmbgo) :is(small,span:not(:first-child)){opacity:.72}
+/* ליקוי חדש: גדול, פלוס בתוך עיגול זהב מוברש */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhbtn.yhsel{min-height:74px!important;font-size:19px!important;font-weight:750!important;letter-spacing:.01em}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhsel .yi{left:14px!important;width:46px!important;height:46px!important;padding:11px;box-sizing:border-box;border-radius:50%;color:#E8D3A6!important;background:radial-gradient(circle at 35% 30%,#2A2B30,#121316 70%);box-shadow:inset 0 0 0 1.6px #C9AE7A,inset 0 0 0 3px rgba(0,0,0,.4),0 0 14px rgba(214,186,130,.18);stroke-width:2.2}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhsel .yi::before{content:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhsel::after{inset:auto 30% 8px!important}
+/* בלי YH למעלה — נקי */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhbrand{display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{margin-top:64px!important}
+/* מזג אוויר מתומצת למעלה, בין הגלגל לעוזר: [סמל] 19° · מחר 16° גשם */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 12px)!important;right:84px!important;left:64px!important;max-width:none!important;width:auto!important;justify-content:center!important;flex-wrap:nowrap!important;padding:0!important;min-height:44px!important;gap:5px!important;font-size:12.5px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxn,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxa{display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxi{color:#F0E2BF!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .wxi svg{width:17px!important;height:17px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline b{font-size:14px!important;font-weight:750!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .yhwxc{color:rgba(255,255,255,.88)!important;-webkit-text-fill-color:rgba(255,255,255,.88)!important;font-size:12.5px!important;font-weight:600;white-space:nowrap}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline .yhwxc:not(:empty)::before{content:"·";margin:0 5px 0 1px;opacity:.6}
+/* סצנה: המגדלים + עצים ברוח + גשם מלפנים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhscene #luxh::before{content:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscn{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{position:absolute;background:url(yh-hero-tw.webp) 0 0/100% 100% no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhtod-day .yhscb{filter:brightness(1.12) contrast(1.04) saturate(.92)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhtod-night .yhscb{filter:brightness(.82) saturate(.9)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhscene:is(.yhwx-rain,.yhwx-storm) .yhscb{filter:brightness(.8) saturate(.82) contrast(1.06)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhscene:is(.yhwx-cloudy,.yhwx-drizzle,.yhwx-haze) .yhscb{filter:brightness(.92) saturate(.9)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhtr{position:absolute;background:center/100% 100% no-repeat;transform-origin:50% 100%;animation:yhsway 3.4s ease-in-out infinite;will-change:transform}
+@keyframes yhsway{0%,100%{transform:rotate(-1.4deg) skewX(.6deg)}50%{transform:rotate(1.6deg) skewX(-.8deg) translateY(-.3px)}}
+@keyframes yhswayW{0%,100%{transform:rotate(-3deg) skewX(2deg)}30%{transform:rotate(3.6deg) skewX(-2.4deg)}60%{transform:rotate(-1deg) skewX(1deg)}}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-wind,.yhwx-storm) .yhtr{animation-name:yhswayW!important;animation-duration:1.5s!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-rain,.yhwx-drizzle) .yhtr{animation-duration:2.4s!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhrain{position:absolute;inset:-20% -10%;opacity:0;transition:opacity 1.2s;background:
+ repeating-linear-gradient(104deg,transparent 0 9px,rgba(220,228,240,.22) 9px 10px,transparent 10px 23px),
+ repeating-linear-gradient(101deg,transparent 0 17px,rgba(220,228,240,.14) 17px 18px,transparent 18px 41px);
+ background-size:120px 140px,190px 230px;animation:yhrn .42s linear infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):is(.yhwx-rain,.yhwx-storm) .yhrain{opacity:.85}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhwx-drizzle .yhrain{opacity:.6;animation-duration:.7s}
+@keyframes yhrn{to{background-position:-30px 140px,-45px 230px}}
+@media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhtr,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhrain,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{animation:none!important}}
+/* ===== יהב 6.12: לוגו YH בכל טעינה (מודל, בניין, דפים) ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) :is(.m3ld,#fcdm>.mu:only-child,#fcdHost>.mu:only-child,.sgb>.mu:only-child){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:220px;color:var(--ym)!important;font-weight:600;letter-spacing:.01em}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) :is(.m3ld,#fcdm>.mu:only-child,#fcdHost>.mu:only-child,.sgb>.mu:only-child)::before{content:"";width:132px;height:121px;background:url(yh-logo.png?v=1) center/contain no-repeat;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));animation:yhLg 2.4s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #fcdHost:has(>.mu:only-child),html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #fcdm:has(>.mu:only-child){background:#0A0B0D!important}
+@keyframes yhLg{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.82}}
+/* ===== סקיצה (יהב 6.12): גווני הדוגמאות — שחור אבן מוברש + זהב מוברש. ?pal=a שמפניה (ידית) · ?pal=b פליז מט (מקלחת) ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal{--yb:#121212;--yi:#F3F1EC;--ym:#A3A09A;--yg:#DABA7F;
+ --pg:linear-gradient(100deg,#A88550 0%,#DABA7F 24%,#F4DDA9 44%,#DCC08A 62%,#B08D58 100%);--pgl:#F0D39E;--pgd:#987848;
+ --slate:radial-gradient(rgba(255,255,255,.06) .55px,transparent .9px) 0 0/7px 7px,radial-gradient(rgba(255,255,255,.035) .5px,transparent .8px) 3px 4px/11px 13px,repeating-linear-gradient(118deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),linear-gradient(160deg,#393939 0%,#2C2C2C 55%,#262626 100%);
+ --brush:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 .7px,rgba(0,0,0,.07) .7px 1.6px,transparent 1.6px 3px)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-b{--yg:#AA9976;--pg:linear-gradient(100deg,#6F5F3C 0%,#948462 24%,#D5C499 44%,#AA9976 62%,#7A6A45 100%);--pgl:#D5C499;--pgd:#766540}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal{background:#121212!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #luxh .lxfade{background:linear-gradient(180deg,rgba(18,18,18,0) calc(100% - 70px),#121212 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal :is(#yhh .yhbox,#yhh .yhbtn,#yhh .yhtabs,.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.sh .shc,.ov .bx){
+ background:var(--slate)!important;border:1px solid #171717!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.03),0 12px 22px -16px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal :is(#yhh .yhtabs button.on,#yhh .yhsel){background:var(--slate)!important;filter:brightness(1.12)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .colbar button.on::after{background:var(--brush),var(--pg)!important;height:2.5px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhsec{color:var(--pgl)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhbadge{background:var(--brush),var(--pg)!important;color:#1A1712!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.4)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhkpi b{color:#F6F3EC}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhkpi small{color:var(--pgl)!important;opacity:.85}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button){background:var(--brush),var(--pg)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -8px rgba(0,0,0,.6)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhhome #yhh .yhsel .yi{background:var(--brush),var(--pg)!important;color:#1A1712!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.45)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .nav{background:var(--slate)!important;border-top:1px solid #0E0E0E!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .nav .ni2.on{color:var(--pgl)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhhome #main .crhd2 .wxline .wxi{color:var(--pgl)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-rt,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-lf,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-tp{background:var(--brush),var(--pg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-f{box-shadow:inset 0 0 0 1.4px var(--pgl),inset 0 0 0 2.6px rgba(0,0,0,.4)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-fr{background:var(--slate)!important}
+/* ===== סקיצה ?pal=c (יהב 6.12): גרפיט וזהב שמפניה — זהב מוברש רק בעיגול הפלוס של "ליקוי חדש"; בשאר רק קו/סימן בזהב שטוח ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c{--yb:#111215;--yi:#F4F1EA;--yg:#BA9D69;--pgl:#D6BD8C;--pgd:#A18454;
+ --pg:linear-gradient(110deg,#A18454 0%,#D9C398 42%,#BA9D69 74%);
+ --brush:repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 .7px,rgba(0,0,0,.06) .7px 1.6px,transparent 1.6px 3px);
+ --slate:linear-gradient(#191B1F,#191B1F);background:#111215!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c #luxh .lxfade{background:linear-gradient(180deg,rgba(17,18,21,0) calc(100% - 70px),#111215 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c :is(#yhh .yhbox,#yhh .yhbtn,#yhh .yhtabs,.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.sh .shc,.ov .bx){background:#191B1F!important;border:1px solid #23262B!important;box-shadow:0 10px 20px -16px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c :is(#yhh .yhbtn,#yhh .yhsel){background:#23262B!important;filter:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c #yhh .yhtabs button.on{background:#2C3036!important;filter:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .colbar button.on::after{background:#BA9D69!important;height:2px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhhome #yhh .yhsel .yi{background:linear-gradient(rgba(255,255,255,.11),rgba(255,255,255,.11)) 0 0/0 0 no-repeat,var(--brush),var(--pg)!important;color:#181411!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.45)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhhome #yhh .yhsel .yi *{color:#181411!important;stroke:#181411!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c #yhh .yhbadge{background:#2C3036!important;color:#D6BD8C!important;box-shadow:inset 0 0 0 1px #BA9D69!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button){background:#23262B!important;color:#D6BD8C!important;border:1px solid #BA9D69!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .nav{background:#191B1F!important;border-top:1px solid #23262B!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .yhb-rt,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .yhb-lf,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .yhb-tp{background:#23262B!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c .yhb-fr{background:#191B1F!important}
+/* ===== סקיצה ?pal=d (ההמלצה שלי, 6.12): כמו c + מרקם מוברש עדין בכרטיסים, וזהב מוברש מאופק בקווים ובמסגרות ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d{--cardb:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1C1E23 0%,#17191D 100%)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d :is(#yhh .yhbox,#yhh .yhtabs,.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.sh .shc,.ov .bx){background:var(--cardb)!important;border:1px solid #24272C!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 12px 22px -18px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d :is(#yhh .yhbtn,#yhh .yhsel){background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),linear-gradient(180deg,#262A30,#202328)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 18px -16px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d .colbar button.on::after{background:var(--brush),var(--pg)!important;height:2px!important;opacity:.9}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button){background:linear-gradient(#23262B,#23262B) padding-box,var(--brush) border-box,var(--pg) border-box!important;border:1px solid transparent!important;color:#D6BD8C!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-c.yhpal-d #yhh .yhbadge{background:#23262B!important;color:#D6BD8C!important;box-shadow:inset 0 0 0 1px rgba(186,157,105,.7)!important}
+/* ===== גימור YH סופי (יהב 6.12, חבילת GPT yh-finish-final): ערכה כהה + בהירה. גימור החתימה רק על "ליקוי חדש"; זהב רק בשיבוץ הקטן ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin{--yh-gold:linear-gradient(117deg,#A88B5D 0%,#C6AA78 26%,#E5D1AA 49%,#C6AA78 74%,#AF9160 100%);--yh-ink-on-gold:#181411;--yh-brush:url(cat3/yh-brush-micrograin-s.webp)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhd{--yh-bg:#111215;--yh-panel:#191B1F;--yh-raised:#23262B;--yh-selected:#2C3036;--yh-ink:#F4F1EA;--yh-muted:#BDB9B3;--yh-border:#35383E;--yh-accent:#D6BD8C;
+ --yh-metal:linear-gradient(116deg,#202227 0%,#31353B 43%,#23262B 75%,#1C1E23 100%);--yh-texture-opacity:.10;--yh-metal-edge:#44474E;--yh-lip:inset 0 1px 0 rgba(255,255,255,.075),0 2px 7px rgba(0,0,0,.20)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin:not(.yhd){--yh-bg:#F4F0E8;--yh-panel:#FFFDF8;--yh-raised:#EBE5DA;--yh-selected:#E4D9C7;--yh-ink:#25221E;--yh-muted:#635B52;--yh-border:#CDC5B8;--yh-accent:#6E512E;
+ --yh-metal:linear-gradient(116deg,#F0EBE2 0%,#FFFCF6 43%,#EFE9DE 75%,#E9E3D7 100%);--yh-texture-opacity:.08;--yh-metal-edge:#C4B8A7;--yh-lip:inset 0 1px 0 rgba(255,255,255,.80),0 2px 6px rgba(67,53,31,.12)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin{background-color:var(--yh-bg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin body{background:transparent!important}
+
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(#yhh .yhbox,#yhh .yhbtn,#yhh .yhtabs,.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.sh .shc,.ov .bx){background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important;box-shadow:none!important;color:var(--yh-ink)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhbtn{background:var(--yh-raised)!important;filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhtabs button.on{background:var(--yh-selected)!important;filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(#yhh .yhbtn,#yhh .yhtabs button,#yhh .yhkpi b,#yhh .yhrow b,.lstile b){color:var(--yh-ink)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhsec{color:var(--yh-accent)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .colbar button.on::after{background:var(--yh-accent)!important;height:2px!important;opacity:1!important}
+/* כרטיס החתימה = "ליקוי חדש" */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhbtn.yhsel{isolation:isolate;background:var(--yh-metal)!important;border:1px solid var(--yh-metal-edge)!important;border-radius:14px!important;box-shadow:var(--yh-lip)!important;color:var(--yh-ink)!important;filter:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhbtn.yhsel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--yh-brush) center/780px 240px no-repeat;opacity:var(--yh-texture-opacity)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #yhh .yhsel .yi{width:38px!important;height:38px!important;padding:8px!important;border-radius:8px!important;background:var(--yh-brush) 42% 53%/780px 240px no-repeat,var(--yh-gold)!important;background-blend-mode:soft-light,normal!important;color:var(--yh-ink-on-gold)!important;stroke:var(--yh-ink-on-gold)!important;box-shadow:inset 0 1px 0 #fff6,inset 0 -1px 0 #21160033!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #yhh .yhsel .yi *{stroke:var(--yh-ink-on-gold)!important}
+/* כל השאר בלי מילוי זהב: כפתורים ראשיים = גרפיט/שמנת עם קו וטקסט בצבע ההדגשה */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button){background:var(--yh-raised)!important;color:var(--yh-accent)!important;border:1px solid var(--yh-accent)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhbadge{background:var(--yh-selected)!important;color:var(--yh-accent)!important;box-shadow:inset 0 0 0 1px var(--yh-accent)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav{background:var(--yh-panel)!important;border-top:1px solid var(--yh-border)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav .ni2{color:var(--yh-muted)!important}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav .ni2.on{color:var(--yh-accent)!important}
+/* רשימות: תמונה מהקטלוג בתוך הכרטיס, ממוסגרת, בלי לחתוך את הפריט */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #main .lstile.yhimg{min-height:92px!important;padding-right:144px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #main .lstile.yhimg::before{top:8px!important;bottom:8px!important;right:8px!important;width:122px!important;border-radius:9px!important;border:1px solid var(--yh-border)!important}
+/* שאר המסכים באותה ערכה (מראה בלבד): פס עליון, צ'יפים, בורר בניין, תיקיות קבלנים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin body>header{background:var(--yh-bg)!important;border-bottom:1px solid var(--yh-border)!important;color:var(--yh-ink)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin body>header :is(.crv,.chip){background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important;color:var(--yh-ink)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .lsact button:not(.pr){background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important;color:var(--yh-ink)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .seg button.on,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .dzin button.on{background:var(--yh-selected)!important;color:var(--yh-ink)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #dz.dz{background:var(--yh-bg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .dzin.t9srf{background:var(--yh-bg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(.dzall.t9sec,.dztile,.dzst,.t9sec){background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(#dzseg.dzseg,.dzic,.crback button){background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important;box-shadow:none!important;color:var(--yh-ink)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button){-webkit-text-fill-color:var(--yh-accent)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button) *{color:var(--yh-accent)!important;-webkit-text-fill-color:var(--yh-accent)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo :is(small,span){color:var(--yh-ink)!important;-webkit-text-fill-color:var(--yh-ink)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .dzdock{background:var(--yh-panel)!important;border:1px solid var(--yh-border)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow{background:var(--yh-raised)!important;border:1px solid var(--yh-accent)!important;box-shadow:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow *{color:var(--yh-ink)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow small,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .myfrow span{color:var(--yh-muted)!important}
+/* סיור משולב על רקע בהיר (יהב 6.12) — טקסט כהה וקריא בשתי הערכות */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo{background:#EFE6D4!important;border:1px solid #BA9D69!important;color:#181411!important;-webkit-text-fill-color:#181411!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo *,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo :is(small,span){color:#181411!important;-webkit-text-fill-color:#181411!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .cmbgo.cmbgo.cmbgo :is(small,span){opacity:.78!important}
+/* העוזר: הדמות המאושרת (canvas) במקום הקובייה */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .yhast{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;z-index:5}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg:has(.yhast) :is(.yhbot,.yb2){display:none!important}
+/* ===== דמות העוזר: קובייה תלת־ממדית בצבעי המערכת (גרפיט + זהב מוברש) ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:none!important;width:58px!important;height:58px!important;filter:none!important;box-shadow:none!important;overflow:visible!important;border:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .ast9in,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .aring,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .adot{opacity:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhbot{position:absolute;inset:0;pointer-events:none;z-index:3;perspective:260px;--s:36px;--g1:#7d5f33;--g2:#e9d3a2;--g3:#b28f58;--g4:#f6e7c1}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-sh{position:absolute;left:16%;right:16%;bottom:-5px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);animation:yhbSh 6s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-cube{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);transform-style:preserve-3d;animation:yhbTurn 6s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-f{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ background:linear-gradient(145deg,#2c333d,#171c23 70%);
+ box-shadow:inset 0 0 0 1.4px rgba(233,211,162,.9),inset 0 0 0 2.6px rgba(125,95,51,.55),inset 0 1px 6px rgba(255,255,255,.08)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-fr{transform:translateZ(calc(var(--s)/2));background:radial-gradient(120% 100% at 30% 15%,#38404b,#1a1f27 65%,#12161c)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-bk{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-rt{transform:rotateY(90deg) translateZ(calc(var(--s)/2));background:linear-gradient(90deg,#c9a96a,#8c6c3d 60%,#5e4626)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-lf{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));background:linear-gradient(270deg,#e9d3a2,#b28f58 55%,#7d5f33)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-tp{transform:rotateX(90deg) translateZ(calc(var(--s)/2));background:linear-gradient(180deg,#f6e7c1,#c9a96a 70%)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-bt{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));background:#3a2c18}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-lf::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-rt::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-tp::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 .5px,transparent .5px 2px),linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 62%);mix-blend-mode:soft-light}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-face{position:absolute;left:18%;right:18%;top:26%;bottom:22%;animation:yhbLook 7s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-e{position:absolute;top:0;width:26%;height:52%;border-radius:3px;background:linear-gradient(180deg,#fffaf0,#f2deb0);box-shadow:0 0 4px rgba(246,231,193,.95),0 0 9px rgba(233,200,140,.6);animation:yhbBlink 4.6s infinite;transform-origin:50% 60%}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-e:nth-child(1){right:10%}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-e:nth-child(2){left:10%}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-m{position:absolute;left:50%;bottom:0;width:30%;height:2px;margin-left:-15%;border-radius:2px;background:#f2deb0;box-shadow:0 0 4px rgba(246,231,193,.9);transform-origin:50% 50%}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-halo,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-spin{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;opacity:0;transition:opacity .3s}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-halo{box-shadow:0 0 0 2px rgba(233,211,162,.85),0 0 18px 4px rgba(233,200,140,.55)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-spin{background:conic-gradient(from 0deg,transparent 0 55%,rgba(233,211,162,.2) 60%,#f6e7c1 92%,transparent 93%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-listen .yhb-halo{opacity:1;animation:yhbPulse 1.1s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-listen .yhb-e{height:62%;animation:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-think .yhb-spin{opacity:1;animation:yhbSpin .7s linear infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-think .yhb-face{animation:yhbThink 1.2s ease-in-out infinite}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-talk .yhb-m{animation:yhbTalk .22s ease-in-out infinite alternate}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-talk .yhb-cube{animation-duration:2.6s}
+@keyframes yhbTurn{0%,100%{transform:rotateX(-14deg) rotateY(-32deg) translateY(0)}50%{transform:rotateX(-8deg) rotateY(28deg) translateY(-3px)}}
+@keyframes yhbSh{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.82);opacity:.6}}
+@keyframes yhbBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}
+@keyframes yhbLook{0%,20%{transform:translateX(0)}28%,45%{transform:translateX(-10%)}55%,72%{transform:translateX(10%)}80%,100%{transform:translateX(0)}}
+@keyframes yhbThink{0%,100%{transform:translate(-8%,-8%)}50%{transform:translate(8%,-8%)}}
+@keyframes yhbTalk{from{height:2px;border-radius:2px}to{height:calc(7px + var(--lv,0) * 5px);border-radius:3px 3px 6px 6px}}
+@keyframes yhbPulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+@keyframes yhbSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-cube,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-face,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-e,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-sh{animation:none!important}}
+
+/* התיקייה שלי (יהב 6.12): הכתב על הזהב נבלע — כתב כהה ובולט על הזהב */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.myfrow b{color:#14110B!important;-webkit-text-fill-color:#14110B!important;font-weight:800!important;font-size:17px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.myfrow small{color:#2B2416!important;-webkit-text-fill-color:#2B2416!important;font-weight:600!important;font-size:14.5px!important;opacity:1!important;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+
+/* תיקיות קבלנים (יהב 6.12): תמונה קטנה במקום הסמל הצבעוני */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .dztile .dzbdg.yhdzi{width:96px!important;height:70px!important;margin-bottom:10px!important;border-radius:12px!important;background:var(--yi) center/cover no-repeat!important;box-shadow:0 0 0 1px rgba(214,186,130,.18),0 4px 10px rgba(0,0,0,.35)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .dztile .dzbdg.yhdzi svg{display:none!important}
+/* יהב 6.12: כותרת למעלה · מזג אוויר מתחת לכותרת · העוזר מתחת למזג האוויר · גלגל בלי רקע */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhtt .yhst{margin-top:12px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 64px)!important;right:16px!important;left:auto!important;width:auto!important;max-width:calc(100% - 32px)!important;justify-content:flex-end!important;padding:0!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome body #main .crhd2.ast9h #ast9lg{top:calc(var(--lx-ctop,16px) + 14px)!important;right:16px!important;left:auto!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhtt .yhst{margin-right:70px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .wxline{right:86px!important;max-width:calc(100% - 140px)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .chip.gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .chip.gearb:is(:hover,:active,:focus){background:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhrow .yhcopy .yhtag{display:inline-block;margin-top:4px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--yh-accent,#C6AA78);color:var(--yh-accent,#C6AA78)!important;-webkit-text-fill-color:var(--yh-accent,#C6AA78)!important;width:max-content}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .al9{position:absolute!important;z-index:6!important;top:calc(var(--lx-ctop,16px) + 104px)!important;right:86px!important;left:auto!important;transform:none!important;min-height:40px!important;justify-content:flex-end!important}

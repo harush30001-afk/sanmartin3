@@ -35,7 +35,7 @@
     for (var k = 0; k < roots.length; k++) {
       var all = [roots[k]].concat([].slice.call(roots[k].getElementsByTagName('*')));
       for (var i = 0; i < all.length; i++) {
-        var e = all[i]; if (SKIP.test(e.tagName) || e.closest('#luxh,.ast9lc,.ast9in,.nav,[data-yhkeep],#yhh') || (e.matches && e.matches(YCARD)) || e.closest('.pr,.t9pri,.wknew,.cmbgo,.msbox button,.chip.sel,.chip.on,.myfrow')) continue;
+        var e = all[i]; if (SKIP.test(e.tagName) || e.closest('#luxh,.ast9lc,.ast9in,.nav,[data-yhkeep],#yhh') || (e.matches && e.matches(YCARD)) || e.closest('.pr,.t9pri,.wknew,.cmbgo,.gearb,.msbox button,.chip.sel,.chip.on,.myfrow')) continue;
         var cs = getComputedStyle(e);
         var b = rgb(cs.backgroundColor);
         if (b && b.a > 0.35 && lum(b) > 0.72 && sat(b) < 0.25) e.style.setProperty('background-color', b.a < 0.95 ? '#1B2026' : '#1B2026', 'important');

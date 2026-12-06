@@ -1,0 +1,112 @@
+/* YH · מסך הבית לפי GPT (screens/13-Home) — דמה בלבד.
+   בונה את הסידור של האטלס מעל מסך הבית הקיים. כל כפתור בבלוק מפעיל את הכפתור המקורי (click) — אותן פעולות, אותן הרשאות.
+   שום כפתור לא נמחק: מה שלא מופיע באטלס נשאר מתחת בעיצוב החדש. */
+(function () {
+  'use strict';
+  var D = document;
+  var I = {
+    plus: '<path d="M12 4v16M4 12h16"/>', file: '<path d="M5 3h9l5 5v13H5zM13 3v6h6M8 12h8m-8 4h8"/>',
+    next: '<path d="m14 5-6 7 6 7"/>', folder: '<path d="M3 6h7l2 2h9v12H3z"/>', layer: '<path d="m3 9 9-6 9 6-9 6-9-6Zm0 5 9 6 9-6"/>',
+    tick: '<path d="m4 13 5 5L20 6"/>', store: '<path d="M3 21V8l9-5 9 5v13zM7 21V11h10v10m-10-6h10"/>',
+    building: '<path d="M4 21V3h10v18M14 9h6v12M2 21h20M8 7h2m-2 4h2m-2 4h2m-2 4h2m7-6h1m-1 4h1"/>', warn: '<path d="m12 3 10 17H2Zm0 7v4m0 3v.1"/>'
+  };
+  function ic(n, c) { return '<svg class="yi ' + (c || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + I[n] + '</svg>'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function txt(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function tiles() { return [].slice.call(D.querySelectorAll('#main .hm2 .hmt')); }
+  function tile(re) { return tiles().find(function (b) { return re.test(txt(b.querySelector('b'))); }); }
+  function val(t) { var s = t && txt(t.querySelector('small')); return s || 'אין נתון'; }
+  var ROW_IC = [[/יומן/, 'file'], [/ספק/, 'store'], [/קבלן|קומה/, 'building'], [/שלב/, 'layer'], [/ליקוי/, 'warn'], [/רשימ/, 'tick']];
+  function rowIc(t) { for (var i = 0; i < ROW_IC.length; i++) if (ROW_IC[i][0].test(t)) return ROW_IC[i][1]; return 'folder'; }
+  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|'); }
+
+  function build() {
+    var main = D.getElementById('main'); if (!main) return;
+    var hd = main.querySelector('.crhd2.ast9h');
+    if (!hd || !hd.offsetParent) { D.documentElement.classList.remove('yhhome'); return; }
+    var old = D.getElementById('yhh'), sig = homeSig();
+    if (old && old.dataset.sig === sig && main.contains(old) && D.getElementById('yhtt')) return;
+    if (old) old.remove(); var ot = D.getElementById('yhtt'); if (ot) ot.remove();
+    D.documentElement.classList.add('yhhome');
+    var sub = txt(hd.querySelector('.crsub')), parts = sub.split('·').map(function (s) { return s.trim(); });
+    var proj = (parts[1] || '').split(',')[0].trim() || 'הפרויקט';
+    var small = [parts[0], (parts[1] || '').split(',').slice(1).join(',').trim()].filter(Boolean).join(' · ');
+    var tt = D.createElement('div'); tt.id = 'yhtt';
+    tt.innerHTML = '<span class="yhbrand">YH</span><div class="yhst" role="button" tabindex="0" onclick="var c=this.closest(\'.crhd2\').querySelector(\'.crsub\');c&&c.click()"><small>' + esc(small) + '</small><h1>' + esc(proj) + '</h1></div>';
+    hd.appendChild(tt);
+    var all = tiles(), tStage = tile(/שלבי עבודה/), tDef = tile(/ליקויים/);
+    var quick = all.filter(function (b) { return /רשימות|ליקויים פתוחים|שלבי עבודה/.test(txt(b.querySelector('b'))); }).slice(0, 3);
+    var rows = all.filter(function (b) { return quick.indexOf(b) < 0; });
+    var tabs = [].map.call(main.querySelectorAll('.colbar button'), function (b, i) { return '<button type="button" data-yc="' + i + '"' + (b.classList.contains('on') ? ' class="on" aria-current="true"' : '') + '>' + esc(txt(b)) + '</button>'; }).join('');
+    var h = '<section class="yhbox yhkpi"><div><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage)) + '</b></div>' +
+      '<div><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef)) + '</b></div></section>';
+    h += '<h2 class="yhsec">פעולות מהירות</h2>';
+    if (main.querySelector('.hm4n')) h += '<button type="button" class="yhbtn yhbig yhsel" data-yp="1">' + ic('plus') + '<span>' + esc(txt(main.querySelector('.hm4n')) || 'ליקוי חדש') + '</span></button>';
+    h += '<div class="yhcols">' + quick.map(function (b) { return '<button type="button" class="yhbtn yhbig" data-yt="' + all.indexOf(b) + '">' + esc(txt(b.querySelector('b'))) + '</button>'; }).join('') + '</div>';
+    if (tabs) h += '<div class="yhtabs" role="tablist">' + tabs + '</div>';
+    h += '<div class="yhlist">' + rows.map(function (b) { var t = txt(b.querySelector('b')), s = txt(b.querySelector('small')), x = [].map.call(b.querySelectorAll(':scope>span'), txt).filter(Boolean).join(' · '); return '<button type="button" class="yhrow" data-yt="' + all.indexOf(b) + '"><span class="yhbadge">' + ic(rowIc(t)) + '</span><span class="yhcopy"><strong>' + esc(t) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + (x ? '<em class="yhtag">' + esc(x) + '</em>' : '') + '</span>' + ic('next', 'yharr') + '</button>'; }).join('') + '</div>';
+    var box = D.createElement('div'); box.id = 'yhh'; box.dataset.sig = sig; box.innerHTML = h;
+    var colw = main.querySelector('.colwrap'); if (colw) colw.parentNode.insertBefore(box, colw); else hd.parentNode.insertBefore(box, hd.nextSibling);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.yp) { var o = D.querySelector('#main .hm4n'); if (o) o.click(); return; }
+      if (b.dataset.yt != null) { var t = tiles()[+b.dataset.yt]; if (t) t.click(); return; }
+      if (b.dataset.yc != null) { var c = D.querySelectorAll('#main .colbar button')[+b.dataset.yc]; if (c) c.click(); }
+    });
+  }
+
+  /* רשימות: תמונה מהקטלוג לכל רשימה (יהב 6.12) — רק מראה, הכפתור והפעולה לא משתנים */
+  /* קטלוג YH (יהב 6.12, חבילת GPT "Catalog-Complete"): WebP אחד לכל נושא, לפי מיפוי.csv. הספציפי קודם. */
+  var CAT = [[/ממ.?ד.*שלד/, 'sk_mamad'], [/משקופ.*לוב|לוב.*משקופ/, 'sk_lobfr'], [/משקופ/, 'sk_frames'], [/פיר/, 'sk_shaft'], [/שרוול|פתחים/, 'sk_slv'], [/ממ.?ד/, 'mamad'],
+    [/מדרגות.*א.*שלד/, 'stairSA'], [/מדרגות.*ב.*שלד/, 'stairSB'], [/מדרגות.*ב[׳']/, 'stairB'], [/מדרגות/, 'stairA'], [/מחסנ.*גמר/, 'sto_fin'], [/מחסנ/, 'sto_main'], [/חניון/, 'sto_lob'],
+    [/ארונות פח/, 'lob_cab'], [/דלתות אש/, 'lob_fire'], [/לובי ראשי/, 'lob_main'], [/תאורה/, 'lob_light'], [/גבס.*לוב|לוב.*גבס/, 'lob_gyp'], [/(ריצוף|חיפוי).*לוב|לוב.*(ריצוף|חיפוי)/, 'lob_floor'],
+    [/מטבח/, 'kitchen'], [/ארונות אמבטיה/, 'bathcab'], [/דלתות פנים/, 'doors'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/ברז|נקודות מים/, 'faucets'], [/אסלות|כיור|סניטרי/, 'sanitary'],
+    [/אלומיניום|חלונות/, 'alum'], [/מיזוג|מזגנ|גריל/, 'acx'], [/מעק/, 'rail'], [/ונט/, 'vents'], [/ניאגר|לחצנ/, 'flush'], [/חשמל|תקשורת/, 'elec'], [/גבס/, 'gyp'],
+    [/קרמיק|ריצוף|חיפוי/, 'tile'], [/שטחים משותפים|ציבורי/, 'public']];
+  /* תיקיות קבלנים לפי המקצוע בפועל (מיפוי.csv). מקצוע שלא במיפוי — נשאר הקיים (גמר) */
+  var DZI = [[/חשמל|תקשורת/, 'elec'], [/אינסטל|צנרת|מים/, 'plumbing'], [/מיזוג|מזגנ/, 'acx'], [/אוורור|ונט/, 'vents'], [/אלומיניום|חלונ/, 'alum'], [/גבס/, 'gyp'], [/מטבח/, 'kitchen'],
+    [/ארונות אמבטיה/, 'bathcab'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/דלתות אש/, 'lob_fire'], [/דלתות פנים|נגר/, 'doors'], [/מעק/, 'rail'], [/ריצוף|חיפוי|קרמיק/, 'tile'],
+    [/שלד/, 'structure'], [/מערכות/, 'mechanical'], [/שטחים משותפים/, 'public'], [/גמר|צבע|טיח/, '../cat2/f_fin']];
+  /* תיקיות קבלנים: תמונה קטנה במקום הסמל הצבעוני — רק מראה */
+  function dzimg() {
+    [].forEach.call(D.querySelectorAll('.dztile .dzbdg:not([data-yi])'), function (b) {
+      var t = b.closest('.dztile'), n = txt(t && t.querySelector('.dztn b')); b.setAttribute('data-yi', '1');
+      for (var i = 0; i < DZI.length; i++) if (DZI[i][0].test(n)) { b.style.setProperty('--yi', 'url(cat3/' + DZI[i][1] + (DZI[i][1].indexOf('../') ? '.webp?v=1)' : '.jpg?v=1)')); b.classList.add('yhdzi'); break; }
+    });
+  }
+  function lists() {
+    [].forEach.call(D.querySelectorAll('#main .lstile'), function (t) {
+      var n = txt(t.querySelector('b')); if (t.dataset.yimgn === n) return; t.dataset.yimgn = n;
+      var f = null; for (var i = 0; i < CAT.length; i++) if (CAT[i][0].test(n)) { f = CAT[i][1]; break; }
+      if (f) { t.style.setProperty('--yimg', 'url(cat3/' + f + '.webp?v=1)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
+    });
+  }
+
+  /* דמות העוזר (יהב 6.12): גוף תלת־ממדי, עיניים ממצמצות ומסתכלות, פה שזז כשמדבר. רק מראה — הלחיצה והפעולות של העוזר לא משתנות.
+     המצבים מגיעים מהעוזר עצמו: ai-listen / ai-think / ai-talk על #ast9lg */
+  /* סקיצה ?sk=1: עוזר חדש — קובייה כהה מלאה (15 שכבות), זהב רק בקצוות, פנים עם גבות וחיוך */
+  function bot2(a) {
+    if (a.querySelector('.yb2')) return; var h = '';
+    for (var i = 0; i < 15; i++) h += i === 14 ? '<i class="yb2-s yb2-fr" style="--i:14"><span class="yb2-face"><i class="yb2-e"></i><i class="yb2-e"></i><i class="yb2-b"></i><i class="yb2-b"></i><b class="yb2-m"></b><b class="yb2-mo"></b></span></i>' : '<i class="yb2-s' + (i === 0 ? ' g' : i === 1 || i === 13 ? ' g2' : '') + '" style="--i:' + i + '"></i>';
+    var b = D.createElement('div'); b.className = 'yb2'; b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<div class="yb2-sh"></div><i class="yb2-halo"></i><i class="yb2-spin"></i><div class="yb2-head">' + h + '</div>'; a.appendChild(b);
+  }
+  function bot() {
+    if (D.documentElement.classList.contains('yhsk')) { var a2 = D.getElementById('ast9lg'); if (a2) bot2(a2); }
+    var a = D.getElementById('ast9lg'); if (!a || a.querySelector('.yhbot .yhb-cube')) return; var o = a.querySelector('.yhbot'); if (o) o.remove();
+    var b = D.createElement('div'); b.className = 'yhbot'; b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<div class="yhb-sh"></div><i class="yhb-halo"></i><i class="yhb-spin"></i><div class="yhb-cube"><i class="yhb-f yhb-fr"><span class="yhb-face"><i class="yhb-e"></i><i class="yhb-e"></i><b class="yhb-m"></b></span></i><i class="yhb-f yhb-bk"></i><i class="yhb-f yhb-lf"></i><i class="yhb-f yhb-rt"></i><i class="yhb-f yhb-tp"></i><i class="yhb-f yhb-bt"></i></div>';
+    a.appendChild(b);
+  }
+  var T = 0;
+  /* מזג אוויר מתומצת (יהב 6.12): היום + מחר, קטן, למעלה. הטקסט המקורי נשאר (מוסתר) והלחיצה פותחת את אותו מסך */
+  function wxc() {
+    var w = D.querySelector('#main .crhd2 .wxline'); if (!w) return; var n = w.querySelector('.wxn'); if (!n) return;
+    var m = (n.textContent || '').match(/מחר\s*([^·]+)/), t = m ? 'מחר ' + m[1].trim() : '';
+    var c = w.querySelector('.yhwxc'); if (!c) { c = D.createElement('span'); c.className = 'yhwxc'; w.appendChild(c); }
+    if (c.textContent !== t) c.textContent = t;
+  }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } }, 60); }
+  function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
+  if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
+})();
