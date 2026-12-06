@@ -125,7 +125,7 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhco
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #luxh .lxfade{background:linear-gradient(180deg,rgba(0,0,0,0) calc(100% - 26px),var(--yb) 100%)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #yhh .yhcols .yhbtn{font-size:13px!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{width:48px!important;height:48px!important;right:16px!important;border-radius:10px!important;background:#182029e8!important;box-shadow:0 6px 18px #0d121a40!important;overflow:hidden}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:#182029e8 url(yh-ast.png?v=2) center/84% no-repeat!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:#182029e8 url(yh-ast.png?v=3) center/100% no-repeat!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .ast9in{opacity:0!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb{width:48px!important;height:48px!important;min-height:48px!important;border-radius:10px!important;background:#182029e8!important;border:0!important;color:#fff!important;box-shadow:0 6px 18px #0d121a40!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb svg,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb i{color:#fff!important;stroke:#fff!important}
@@ -138,3 +138,12 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lx
 @keyframes yhkb{from{transform:scale(1)}to{transform:scale(1.045) translateX(-1.2%)}}
 @media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{animation:none}}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #luxh .lxch{visibility:hidden!important}
+
+/* יהב 6.12: עוזר בלי רקע, גלגל בלי רקע, YH לא באמצע, מזג אוויר קטן שלא נכנס לבניין */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));width:52px!important;height:52px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb{background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhbrand{position:absolute;right:80px;left:auto;top:6px;text-align:right;font-size:22px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{margin-top:60px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 128px)!important;max-width:58%!important;min-height:0!important;padding:0 16px 0 0!important;justify-content:flex-end;flex-wrap:wrap;font-size:12px!important;line-height:1.35!important;gap:0 4px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crhd2 .wxline *{font-size:12px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb svg{width:28px!important;height:28px!important}
