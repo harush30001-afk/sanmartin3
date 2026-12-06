@@ -67,8 +67,17 @@
       if (f) { t.style.setProperty('--yimg', 'url(cat/' + f + '.jpg)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
     });
   }
+
+  /* דמות העוזר (יהב 6.12): גוף תלת־ממדי, עיניים ממצמצות ומסתכלות, פה שזז כשמדבר. רק מראה — הלחיצה והפעולות של העוזר לא משתנות.
+     המצבים מגיעים מהעוזר עצמו: ai-listen / ai-think / ai-talk על #ast9lg */
+  function bot() {
+    var a = D.getElementById('ast9lg'); if (!a || a.querySelector('.yhbot')) return;
+    var b = D.createElement('div'); b.className = 'yhbot'; b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<div class="yhb-sh"></div><div class="yhb-body"><div class="yhb-gl"></div><div class="yhb-face"><i class="yhb-e"></i><i class="yhb-e"></i><b class="yhb-m"></b></div></div>';
+    a.appendChild(b);
+  }
   var T = 0;
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } }, 60); }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { bot(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();
