@@ -229,6 +229,30 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) :is(.m3ld,#fcdm>.
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) :is(.m3ld,#fcdm>.mu:only-child,#fcdHost>.mu:only-child,.sgb>.mu:only-child)::before{content:"";width:132px;height:121px;background:url(yh-logo.png?v=1) center/contain no-repeat;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));animation:yhLg 2.4s ease-in-out infinite}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #fcdHost:has(>.mu:only-child),html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #fcdm:has(>.mu:only-child){background:#0A0B0D!important}
 @keyframes yhLg{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.82}}
+/* ===== סקיצה (יהב 6.12): גווני הדוגמאות — שחור אבן מוברש + זהב מוברש. ?pal=a שמפניה (ידית) · ?pal=b פליז מט (מקלחת) ===== */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal{--yb:#121212;--yi:#F3F1EC;--ym:#A3A09A;--yg:#DABA7F;
+ --pg:linear-gradient(100deg,#A88550 0%,#DABA7F 24%,#F4DDA9 44%,#DCC08A 62%,#B08D58 100%);--pgl:#F0D39E;--pgd:#987848;
+ --slate:radial-gradient(rgba(255,255,255,.06) .55px,transparent .9px) 0 0/7px 7px,radial-gradient(rgba(255,255,255,.035) .5px,transparent .8px) 3px 4px/11px 13px,repeating-linear-gradient(118deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),linear-gradient(160deg,#393939 0%,#2C2C2C 55%,#262626 100%);
+ --brush:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 .7px,rgba(0,0,0,.07) .7px 1.6px,transparent 1.6px 3px)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhpal-b{--yg:#AA9976;--pg:linear-gradient(100deg,#6F5F3C 0%,#948462 24%,#D5C499 44%,#AA9976 62%,#7A6A45 100%);--pgl:#D5C499;--pgd:#766540}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal{background:#121212!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #luxh .lxfade{background:linear-gradient(180deg,rgba(18,18,18,0) calc(100% - 70px),#121212 100%)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal :is(#yhh .yhbox,#yhh .yhbtn,#yhh .yhtabs,.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.sh .shc,.ov .bx){
+ background:var(--slate)!important;border:1px solid #171717!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.03),0 12px 22px -16px #000!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal :is(#yhh .yhtabs button.on,#yhh .yhsel){background:var(--slate)!important;filter:brightness(1.12)}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhsel::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhtabs button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .nav .ni2.on::before,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .seg button.on::after,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .colbar button.on::after{background:var(--brush),var(--pg)!important;height:2.5px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhsec{color:var(--pgl)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhbadge{background:var(--brush),var(--pg)!important;color:#1A1712!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.4)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhkpi b{color:#F6F3EC}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal #yhh .yhkpi small{color:var(--pgl)!important;opacity:.85}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal :is(.btn.pr,button.pr,.t9pri,.wknew,.cmbgo,.msbox button){background:var(--brush),var(--pg)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -8px rgba(0,0,0,.6)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhhome #yhh .yhsel .yi{background:var(--brush),var(--pg)!important;color:#1A1712!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.45)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .nav{background:var(--slate)!important;border-top:1px solid #0E0E0E!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .nav .ni2.on{color:var(--pgl)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal.yhhome #main .crhd2 .wxline .wxi{color:var(--pgl)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-rt,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-lf,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-tp{background:var(--brush),var(--pg)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-f{box-shadow:inset 0 0 0 1.4px var(--pgl),inset 0 0 0 2.6px rgba(0,0,0,.4)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd.yhpal .yhb-fr{background:var(--slate)!important}
 /* ===== דמות העוזר: קובייה תלת־ממדית בצבעי המערכת (גרפיט + זהב מוברש) ===== */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg{background:none!important;width:58px!important;height:58px!important;filter:none!important;box-shadow:none!important;overflow:visible!important;border:0!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .ast9in,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .aring,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main .crhd2.ast9h #ast9lg .adot{opacity:0!important}
