@@ -377,5 +377,7 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .dztile .dzbdg.yh
 /* יהב 6.12: כותרת למעלה · מזג אוויר מתחת לכותרת · העוזר מתחת למזג האוויר · גלגל בלי רקע */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhtt .yhst{margin-top:12px!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .wxline{top:calc(var(--lx-ctop,16px) + 64px)!important;right:16px!important;left:auto!important;width:auto!important;max-width:calc(100% - 32px)!important;justify-content:flex-end!important;padding:0!important}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome body #main .crhd2.ast9h #ast9lg{top:calc(var(--lx-ctop,16px) + 102px)!important;right:16px!important;left:auto!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome body #main .crhd2.ast9h #ast9lg{top:calc(var(--lx-ctop,16px) + 14px)!important;right:16px!important;left:auto!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhtt .yhst{margin-right:70px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .wxline{right:86px!important;max-width:calc(100% - 140px)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .chip.gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .chip.gearb:is(:hover,:active,:focus){background:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
