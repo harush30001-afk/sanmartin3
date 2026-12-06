@@ -60,11 +60,21 @@
     [/דלתות פנים/, 'doors'], [/דלתות כניסה|דלת כניסה/, 'entry'], [/ברז|נקודות מים/, 'faucets'], [/אסלות|כיור|סניטרי/, 'sanitary'], [/אלומיניום|חלונות/, 'alum'],
     [/מיזוג/, 'acx'], [/מזגנ/, 'ac'], [/גריל/, 'acgr'], [/מעק/, 'rail'], [/ונט/, 'vents'], [/ניאגר|לחצנ/, 'flush'], [/חשמל|תקשורת/, 'elec'], [/גבס/, 'gyp'],
     [/קרמיק|ריצוף|חיפוי/, 'tile'], [/לובי|אש|כיבוי/, 'lob_fire']];
+  /* תמונות מהתמונה של יהב (6.12, "תעשה לפי התמונות האלה") */
+  var C2 = { kitchen: 1, bathcab: 1, sanitary: 1, entry: 1, doors: 1, alum: 1 };
+  var DZI = [[/חשמל|תקשורת/, 'f_elec'], [/אינסטל|צנרת|מים/, 'f_plumb'], [/מיזוג|מזגנ/, 'f_ac'], [/דלתות כניסה|דלת כניסה/, 'f_entry'], [/דלתות פנים|נגר/, 'f_doors'], [/אלומיניום|חלונ/, 'f_alum'], [/גמר|ריצוף|קרמיק|צבע|טיח/, 'f_fin']];
+  /* תיקיות קבלנים: תמונה קטנה במקום הסמל הצבעוני — רק מראה */
+  function dzimg() {
+    [].forEach.call(D.querySelectorAll('.dztile .dzbdg:not([data-yi])'), function (b) {
+      var t = b.closest('.dztile'), n = txt(t && t.querySelector('.dztn b')); b.setAttribute('data-yi', '1');
+      for (var i = 0; i < DZI.length; i++) if (DZI[i][0].test(n)) { b.style.setProperty('--yi', 'url(cat2/' + DZI[i][1] + '.jpg?v=1)'); b.classList.add('yhdzi'); break; }
+    });
+  }
   function lists() {
     [].forEach.call(D.querySelectorAll('#main .lstile'), function (t) {
       var n = txt(t.querySelector('b')); if (t.dataset.yimgn === n) return; t.dataset.yimgn = n;
       var f = null; for (var i = 0; i < CAT.length; i++) if (CAT[i][0].test(n)) { f = CAT[i][1]; break; }
-      if (f) { t.style.setProperty('--yimg', 'url(cat/' + f + '.jpg)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
+      if (f) { t.style.setProperty('--yimg', 'url(' + (C2[f] ? 'cat2/' : 'cat/') + f + '.jpg?v=1)'); t.classList.add('yhimg'); } else { t.style.removeProperty('--yimg'); t.classList.remove('yhimg'); }
     });
   }
 
@@ -92,7 +102,7 @@
     var c = w.querySelector('.yhwxc'); if (!c) { c = D.createElement('span'); c.className = 'yhwxc'; w.appendChild(c); }
     if (c.textContent !== t) c.textContent = t;
   }
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } }, 60); }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();

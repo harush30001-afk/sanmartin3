@@ -295,3 +295,7 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-talk .
 /* התיקייה שלי (יהב 6.12): הכתב על הזהב נבלע — כתב כהה ובולט על הזהב */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.myfrow b{color:#14110B!important;-webkit-text-fill-color:#14110B!important;font-weight:800!important;font-size:17px!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.myfrow small{color:#2B2416!important;-webkit-text-fill-color:#2B2416!important;font-weight:600!important;font-size:14.5px!important;opacity:1!important;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+
+/* תיקיות קבלנים (יהב 6.12): תמונה קטנה במקום הסמל הצבעוני */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .dztile .dzbdg.yhdzi{width:96px!important;height:70px!important;margin-bottom:10px!important;border-radius:12px!important;background:var(--yi) center/cover no-repeat!important;box-shadow:0 0 0 1px rgba(214,186,130,.18),0 4px 10px rgba(0,0,0,.35)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .dztile .dzbdg.yhdzi svg{display:none!important}
