@@ -3,7 +3,7 @@
    שום כפתור לא נמחק: מה שלא מופיע באטלס נשאר מתחת בעיצוב החדש. */
 (function () {
   'use strict';
-  var D = document;
+  var D = document, W = window;
   var I = {
     plus: '<path d="M12 4v16M4 12h16"/>', file: '<path d="M5 3h9l5 5v13H5zM13 3v6h6M8 12h8m-8 4h8"/>',
     next: '<path d="m14 5-6 7 6 7"/>', folder: '<path d="M3 6h7l2 2h9v12H3z"/>', layer: '<path d="m3 9 9-6 9 6-9 6-9-6Zm0 5 9 6 9-6"/>',
@@ -106,7 +106,24 @@
     var c = w.querySelector('.yhwxc'); if (!c) { c = D.createElement('span'); c.className = 'yhwxc'; w.appendChild(c); }
     if (c.textContent !== t) c.textContent = t;
   }
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } }, 60); }
+  /* 1074b (יהב 6.12 "מאושר"): העוזר צמוד משמאל ל"סאן מרטין" (מדידה של השם) + מצב מזג אוויר לעוזר — גשם/סערה מחר או עכשיו = גשם עליו; שמש ביום = הילה חמה. מראה בלבד */
+  function astPos() {
+    var HT = D.documentElement; if (!HT.classList.contains('yhfin')) return;
+    var hd = D.querySelector('#main .crhd2.ast9h'), h1 = hd && hd.querySelector('#yhtt h1'); if (!h1 || !hd.offsetParent) return;
+    var hb = hd.getBoundingClientRect(), t = h1.getBoundingClientRect(); if (!t.width) return;
+    var ar = Math.round(hb.right - t.left + 10) + 'px', at = Math.round(t.top + t.height / 2 - 30 - hb.top) + 'px';
+    if (hd.style.getPropertyValue('--yh-ar') !== ar) hd.style.setProperty('--yh-ar', ar);
+    if (hd.style.getPropertyValue('--yh-at') !== at) hd.style.setProperty('--yh-at', at);
+    if (!hd.querySelector('.yhastfx')) { var fx = D.createElement('div'); fx.className = 'yhastfx'; fx.setAttribute('aria-hidden', 'true'); hd.appendChild(fx); }
+    var w = hd.querySelector('.wxline'), wt = w ? (w.textContent || '') : '';
+    var rain = /גשם|סער|ממטר|טפטוף|ברד/.test(wt) || /yhwx-(rain|storm|drizzle)/.test(HT.className) || !!hd.querySelector('.al9 i');
+    var sun = !rain && HT.classList.contains('yhtod-day') && /yhwx-clear/.test(HT.className);
+    if (HT.classList.contains('yhast-rain') !== rain) HT.classList.toggle('yhast-rain', rain);
+    if (HT.classList.contains('yhast-sun') !== sun) HT.classList.toggle('yhast-sun', sun);
+  }
+  W.addEventListener('resize', function () { try { astPos(); } catch (e) { } });
+  try { D.fonts && D.fonts.ready.then(function () { try { astPos(); } catch (e) { } }); } catch (e) { }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } try { astPos(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();
