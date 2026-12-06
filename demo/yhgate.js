@@ -11,6 +11,45 @@
     return W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   var TH = th0();
+
+  /* שכבת עיצוב GPT (yh-skin.css): בהיר/כהה משלנו; ערכת lux נשארת "בהיר" כבסיס. ?skin=0 = המראה הקודם להשוואה */
+  var SKIN = Q.get('skin') !== '0', HT = D.documentElement;
+  function skin() {
+    if (!SKIN) return;
+    try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
+    HT.classList.remove('lux-dark', 'lux-wx'); HT.classList.add('lux-light', 'yhs'); HT.classList.toggle('yhd', TH === 'dark');
+    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = TH === 'dark' ? '#101318' : '#F3F4F6';
+  }
+
+  /* כהה: האפליקציה מלאה רקעים לבנים "קשיחים". בדמה בלבד — מעבר אוטומטי שמחליף רקע בהיר בכרטיס כהה וטקסט כהה בבהיר (צבעי סטטוס נשמרים) */
+  function rgb(c) { var m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; var a = m[1].split(',').map(parseFloat); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; }
+  function lum(o) { return (0.299 * o.r + 0.587 * o.g + 0.114 * o.b) / 255; }
+  function sat(o) { var mx = Math.max(o.r, o.g, o.b), mn = Math.min(o.r, o.g, o.b); return mx ? (mx - mn) / mx : 0; }
+  var SKIP = /^(CANVAS|IMG|VIDEO|SVG|PATH|SCRIPT|STYLE|IFRAME|Y-L)$/i;
+  function darkPass() {
+    if (!SKIN || TH !== 'dark') return;
+    var roots = [].filter.call(D.body.children, function (x) { return !/^(luxh|yhg|th9bg|luxsat)$/.test(x.id) && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName); });
+    for (var k = 0; k < roots.length; k++) {
+      var all = [roots[k]].concat([].slice.call(roots[k].getElementsByTagName('*')));
+      for (var i = 0; i < all.length; i++) {
+        var e = all[i]; if (SKIP.test(e.tagName) || e.closest('#luxh,.ast9lc,.ast9in,.nav,[data-yhkeep]') || e.closest('.pr,.t9pri,.wknew,.cmbgo,.msbox button,.chip.sel,.chip.on')) continue;
+        var cs = getComputedStyle(e);
+        var b = rgb(cs.backgroundColor);
+        if (b && b.a > 0.35 && lum(b) > 0.72 && sat(b) < 0.25) e.style.setProperty('background-color', b.a < 0.95 ? '#1B2026' : '#1B2026', 'important');
+        if (cs.backgroundImage.indexOf('gradient') > -1 && /rgba?\((2[3-5]\d|1[89]\d), ?(2[3-5]\d|1[89]\d)/.test(cs.backgroundImage)) { e.style.setProperty('background-image', 'none', 'important'); if (!b || b.a < 0.35) e.style.setProperty('background-color', '#1B2026', 'important'); }
+        var c = rgb(cs.color);
+        if (c && lum(c) < 0.42 && sat(c) < 0.35) e.style.setProperty('color', lum(c) < 0.3 ? '#F3F5F7' : '#9BA3AE', 'important');
+        else if (c && lum(c) < 0.34) e.style.setProperty('color', 'rgb(' + [c.r, c.g, c.b].map(function (v) { return Math.round(v + (255 - v) * 0.55); }).join(',') + ')', 'important');
+        var bc = rgb(cs.borderTopColor);
+        if (bc && cs.borderTopWidth !== '0px' && lum(bc) > 0.75 && sat(bc) < 0.2) e.style.setProperty('border-color', 'rgba(255,255,255,.09)', 'important');
+      }
+    }
+  }
+  var dpT = 0;
+  function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
+  if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=5'; (D.head || HT).appendChild(L); skin();
+    new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs')) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   var css = '' +
     '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
     '#yhg.out{opacity:0;pointer-events:none}' +
@@ -60,7 +99,7 @@
   tgLabel();
   g.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
-    if (t.id === 'ytg') { TH = TH === 'dark' ? 'light' : 'dark'; g.classList.remove('dark', 'light'); g.classList.add(TH); try { localStorage.setItem('yhg_th', TH); } catch (x) { } tgLabel(); }
+    if (t.id === 'ytg') { TH = TH === 'dark' ? 'light' : 'dark'; g.classList.remove('dark', 'light'); g.classList.add(TH); try { localStorage.setItem('yhg_th', TH); } catch (x) { } tgLabel(); skin(); if (TH === 'light') { setTimeout(function () { location.reload(); }, 0); } else dpSoon(); }
     if (t.id === 'ygb') { g.classList.add('out'); setTimeout(function () { g.remove(); }, 500); applyWx(); }
   });
   /* טעינה: מוצג עד שהאפליקציה עלתה (ולפחות רגע קצר כדי לראות), ואז מסך הכניסה */
