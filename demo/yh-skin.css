@@ -291,3 +291,7 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #ast9lg.ai-talk .
 @keyframes yhbPulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.08);opacity:1}}
 @keyframes yhbSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-cube,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-face,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-e,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhb-sh{animation:none!important}}
+
+/* התיקייה שלי (יהב 6.12): הכתב על הזהב נבלע — כתב כהה ובולט על הזהב */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.myfrow b{color:#14110B!important;-webkit-text-fill-color:#14110B!important;font-weight:800!important;font-size:17px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) button.myfrow small{color:#2B2416!important;-webkit-text-fill-color:#2B2416!important;font-weight:600!important;font-size:14.5px!important;opacity:1!important;text-shadow:0 1px 0 rgba(255,255,255,.25)}
