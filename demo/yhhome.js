@@ -71,9 +71,9 @@
   /* דמות העוזר (יהב 6.12): גוף תלת־ממדי, עיניים ממצמצות ומסתכלות, פה שזז כשמדבר. רק מראה — הלחיצה והפעולות של העוזר לא משתנות.
      המצבים מגיעים מהעוזר עצמו: ai-listen / ai-think / ai-talk על #ast9lg */
   function bot() {
-    var a = D.getElementById('ast9lg'); if (!a || a.querySelector('.yhbot')) return;
+    var a = D.getElementById('ast9lg'); if (!a || a.querySelector('.yhbot .yhb-cube')) return; var o = a.querySelector('.yhbot'); if (o) o.remove();
     var b = D.createElement('div'); b.className = 'yhbot'; b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = '<div class="yhb-sh"></div><div class="yhb-body"><div class="yhb-gl"></div><div class="yhb-face"><i class="yhb-e"></i><i class="yhb-e"></i><b class="yhb-m"></b></div></div>';
+    b.innerHTML = '<div class="yhb-sh"></div><i class="yhb-halo"></i><i class="yhb-spin"></i><div class="yhb-cube"><i class="yhb-f yhb-fr"><span class="yhb-face"><i class="yhb-e"></i><i class="yhb-e"></i><b class="yhb-m"></b></span></i><i class="yhb-f yhb-bk"></i><i class="yhb-f yhb-lf"></i><i class="yhb-f yhb-rt"></i><i class="yhb-f yhb-tp"></i><i class="yhb-f yhb-bt"></i></div>';
     a.appendChild(b);
   }
   var T = 0;
