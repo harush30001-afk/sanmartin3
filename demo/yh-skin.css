@@ -301,7 +301,6 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin :is(.btn.pr
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhbadge{background:var(--yh-selected)!important;color:var(--yh-accent)!important;box-shadow:inset 0 0 0 1px var(--yh-accent)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav{background:var(--yh-panel)!important;border-top:1px solid var(--yh-border)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav .ni2{color:var(--yh-muted)!important}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin .nav .ni2.on{color:var(--yh-accent)!important}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhrow .yi{background:transparent!important;color:var(--yh-accent)!important;box-shadow:inset 0 0 0 1px var(--yh-accent)!important}
 /* רשימות: תמונה מהקטלוג בתוך הכרטיס, ממוסגרת, בלי לחתוך את הפריט */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #main .lstile.yhimg{min-height:92px!important;padding-right:144px!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #main .lstile.yhimg::before{top:8px!important;bottom:8px!important;right:8px!important;width:122px!important;border-radius:9px!important;border:1px solid var(--yh-border)!important}
