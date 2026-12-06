@@ -49,7 +49,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=44'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=11'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=45'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=11'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   var css = '' +
     '#yhg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;font-family:Heebo,Assistant,system-ui,sans-serif;direction:rtl;transition:opacity .45s ease;-webkit-font-smoothing:antialiased;overflow:hidden}' +
@@ -88,7 +88,7 @@
   g.innerHTML =
     '<div class="yg-top">מערכת לניהול פרויקטי בנייה</div><div class="yg-tl"></div>' +
     '<div class="yg-mid">' +
-    '<img class="yg-lg" src="yh-logo.png?v=1" alt="YH">' +
+    '<img class="yg-lg" src="yh-logo.webp?v=1" alt="YH">' +
     '<div class="yg-ld"><div class="yg-lt">טוען את סביבת העבודה…</div><div class="yg-dots"><i></i><i></i><i></i></div></div>' +
     '<div class="yg-lgn"><div class="yg-gd"></div><div class="yg-h1">כניסה למערכת</div><div class="yg-sub">התחברות לחשבון הארגוני</div>' +
     '<button type="button" class="yg-gb" id="ygb">' + G + '<span>התחברות עם Google</span></button><div class="yg-ge" id="yge"></div>' +
@@ -105,8 +105,9 @@
   });
   /* טעינה: מוצג עד שהאפליקציה עלתה (ולפחות רגע קצר כדי לראות), ואז מסך הכניסה */
   var t0 = Date.now();
-  function toLogin() { setTimeout(function () { g.classList.add('login'); }, Math.max(0, 1600 - (Date.now() - t0))); }
-  if (D.readyState === 'complete') toLogin(); else W.addEventListener('load', toLogin);
+  /* מהירות: לא מחכים לכל התמונות (load) — רק שהאפליקציה עצמה מוכנה; התמונות ממשיכות לרדת ברקע */
+  function toLogin() { setTimeout(function () { g.classList.add('login'); }, Math.max(0, 500 - (Date.now() - t0))); }
+  if (D.readyState !== 'loading') toLogin(); else D.addEventListener('DOMContentLoaded', toLogin);
 
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
