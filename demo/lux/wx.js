@@ -138,12 +138,12 @@
   /* ------------------------------------------------------------------ weather presets */
   // cover: cloud coverage, dens: optical density, thick: slab thickness (km), dark: base darkening, cir: cirrus,
   // rain: 0..1, fine: drizzle fineness, wet, lens: drops on glass, storm: lightning rate, wind: 0..1, dust, haze, birds, spd: cloud speed factor
-  var BASE = { cover: .22, dens: 1, thick: 1.1, dark: 0, cir: .45, rain: 0, fine: 0, wet: 0, lens: 0, storm: 0, wind: .14, dust: 0, haze: 0, birds: 1, spd: 1, over: 0, lit: 0 };
+  var BASE = { cover: .4, dens: 1.45, thick: 2.3, dark: .06, cir: .3, rain: 0, fine: 0, wet: 0, lens: 0, storm: 0, wind: .14, dust: 0, haze: 0, birds: 1, spd: 1, over: 0, lit: 0 };
   function P(o) { var r = {}; for (var k in BASE) r[k] = BASE[k]; for (k in o) r[k] = o[k]; return r; }
   var WEATHER = {
     clear: P({}),
-    partly: P({ cover: .42, cir: .3 }),
-    cloudy: P({ cover: .7, dens: 1.0, thick: 1.5, dark: .32, cir: .05, wind: .3, birds: .25, over: .15, spd: 1.1, lit: .12 }),
+    partly: P({ cover: .56, dens: 1.6, thick: 2.8, dark: .12, cir: .2 }),
+    cloudy: P({ cover: .84, dens: 1.7, thick: 3.4, dark: .48, cir: .05, wind: .3, birds: .25, over: .15, spd: 1.1, lit: .12 }),
     drizzle: P({ cover: .4, dens: 1.0, thick: 1.4, dark: .22, cir: .15, rain: .24, fine: 1, wet: .2, lens: .06, wind: .22, birds: 0, over: 0, spd: 1.1, lit: 0 }),
     rain: P({ cover: .97, dens: 1.9, thick: 2.6, dark: .78, cir: 0, rain: .9, wet: 1, lens: .75, wind: .45, birds: 0, over: .9, spd: 1.35, lit: .35 }),
     storm: P({ cover: 1, dens: 2.4, thick: 5.5, dark: .95, cir: 0, rain: 1, wet: 1, lens: .85, storm: 1, wind: .7, birds: 0, over: .95, spd: 1.6, lit: .45 }),
