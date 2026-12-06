@@ -130,3 +130,11 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome body #main
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .gearb,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb{width:48px!important;height:48px!important;min-height:48px!important;border-radius:10px!important;background:#182029e8!important;border:0!important;color:#fff!important;box-shadow:0 6px 18px #0d121a40!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb svg,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome .gearb i{color:#fff!important;stroke:#fff!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{pointer-events:auto;cursor:pointer;display:inline-block;float:right}
+/* תמונת הבית הפוטוריאליסטית של GPT (owner-hero) במקום ציור המנוע — ?hero=live מחזיר את השמיים החיים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lxsky,html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh canvas{visibility:hidden!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh{background:#1d2230!important;overflow:hidden}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{content:"";position:absolute;inset:0;background:url(yh-hero.jpg) 50% 0/cover no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate;z-index:0}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lxtop{background:linear-gradient(180deg,rgba(12,16,26,.5),rgba(12,16,26,0))!important}
+@keyframes yhkb{from{transform:scale(1)}to{transform:scale(1.045) translateX(-1.2%)}}
+@media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{animation:none}}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #luxh .lxch{visibility:hidden!important}
