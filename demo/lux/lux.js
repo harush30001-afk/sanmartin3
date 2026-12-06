@@ -23,7 +23,7 @@
   var AST = (location.search.match(/[?&]ast=([1-5])\b/) || [])[1]; if (AST) lsSet('lux_ast', AST); else AST = /^[1-5]$/.test(lsGet('lux_ast') || '') ? lsGet('lux_ast') : '3';   /* יהב 2.12: הקסדה */     // דמות העוזר — רק בתצוגה המקדימה
   var RM = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var AR = 2340 / 2520, ROOF = 0.083, BASE = 0.79, HORIZON = 0.5675, FOCUSX = 0.485;   // מידות תמונת הבניינים (bld.webp, hero2: זום מתחילת החומה + כביש). BASE = מתחת לכביש — הברכה לא על המכוניות
-  var ZOOM = 1.0;                                                                      // "זום קטן" על הבניינים (יהב 2.12, כמו בבחירת הזווית)
+  var ZOOM = /(^| )yhs( |$)/.test(H.className) ? 1.24 : 1.0;                                                                      // "זום קטן" על הבניינים (יהב 2.12, כמו בבחירת הזווית)
   var ASSET = (function () { var s = D.currentScript && D.currentScript.src || ''; return s ? s.replace(/[^/]*$/, '') : 'lux/'; })();
 
   function applyTheme() {
@@ -110,17 +110,17 @@
     var Wd = H.clientWidth || W.innerWidth, st = safeTop();
     var pb = D.getElementById('prvbar'); if (pb && pb.getClientRects().length) st = Math.max(st, pb.getBoundingClientRect().bottom);   // פס "תצוגה מקדימה" למעלה
     // הכל לפי הרוחב (לא לפי גובה החלון): פתיחה/סגירה של סרגלי ספארי בגלילה לא משנה את השמיים
-    var ih = Math.round(Wd / AR * 1.02 * ZOOM), iw = ih * AR;
+    var ih = Math.round(Wd / AR * 1.02 * (/(^| )yhs( |$)/.test(H.className) ? 1.24 : ZOOM)), iw = ih * AR;
     var roofY = st + 8;                                           // הגג קרוב למעלה, תמיד בתוך המסך
     var y0 = roofY - ROOF * ih, baseY = y0 + BASE * ih;          // בסיס המגדלים
     var ctop = st + 8;                                            // העוזר וגלגל ההגדרות — למעלה משמאל
     var t0 = docTop(hd);
-    var textTop = Math.ceil(baseY + 30);   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
+    var YHS = /(^| )yhs( |$)/.test(H.className); var textTop = Math.ceil(baseY + (YHS ? 14 : 30));   /* יהב 2.12: מעבר רך מהתמונה ללבן (≈56px) ורק אחריו הברכה — לא על התמונה */                          // הברכה מתחילה מתחת לבסיס — אף פעם לא על הבניינים
     setVar('--lx-pt', Math.max(0, Math.round(textTop - t0)) + 'px');
     setVar('--lx-ctop', Math.round(ctop - t0) + 'px');
     setVar('--lx-ctopv', Math.round(ctop) + 'px');
     var hb = hd.getBoundingClientRect().bottom + (W.scrollY || 0);
-    var Hh = Math.ceil(Math.max(hb + 4, textTop + 60));
+    var Hh = Math.ceil(Math.max(hb + 4, textTop + (YHS ? 4 : 60)));
     setVar('--lx-h', Hh + 'px');
     setVar('--lx-f0', Math.round(baseY - 4) + 'px');
     if (eng && eng.ok) {
