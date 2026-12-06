@@ -129,7 +129,7 @@
       var h = D.getElementById('luxh'); if (!h && ++sn < 100) return; clearInterval(siv); if (!h || h.querySelector('.yhscn')) return;
       var sc = D.createElement('div'); sc.className = 'yhscn'; sc.setAttribute('aria-hidden', 'true');
       var bx = D.createElement('div'); bx.className = 'yhscb'; sc.appendChild(bx);
-      TR.forEach(function (t, i) { var im = D.createElement('i'); im.className = 'yhtr'; im.style.cssText = 'left:' + t[0] + '%;top:' + t[1] + '%;width:' + t[2] + '%;height:' + t[3] + '%;background-image:url(trees/t' + i + '.png);animation-delay:' + (-i * 0.73).toFixed(2) + 's;animation-duration:' + (3.1 + (i % 3) * 0.55).toFixed(2) + 's'; bx.appendChild(im); });
+      TR.forEach(function (t, i) { var im = D.createElement('i'); im.className = 'yhtr'; im.style.cssText = 'left:' + t[0] + '%;top:' + t[1] + '%;width:' + t[2] + '%;height:' + t[3] + '%;background-image:url(trees/t' + i + '.webp);animation-delay:' + (-i * 0.73).toFixed(2) + 's;animation-duration:' + (3.1 + (i % 3) * 0.55).toFixed(2) + 's'; bx.appendChild(im); });
       var rn = D.createElement('div'); rn.className = 'yhrain'; sc.appendChild(rn);
       if (Q.get('sk') === '1') { var sk1 = D.createElement('div'); sk1.className = 'yhsky'; var sk2 = D.createElement('div'); sk2.className = 'yhmist'; sc.insertBefore(sk2, bx); sc.insertBefore(sk1, sk2); var fl = D.createElement('div'); fl.className = 'yhflash'; sc.appendChild(fl); }
       h.appendChild(sc); HT.classList.add('yhscene');
