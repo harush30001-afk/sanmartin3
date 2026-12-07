@@ -6,6 +6,7 @@
   var D = document, W = window, Q = new URLSearchParams(location.search);
   function th0() {
     var q = Q.get('th'); if (q === 'light' || q === 'dark') return q;
+    try { if (localStorage.getItem('yh_th') === 'light') return 'light'; } catch (e) { }
     return 'dark'; /* יהב 6.12: "הכל שחור, יפה" — שחור קבוע; ?th=light רק להשוואה */
   }
   var TH = th0();
