@@ -411,3 +411,6 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky vid
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhvs #luxh .lxsky{visibility:hidden!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .al9 :is(i,b,span){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.85)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .al9 b{color:#F3DCAE!important;-webkit-text-fill-color:#F3DCAE!important}
+/* 1085: כניסה רכה של סרטון השמיים */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky video{opacity:0;transition:opacity 1.4s ease}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky.on video{opacity:1}
