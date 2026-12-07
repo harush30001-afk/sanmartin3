@@ -50,7 +50,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=51'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=13'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=51'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=14'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
@@ -59,7 +59,7 @@
       var e = W.__lux && W.__lux.eng; if (!e && ++n < 120) return; clearInterval(iv); if (!e) return;
       try { e.setBuildingVisible(false); } catch (x) { }
       /* איכות גבוהה קבועה (יהב 6.12: "שהגרפיקה תהיה ממש גבוהה") — בלי הורדת איכות אוטומטית */
-      try { e.o.quality = 1; e.yhHQ = 1; e.quality = 1; e.maxDpr = 2; e.cloudScaleOpt = 0.62; e.fScene = null; e.resize(); } catch (x) { }
+      try { e.o.quality = 1; e.yhHQ = 1; e.quality = 1; e.maxDpr = 2; e.cloudScaleOpt = 1; /* 1076 (יהב "איכות העננים"): עננים בחדות מלאה */ e.fScene = null; e.resize(); } catch (x) { }
       /* מזג האוויר הנוכחי כמחלקה — לגשם מלפני המגדלים ולרוח בעצים */
       var lastWx = '';
       setInterval(function () { var n2 = ''; try { n2 = e.weatherName(); } catch (x) { } if (n2 && n2 !== lastWx) { if (lastWx) HT.classList.remove('yhwx-' + lastWx); HT.classList.add('yhwx-' + n2); lastWx = n2; } }, 1000);

@@ -116,9 +116,10 @@
     if (hd.style.getPropertyValue('--yh-at') !== at) hd.style.setProperty('--yh-at', at);
     if (!hd.querySelector('.yhastfx')) { var fx = D.createElement('div'); fx.className = 'yhastfx'; fx.setAttribute('aria-hidden', 'true'); hd.appendChild(fx); }
     var w = hd.querySelector('.wxline'), wt = w ? (w.textContent || '') : '';
-    var rain = /גשם|סער|ממטר|טפטוף|ברד/.test(wt) || /yhwx-(rain|storm|drizzle)/.test(HT.className) || !!hd.querySelector('.al9 i');
+    /* 1076 (יהב "יורד עליו גשם, תעיף את זה"): אין יותר גשם על העוזר. גשם אמיתי (עכשיו) יורד על כל הסצנה (.yhrain), לא על העוזר; התחזית של מחר לא מפעילה כלום */
+    var rain = /yhwx-(rain|storm|drizzle)/.test(HT.className);
     var sun = !rain && HT.classList.contains('yhtod-day') && /yhwx-clear/.test(HT.className);
-    if (HT.classList.contains('yhast-rain') !== rain) HT.classList.toggle('yhast-rain', rain);
+    if (HT.classList.contains('yhast-rain')) HT.classList.remove('yhast-rain');
     if (HT.classList.contains('yhast-sun') !== sun) HT.classList.toggle('yhast-sun', sun);
   }
   W.addEventListener('resize', function () { try { astPos(); } catch (e) { } });
