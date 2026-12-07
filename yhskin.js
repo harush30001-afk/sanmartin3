@@ -51,7 +51,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=51'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=14'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=52'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=16'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
@@ -85,6 +85,33 @@
       HT.classList.remove('yhtod-day', 'yhtod-dusk', 'yhtod-night'); HT.classList.add('yhtod-' + c);
     }
     tod(); setInterval(tod, 60000);
+    /* 1084 (יהב 7.12 "מאושר"): שמיים אמיתיים — סרטון שמיים (sky/) לפי מזג האוויר והשעה, מאחורי תמונת המגדלים, במקום העננים המצוירים */
+    /* רק סרטונים בלי קרקע/ים בולטים בתחתית (נבחרו מול הצילומים) */
+    var VS = { rain: ['rain-9624'], storm: ['storm-9704'], cloudy: ['cloudy-9680', 'cloudy-118'], partly: ['noon-26108', 'morning-51105'],
+      morning: ['morning-51105', 'noon-51102'], noon: ['noon-26108', 'noon-51102'], sunrise: ['sunrise-26532', 'sunrise-21143'], sunset: ['sunset-4119', 'partly-3133'],
+      night: ['night-4148', 'night-1704'], nightc: ['night-45587'] };
+    var vNow = '', vn = 0;
+    function vClip() {
+      var c = HT.className, tm = Q.get('t'), h, d = new Date();
+      if (tm && /^\d{1,2}:\d{2}$/.test(tm)) { var p = tm.split(':'); h = +p[0] + p[1] / 60; } else h = d.getHours() + d.getMinutes() / 60;
+      var ph = /yhtod-night/.test(c) ? 'night' : /yhtod-dusk/.test(c) ? (h < 12 ? 'sunrise' : 'sunset') : (h < 10.5 ? 'morning' : 'noon');
+      var w = (/yhwx-(\w+)/.exec(c) || [])[1] || 'clear', k;
+      if (/storm/.test(w)) k = 'storm'; else if (/rain|drizzle/.test(w)) k = ph === 'night' ? 'night' : 'rain';
+      else if (/cloud|overcast|fog|haze/.test(w)) k = ph === 'night' ? 'nightc' : 'cloudy'; else if (/partly/.test(w)) k = ph === 'night' ? 'night' : 'partly'; else k = ph;
+      var L = VS[k], day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); return L[day % L.length];
+    }
+    function vSky() {
+      var h = D.getElementById('luxh'); if (!h) { if (++vn < 100) setTimeout(vSky, 300); return; }
+      var box = h.querySelector('.yhvsky'), v;
+      if (!box) { box = D.createElement('div'); box.className = 'yhvsky'; box.setAttribute('aria-hidden', 'true'); v = D.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; box.appendChild(v); var sc = h.querySelector('.yhscn'); h.insertBefore(box, sc || null); v.addEventListener('playing', function () { HT.classList.add('yhvs'); }); }
+      v = box.querySelector('video'); var f = vClip(); if (f === vNow) return; vNow = f;
+      v.poster = 'sky/p/' + f + '.jpg'; box.style.backgroundImage = 'url(sky/p/' + f + '.jpg)'; HT.classList.add('yhvs');
+      var lite = !!(navigator.connection && navigator.connection.saveData);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || lite) return;
+      v.src = 'sky/' + f + '.mp4'; try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { }
+    }
+    setTimeout(vSky, 600); setInterval(vSky, 60000);
+    D.addEventListener('visibilitychange', function () { var v = D.querySelector('#luxh .yhvsky video'); if (!v || !v.src) return; if (D.hidden) v.pause(); else { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { } } });
   }
   photoSky();
   applyWx();

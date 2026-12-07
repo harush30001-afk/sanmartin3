@@ -30,9 +30,11 @@
     D.documentElement.classList.add('yhhome');
     var sub = txt(hd.querySelector('.crsub')), parts = sub.split('·').map(function (s) { return s.trim(); });
     var proj = (parts[1] || '').split(',')[0].trim() || 'הפרויקט';
+    /* 1084 (יהב 7.12): שם הפרויקט הוא "קטמון הצעירה"; "סאן מרטין 3" זה הרחוב — רק בכותרת הבית (שאר המערכת לא משתנה בלי אישור) */
+    if (/סאן מרטין/.test(proj)) proj = 'קטמון הצעירה';
     var small = [parts[0], (parts[1] || '').split(',').slice(1).join(',').trim()].filter(Boolean).join(' · ');
     var tt = D.createElement('div'); tt.id = 'yhtt';
-    tt.innerHTML = '<span class="yhbrand">YH</span><div class="yhst" role="button" tabindex="0" onclick="var c=this.closest(\'.crhd2\').querySelector(\'.crsub\');c&&c.click()"><small>' + esc(small) + '</small><h1>' + esc(proj) + '</h1></div>';
+    tt.innerHTML = '<span class="yhbrand">YH</span><div class="yhst" role="button" tabindex="0" onclick="var c=this.closest(\'.crhd2\').querySelector(\'.crsub\');c&&c.click()"><h1>' + esc(proj) + '</h1><small>' + esc(small) + '</small></div>'; /* 1084 (יהב 7.12 "מאושר"): שם הפרויקט קודם, האותיות הקטנות מתחתיו */
     hd.appendChild(tt);
     var all = tiles(), tStage = tile(/שלבי עבודה/), tDef = tile(/ליקויים/);
     var quick = all.filter(function (b) { return /רשימות|ליקויים פתוחים|שלבי עבודה/.test(txt(b.querySelector('b'))); }).slice(0, 3);
