@@ -1627,6 +1627,14 @@ html.th879[data-theme]:not(#t9z) body .wkit2.ls9 .wk3 button.r-zk:not(.on){color
 .ls9w .ls9norm::before{content:"";position:absolute;inset:0;background:#3E7659;opacity:.28;transform:scaleX(var(--ls9p,0));transform-origin:right}.ls9w .ls9norm span{position:relative}
 .ls9w .ls9addl{width:100%;border-color:rgba(62,118,89,.8);color:#2C5C45}
 .ls9w .ls9grh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 2px 6px;padding-bottom:4px;border-bottom:2px solid #B8935C}.ls9w .ls9grh b{font-size:18px;font-weight:900}
+/* 1085 (יהב 7.12 "מאושר"): כותרת החדר דבוקה מתחת לכותרת הרשימה · "X מתוך Y" · ＋ להוסיף פריט בסוף החדר · "לשנות" בזיכוי אוטומטי */
+.ls9w .ls9grh{position:sticky;top:var(--ls9gt,52px);z-index:3;background:#E4EFE7;color:#0F4C2F;border:0;border-radius:10px;padding:8px 12px;margin:14px 0 8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.4)}.ls9w .ls9grh b{color:#0F4C2F;flex:1;min-width:0}.ls9w .ls9grh .ls9cnt{flex:none;font-size:13px;font-weight:600;color:#5d5a52;white-space:nowrap}
+.cmbtg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #B8935C;border-radius:12px;overflow:hidden;margin:8px 0 10px}.cmbtg .cmbtgb{min-height:44px;border:0;background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}.cmbtg .cmbtgb.on{background:#B8935C;color:#fff}
+.ls9w .ls9src{font-size:12px;font-weight:500;color:var(--mu)}
+html[data-theme=dark] .ls9w .ls9grh{background:#1f3328;color:#9fdcb8}html[data-theme=dark] .ls9w .ls9grh b{color:#9fdcb8}html[data-theme=dark] .ls9w .ls9grh .ls9cnt{color:#b9b5aa}
+.ls9w .ls9xadd{margin:2px 0 10px}.ls9w .ls9xadd .ls9xb{width:100%;min-height:44px;border:1.5px dashed #B8935C;border-radius:12px;color:#8a6a2e;background:transparent;margin:0;font-size:15px}.ls9w .ls9xadd .ls9xb.on{border-style:solid;background:rgba(184,147,92,.12)}
+html[data-theme=dark] .ls9w .ls9xadd .ls9xb{color:#e0c48a}
+.wkit2.ls9 .ls9chg{border:0;background:none;padding:0 2px;min-height:32px;font:inherit;font-weight:800;color:#8a6a2e;text-decoration:underline;cursor:pointer}html[data-theme=dark] .wkit2.ls9 .ls9chg{color:#e0c48a}
 .ls9w .ls9yn{border:1.5px solid #B8935C;border-radius:16px;padding:10px;margin:8px 0 10px;background:rgba(184,147,92,.1)}.ls9w .ls9yn b{display:block;font-size:17px}
 .ls9w .ls9ask2{border:1.5px solid rgba(62,118,89,.8);border-radius:12px;padding:8px;margin:6px 0 8px;background:rgba(62,118,89,.07)}.ls9w .ls9ask2 b{display:block}
 .ls9w .ls9s{color:var(--mu);font-size:13px}.wkit2.ls9 .ls9s{margin:2px 0 4px}.wkit2.ls9 .ls9n{font-size:13px;margin:0 0 4px;color:#8a6a0a;font-weight:700}.wkit2.ls9 .ls9old{font-size:12.5px;color:var(--mu);margin-top:2px}
