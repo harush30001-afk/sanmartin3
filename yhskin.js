@@ -14,7 +14,7 @@
   /* שכבת עיצוב GPT (yh-skin.css): בהיר/כהה משלנו; ערכת lux נשארת "בהיר" כבסיס. ?skin=0 = המראה הקודם להשוואה */
   var SKIN = Q.get('skin') !== '0', HT = D.documentElement;
   /* מהירות: תמונת הבניינים והעוזר מתחילות לרדת מיד, בעדיפות גבוהה, כדי שיהיו מוכנות כשנכנסים */
-  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw3.webp', 'yh-advisor.webp?v=1'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
+  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw4.webp', 'yh-advisor.webp?v=1'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
   function skin() {
     if (!SKIN) return;
     try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
@@ -51,7 +51,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=54'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=16'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=55'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=16'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
@@ -100,11 +100,67 @@
       else if (/cloud|overcast|fog|haze/.test(w)) k = ph === 'night' ? 'nightc' : 'cloudy'; else if (/partly/.test(w)) k = ph === 'night' ? 'night' : 'partly'; else k = ph;
       var L = VS[k], day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); return L[day % L.length];
     }
+    function nCloud() { var w = (/yhwx-(\w+)/.exec(HT.className) || [])[1] || 'clear'; return /storm|rain|drizzle/.test(w) ? 3 : /cloud|overcast|fog|haze/.test(w) ? 2 : /partly/.test(w) ? 1 : 0; }
+    var NS = null;
+    function nSkyOff(box) { if (NS) { NS.stop = 1; NS = null; } var c = box.querySelector('.yhnsk'); if (c) c.remove(); }
+    function nSky(box, cl) {
+      nSkyOff(box);
+      var cv = D.createElement('canvas'); cv.className = 'yhnsk'; cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block'; box.appendChild(cv);
+      var g = cv.getContext('2d'), st = { stop: 0 }; NS = st;
+      var sd = 7; function rnd() { sd = sd * 16807 % 2147483647; return (sd - 1) / 2147483646; }
+      var W = 0, H = 0, R = 1, stars = [], clouds = [], bg = null, moonC = null;
+      /* שלב הירח האמיתי לפי התאריך (מולד ידוע 6.1.2000) ומיקום לפי השעה */
+      var now = new Date(), tm = Q.get('t'), hh = now.getHours() + now.getMinutes() / 60;
+      if (tm && /^\d{1,2}:\d{2}$/.test(tm)) { var pp = tm.split(':'); hh = +pp[0] + pp[1] / 60; }
+      var ph = ((now.getTime() / 864e5 - 10957.76) / 29.530588853) % 1; if (ph < 0) ph += 1; if (Q.get('mp')) ph = +Q.get('mp');
+      function mk(w, h) { var c = D.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+      function build() {
+        var r = box.getBoundingClientRect(); R = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * R); cv.height = Math.round(H * R);
+        bg = mk(W * R, H * R); var b = bg.getContext('2d'), gr = b.createLinearGradient(0, 0, 0, bg.height);
+        gr.addColorStop(0, '#050a18'); gr.addColorStop(.35, '#0b1630'); gr.addColorStop(.7, '#16233f'); gr.addColorStop(1, '#2a2e40');
+        b.fillStyle = gr; b.fillRect(0, 0, bg.width, bg.height);
+        var gl = b.createRadialGradient(bg.width * .5, bg.height * 1.05, 0, bg.width * .5, bg.height * 1.05, bg.height * .75); gl.addColorStop(0, 'rgba(255,170,100,.16)'); gl.addColorStop(1, 'rgba(255,170,100,0)'); b.fillStyle = gl; b.fillRect(0, 0, bg.width, bg.height);
+        sd = 7; stars = []; var n = cl >= 2 ? 14 : cl === 1 ? 32 : 46;
+        for (var i = 0; i < n; i++) { var y = Math.pow(rnd(), 1.4) * .62; stars.push({ x: rnd(), y: y, s: .45 + rnd() * .75 + (i < 3 ? .6 : 0), a: .35 + rnd() * .5 + (i < 3 ? .2 : 0), f: .6 + rnd() * 1.6, o: rnd() * 6.3 }); }
+        clouds = []; var cn = [3, 6, 10, 12][cl];
+        for (var j = 0; j < cn; j++) { var cw = W * (.35 + rnd() * .45), ch = cw * .5, c = mk(cw * R, ch * R), x = c.getContext('2d'), al = cl >= 2 ? .2 + rnd() * .14 : .1 + rnd() * .1;
+          for (var k = 0; k < 9; k++) { var bx = (.15 + rnd() * .7) * c.width, by = (.42 + rnd() * .16) * c.height, br = Math.min(c.height * .4, (.12 + rnd() * .14) * c.width), q = x.createRadialGradient(bx, by, 0, bx, by, br);
+            q.addColorStop(0, 'rgba(150,163,190,' + al + ')'); q.addColorStop(1, 'rgba(150,163,190,0)'); x.fillStyle = q; x.fillRect(0, 0, c.width, c.height); }
+          clouds.push({ c: c, x: rnd() * (W + cw) - cw, y: H * (-.04 + rnd() * (cl >= 2 ? .5 : .38)), v: 2.5 + rnd() * 4 }); }
+        /* הירח: עיגול מואר לפי השלב, עם ים ירחי עדין */
+        var mr = Math.max(7, Math.min(W, H) * .03); moonC = mk(mr * 2.4 * R, mr * 2.4 * R); var m = moonC.getContext('2d'), cx = moonC.width / 2, cy = moonC.height / 2, rr = mr * R, kk = Math.cos(2 * Math.PI * ph), wax = ph < .5;
+        m.save(); if (!wax) { m.translate(moonC.width, 0); m.scale(-1, 1); }
+        m.beginPath(); m.arc(cx, cy, rr, -Math.PI / 2, Math.PI / 2, false);
+        if (kk < 0) m.ellipse(cx, cy, Math.abs(kk) * rr, rr, 0, Math.PI / 2, Math.PI * 1.5, false); else m.ellipse(cx, cy, Math.abs(kk) * rr, rr, 0, Math.PI / 2, -Math.PI / 2, true);
+        m.closePath(); var mg = m.createRadialGradient(cx - rr * .3, cy - rr * .3, 0, cx, cy, rr); mg.addColorStop(0, '#fbf8ee'); mg.addColorStop(1, '#ddd8c8'); m.fillStyle = mg; m.fill(); m.clip();
+        [[-.3, -.2, .32], [.25, .15, .26], [-.05, .38, .2], [.35, -.35, .15]].forEach(function (s) { m.fillStyle = 'rgba(150,150,140,.28)'; m.beginPath(); m.arc(cx + s[0] * rr, cy + s[1] * rr, s[2] * rr, 0, 7); m.fill(); });
+        m.restore(); st.mr = mr; st.lit = (1 - kk) / 2;
+      }
+      function moonXY() { var tr = (12 + ph * 24.84) % 24, ha = hh - tr; while (ha > 12) ha -= 24; while (ha < -12) ha += 24; if (Math.abs(ha) > 6.2) return null; var a = Math.cos(ha / 6.2 * Math.PI / 2); return { x: W * (.78 + ha / 6.2 * .16), y: H * (.53 - a * .21) }; } /* מסלול הירח בפס השמיים שבין המגדלים, מתחת לכותרת */
+      var last = 0, t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function frame(ts) {
+        if (st.stop) return; if (!still) requestAnimationFrame(frame);
+        if (ts - last < 45 && !still) return; var dt = Math.min(.2, (ts - last) / 1000); last = ts; if (D.hidden) return;
+        var r = box.getBoundingClientRect(); if (Math.abs(r.width - W) > 2 || Math.abs(r.height - H) > 2) build();
+        var t = (ts - t0) / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(R, 0, 0, R, 0, 0);
+        for (var i = 0; i < stars.length; i++) { var s = stars[i], a = s.a * (.78 + .22 * Math.sin(t * s.f + s.o)); g.globalAlpha = a; g.fillStyle = '#eef2ff'; g.beginPath(); g.arc(s.x * W, s.y * H, s.s, 0, 7); g.fill(); }
+        g.globalAlpha = 1; var mp = moonXY();
+        if (mp && st.lit > .03) { var gl = g.createRadialGradient(mp.x, mp.y, 0, mp.x, mp.y, st.mr * 7); gl.addColorStop(0, 'rgba(220,228,255,' + (.22 * st.lit) + ')'); gl.addColorStop(1, 'rgba(220,228,255,0)'); g.fillStyle = gl; g.fillRect(mp.x - st.mr * 7, mp.y - st.mr * 7, st.mr * 14, st.mr * 14); g.drawImage(moonC, mp.x - st.mr * 1.2, mp.y - st.mr * 1.2, st.mr * 2.4, st.mr * 2.4); }
+        for (var j = 0; j < clouds.length; j++) { var c = clouds[j], cw = c.c.width / R; if (!still) c.x += c.v * dt; if (c.x > W) c.x = -cw; g.drawImage(c.c, c.x, c.y, cw, c.c.height / R); }
+      }
+      build(); requestAnimationFrame(frame);
+    }
     function vSky() {
       var h = D.getElementById('luxh'); if (!h) { if (++vn < 300) setTimeout(vSky, 100); return; } /* 1087 (יהב 7.12 "לוקח 3–4 שניות"): מתחילים מיד */
       var box = h.querySelector('.yhvsky'), v;
       if (!box) { box = D.createElement('div'); box.className = 'yhvsky'; box.setAttribute('aria-hidden', 'true'); v = D.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; box.appendChild(v); var sc = h.querySelector('.yhscn'); h.insertBefore(box, sc || null); v.addEventListener('playing', function () { HT.classList.add('yhvs'); box.classList.add('on'); }); }
-      v = box.querySelector('video'); var f = vClip(); if (f === vNow) return; vNow = f;
+      v = box.querySelector('video'); var f = vClip();
+      /* 1089 (יהב 7.12 "בלילה טיפה כוכבים, ירח אמיתי, קצת עננים חולפים"): לילה = שמיים מצוירים בזמן אמת במקום סרטון שביל החלב */
+      var cl = /yhtod-night/.test(HT.className) ? nCloud() : -1;
+      if (cl >= 0) { var nk = 'nsky' + cl; if (nk === vNow) return; vNow = nk; try { v.pause(); } catch (x) { } v.removeAttribute('src'); v.removeAttribute('poster'); box.style.backgroundImage = 'none'; box.style.backgroundColor = '#0a1226'; box.classList.remove('on'); HT.classList.add('yhvs'); nSky(box, cl); return; }
+      nSkyOff(box); box.style.backgroundColor = '';
+      if (f === vNow) return; vNow = f;
       v.poster = 'sky/p/' + f + '.jpg'; box.style.backgroundImage = 'url(sky/p/' + f + '.jpg)'; HT.classList.add('yhvs');
       var lite = !!(navigator.connection && navigator.connection.saveData);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || lite) return;
