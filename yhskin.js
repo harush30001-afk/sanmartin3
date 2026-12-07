@@ -14,7 +14,7 @@
   /* שכבת עיצוב GPT (yh-skin.css): בהיר/כהה משלנו; ערכת lux נשארת "בהיר" כבסיס. ?skin=0 = המראה הקודם להשוואה */
   var SKIN = Q.get('skin') !== '0', HT = D.documentElement;
   /* מהירות: תמונת הבניינים והעוזר מתחילות לרדת מיד, בעדיפות גבוהה, כדי שיהיו מוכנות כשנכנסים */
-  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw.webp', 'yh-advisor.webp?v=1'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
+  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw3.webp', 'yh-advisor.webp?v=1'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
   function skin() {
     if (!SKIN) return;
     try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
@@ -51,7 +51,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=53'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=16'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=54'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=16'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
@@ -101,7 +101,7 @@
       var L = VS[k], day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); return L[day % L.length];
     }
     function vSky() {
-      var h = D.getElementById('luxh'); if (!h) { if (++vn < 100) setTimeout(vSky, 300); return; }
+      var h = D.getElementById('luxh'); if (!h) { if (++vn < 300) setTimeout(vSky, 100); return; } /* 1087 (יהב 7.12 "לוקח 3–4 שניות"): מתחילים מיד */
       var box = h.querySelector('.yhvsky'), v;
       if (!box) { box = D.createElement('div'); box.className = 'yhvsky'; box.setAttribute('aria-hidden', 'true'); v = D.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; box.appendChild(v); var sc = h.querySelector('.yhscn'); h.insertBefore(box, sc || null); v.addEventListener('playing', function () { HT.classList.add('yhvs'); box.classList.add('on'); }); }
       v = box.querySelector('video'); var f = vClip(); if (f === vNow) return; vNow = f;
@@ -110,7 +110,7 @@
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || lite) return;
       box.classList.remove('on'); v.src = 'sky/hq/' + f + '.mp4'; /* 1085: מואט, לולאה חלקה */ try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { }
     }
-    setTimeout(vSky, 600); setInterval(vSky, 60000);
+    vSky(); setInterval(vSky, 60000);
     D.addEventListener('visibilitychange', function () { var v = D.querySelector('#luxh .yhvsky video'); if (!v || !v.src) return; if (D.hidden) v.pause(); else { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { } } });
   }
   photoSky();

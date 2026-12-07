@@ -133,7 +133,7 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhtt .yhst{point
 /* תמונת הבית הפוטוריאליסטית של GPT (owner-hero) במקום ציור המנוע — ?hero=live מחזיר את השמיים החיים */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh canvas.lxcars{visibility:hidden!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh{background:#1d2230!important;overflow:hidden}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{content:"";position:absolute;inset:0;z-index:5!important;pointer-events:none;opacity:1!important;visibility:visible!important;background:url(yh-hero-tw.webp) 50% 0/cover no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate;z-index:0}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{content:"";position:absolute;inset:0;z-index:5!important;pointer-events:none;opacity:1!important;visibility:visible!important;background:url(yh-hero-tw3.webp) 50% 0/cover no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate;z-index:0}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh .lxtop{background:linear-gradient(180deg,rgba(12,16,26,.5),rgba(12,16,26,0))!important}
 @keyframes yhkb{from{transform:scale(1)}to{transform:scale(1.045) translateX(-1.2%)}}
 @media (prefers-reduced-motion:reduce){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto #luxh::before{animation:none}}
@@ -206,7 +206,7 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .crh
 /* סצנה: המגדלים + עצים ברוח + גשם מלפנים */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhphoto.yhscene #luxh::before{content:none!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscn{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{position:absolute;background:url(yh-hero-tw.webp) 0 0/100% 100% no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) .yhscb{position:absolute;background:url(yh-hero-tw3.webp) 0 0/100% 100% no-repeat;transform-origin:45% 60%;animation:yhkb 38s ease-in-out infinite alternate}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhtod-day .yhscb{filter:brightness(1.12) contrast(1.04) saturate(.92)}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhtod-night .yhscb{filter:brightness(.82) saturate(.9)}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhscene:is(.yhwx-rain,.yhwx-storm) .yhscb{filter:brightness(.8) saturate(.82) contrast(1.06)!important}
@@ -412,5 +412,5 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhvs #luxh .lxsky
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .al9 :is(i,b,span){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.85)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #main .crhd2 .al9 b{color:#F3DCAE!important;-webkit-text-fill-color:#F3DCAE!important}
 /* 1085: כניסה רכה של סרטון השמיים */
-html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky video{opacity:0;transition:opacity 1.4s ease}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky video{opacity:0;transition:opacity .35s ease}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky.on video{opacity:1}

@@ -73,8 +73,9 @@
     var P = project(); eng.setLocation(P.lat, P.lon, P.tz);
     var w = wxData(), c = w && w.current;
     if (c && c.weather_code != null) {
-      var sig = c.weather_code + '|' + c.wind_speed_10m + '|' + (w.t || '');
-      if (sig !== wxSig) { wxSig = sig; eng.setWeatherCode(+c.weather_code, { wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0 }); }
+      var sig = c.weather_code + '|' + c.precipitation + '|' + c.wind_speed_10m + '|' + (w.t || '');
+      /* 1087 (יהב 7.12): יורד גשם עכשיו (משקעים בפועל) — גשם גם כשהקוד אומר רק "מעונן" */ var wc = +c.weather_code; if (+c.precipitation > 0.1 && wc < 51) wc = 61;
+      if (sig !== wxSig) { wxSig = sig; eng.setWeatherCode(wc, { wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0 }); }
       try { if (w.daily && w.daily.sunrise) eng.setSunTimes(w.daily.sunrise[0], w.daily.sunset[0]); } catch (e) { }
     }
   }

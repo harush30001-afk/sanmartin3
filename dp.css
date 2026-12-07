@@ -1629,6 +1629,14 @@ html.th879[data-theme]:not(#t9z) body .wkit2.ls9 .wk3 button.r-zk:not(.on){color
 .ls9w .ls9grh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 2px 6px;padding-bottom:4px;border-bottom:2px solid #B8935C}.ls9w .ls9grh b{font-size:18px;font-weight:900}
 /* 1085 (יהב 7.12 "מאושר"): כותרת החדר דבוקה מתחת לכותרת הרשימה · "X מתוך Y" · ＋ להוסיף פריט בסוף החדר · "לשנות" בזיכוי אוטומטי */
 .ls9w .ls9grh{position:sticky;top:var(--ls9gt,52px);z-index:3;background:#E4EFE7;color:#0F4C2F;border:0;border-radius:10px;padding:8px 12px;margin:14px 0 8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.4)}.ls9w .ls9grh b{color:#0F4C2F;flex:1;min-width:0}.ls9w .ls9grh .ls9cnt{flex:none;font-size:13px;font-weight:600;color:#5d5a52;white-space:nowrap}
+.mrbig{display:block;width:100%;margin-top:8px;min-height:48px;background:#C9AD73;color:#1a1611;border:0;font-weight:800;font-size:16px}
+.lsact .mrbtn{border-color:#C9AD73;font-weight:800}
+.mrtab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mrtab .chip{min-height:44px;font-weight:700}
+.mrf .chip{min-height:40px}
+.mrsc{overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}
+.mrt{width:100%;border-collapse:collapse;font-size:14px}.mrt th{position:sticky;top:0;background:#2a2518;color:#C9AD73;text-align:right;padding:8px 6px;white-space:nowrap;font-weight:700}.mrt td{border-bottom:1px solid rgba(128,128,128,.3);padding:8px 6px;vertical-align:top}.mrt td small{opacity:.7}.mrt tr{cursor:pointer}
+.mrs{white-space:nowrap;font-weight:800}.mra{white-space:nowrap}.mra b{display:block;font-size:16px}.mra small{display:block;opacity:.7;font-size:12px}.mrt td:nth-child(3){min-width:7.5em}.mr-wd{color:#d99a3c}.mr-no,.mr-ms{color:#d9534f}.mr-ni{color:#c0392b}.mr-ok{color:#5a9e6f}.mr-zk{color:#a8894f}.mr-nc,.mr-wt{color:#8a8a8a}.mrw{color:#a8894f;font-weight:700}
+.mrh{margin:14px 0 4px;font-size:17px}
 .cmbtg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #B8935C;border-radius:12px;overflow:hidden;margin:8px 0 10px}.cmbtg .cmbtgb{min-height:44px;border:0;background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}.cmbtg .cmbtgb.on{background:#B8935C;color:#fff}
 .ls9w .ls9src{font-size:12px;font-weight:500;color:var(--mu)}
 html[data-theme=dark] .ls9w .ls9grh{background:#1f3328;color:#9fdcb8}html[data-theme=dark] .ls9w .ls9grh b{color:#9fdcb8}html[data-theme=dark] .ls9w .ls9grh .ls9cnt{color:#b9b5aa}
