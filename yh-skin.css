@@ -414,3 +414,9 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome #mai
 /* 1085: כניסה רכה של סרטון השמיים */
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky video{opacity:0;transition:opacity .35s ease}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #luxh .yhvsky.on video{opacity:1}
+/* 1108 (סקיצה 1077): ריבועי הבית לחיצים · "לבדיקה" · אירוע באתר */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi>[data-yt]{cursor:pointer;min-height:44px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi em{display:block;font-style:normal;font-size:13px;color:var(--ya,#c9a45c);margin-top:4px;font-weight:600}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi .yhchk{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#5a1f22;color:#ffb0b3;font-size:13px;font-weight:800;vertical-align:middle;margin-inline-start:4px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhinc .yhbadge{background:#5a1f22!important;color:#ffb0b3!important;border-color:#a33!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhinc .yhbadge b{font-size:20px}
