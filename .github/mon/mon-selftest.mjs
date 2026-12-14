@@ -10,7 +10,7 @@ const INDEX = Buffer.from('<html>…\n<!-- v: const APPV=1122 -->\n</html>'); //
 let ok = 0, bad = 0;
 const t = (name, cond, info) => { if (cond) ok++; else { bad++; console.log('✗', name, info === undefined ? '' : JSON.stringify(info)); } };
 
-const res = (status, body = '') => ({ status, ok: status >= 200 && status < 300, arrayBuffer: async () => { const b = Buffer.from(body); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, text: async () => String(body), json: async () => JSON.parse(body) });
+const res = (status, body = '', hdr = {}) => ({ status, headers: { get: k => hdr[k.toLowerCase()] ?? null }, ok: status >= 200 && status < 300, arrayBuffer: async () => { const b = Buffer.from(body); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, text: async () => String(body), json: async () => JSON.parse(body) });
 // fetch מדומה: routes = [[regex, (url, opt) => res | throw]]
 function mfetch(routes) {
   const calls = [];
@@ -50,10 +50,10 @@ const manGh = (a, b) => mgh({
 });
 // מריץ את כל הבקרה עם issue מדומה בזיכרון
 function world(initialBody) {
-  const W = { issue: initialBody == null ? null : { number: 7, title: L.TITLE, state: 'open', body: initialBody }, comments: [], mails: [], created: 0, failRead: false };
+  const W = { issue: initialBody == null ? null : { number: 7, title: L.TITLE, state: 'open', body: initialBody, user: { login: L.BOT } }, comments: [], mails: [], created: 0, failRead: false };
   W.gh = mgh({
     'GET /issues\\?': () => { if (W.failRead) { const e = new Error('x'); e.status = 502; throw e; } return W.issue ? [W.issue] : []; },
-    'POST /issues$': b => { W.created++; W.issue = { number: 7, title: b.title, state: 'open', body: b.body }; return W.issue; },
+    'POST /issues$': b => { W.created++; W.issue = { number: 7, title: b.title, state: 'open', body: b.body, user: { login: L.BOT } }; return W.issue; },
     'PATCH /issues/7$': b => { Object.assign(W.issue, b); return W.issue; },
     'POST /issues/7/comments': b => { W.comments.push(b.body); return {}; },
   });
@@ -163,6 +163,7 @@ export async function run() {
     // מייל שנכשל לא מסומן → ינסה שוב בריצה הבאה
     const W2 = world(null); let n = 0; W2.mailer = async () => { n++; if (n === 1) throw new Error('smtp'); };
     await W2.go(f); await W2.go(f, NOW + H); t('T7 מייל שנכשל נשלח שוב בריצה הבאה', n === 2, n);
+    await W2.go(f, NOW + 2 * H); t('T7 SMTP נכשל: התגובה ב-issue לא חוזרת כל שעה', W2.comments.length === 1, W2.comments.length);
     // ה-issue לא נקרא → שולח (fail-open) ולא יוצר issue כפול
     const W3 = world(L.renderBody({ v: 1, last_run: iso(NOW), run_url: 'u', checks: f, mailed: { M1: L.ilDate(NOW), M2: L.ilDate(NOW) } })); W3.failRead = true;
     await W3.go(f, NOW + H); t('T7 issue לא נקרא → מייל בכל זאת, בלי ליצור issue', W3.mails.length === 1 && W3.created === 0, [W3.mails.length, W3.created]);
@@ -206,6 +207,25 @@ export async function run() {
     const blob = [W2.issue.body, ...W2.comments, ...W2.mails.map(m => m.s + m.h), sum, ...logs].join('\n');
     t('T8 בלי סודות בשום פלט', !blob.includes('TOKEN-SECRET-123') && !blob.includes('PRIVATE KEY') && !blob.includes(sa.client_email), blob.slice(0, 200));
     void out;
+  }
+  // ---- issue מזויף במאגר ציבורי: issue באותו שם ממשתמש אחר לא נחשב ----
+  {
+    const fake = { number: 99, title: L.TITLE, state: 'open', user: { login: 'someone' }, body: L.renderBody({ v: 1, last_run: iso(NOW), run_url: 'u', checks: {}, mailed: { M1: L.ilDate(NOW) }, commented: { M1: L.ilDate(NOW) } }) };
+    const real = { number: 5, title: L.TITLE, state: 'open', user: { login: L.BOT }, body: 'x' };
+    t('issue של משתמש אחר באותו שם לא נבחר', (await L.findIssue(mgh({ 'GET /issues\\?': () => [fake] }), 'o/r')) === null);
+    t('issue של הבוט נבחר', (await L.findIssue(mgh({ 'GET /issues\\?': () => [fake, real] }), 'o/r')).number === 5);
+    const W = world(null); W.issue = fake; let created = 0;
+    W.gh = mgh({ 'GET /issues\\?': () => [fake], 'POST /issues$': b => { created++; return { number: 8, ...b }; }, 'PATCH /issues/8$': () => ({}), 'POST /issues/8/comments': () => ({}) });
+    await W.go({ M1: { s: 'fail', reason: 'x' } });
+    t('issue מזויף לא משתיק מייל', W.mails.length === 1 && created === 1, [W.mails.length, created]);
+  }
+  // ---- הפניה (302) של artifact/יומן: הטוקן לא נשלח לאחסון החיצוני ----
+  {
+    const f = mfetch([[/api\.github\.com\/.*\/logs/, () => res(302, '', { location: 'https://blob.example/x?sig=1' })], [/blob\.example/, () => res(200, 'LOG')]]);
+    const calls = []; const f2 = async (u, o = {}) => { calls.push({ u, auth: !!(o.headers && o.headers.authorization), redirect: o.redirect }); return f(u, o); };
+    const txt = await L.makeGh(f2, 'TKN')('GET', '/repos/o/r/actions/jobs/1/logs', null, { raw: 'text' });
+    t('302 נעקב ידנית ומחזיר את התוכן', txt === 'LOG', txt);
+    t('בלי Authorization לאחסון החיצוני', calls.length === 2 && calls[0].auth && !calls[1].auth && calls[0].redirect === 'manual', calls);
   }
   // ---- עזר: unzip, parse/render ----
   {

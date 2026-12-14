@@ -69,11 +69,17 @@ export async function checkSite({ fetch, base, files = ['index.html', 'd.html', 
 // ---------- GitHub API ----------
 export function makeGh(fetch, token, api = 'https://api.github.com') {
   return async (method, path, body, { raw } = {}) => {
-    const r = await fetch(api + path, {
-      method, redirect: 'follow', signal: TO(30000),
+    // raw (zip של artifact, יומן ריצה): GitHub עונה 302 לאחסון חיצוני. עוקבים ידנית ובלי כותרת ההרשאה, כדי שהטוקן לא יישלח החוצה והאחסון לא ידחה
+    let r = await fetch(api + path, {
+      method, redirect: raw ? 'manual' : 'follow', signal: TO(30000),
       headers: { authorization: `Bearer ${token}`, accept: raw ? '*/*' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
+    if (raw && r.status >= 300 && r.status < 400) {
+      const loc = r.headers && r.headers.get && r.headers.get('location');
+      if (!loc) { const e = new Error(`GitHub ${method} ${path.split('?')[0]} → ${r.status} בלי location`); e.status = r.status; throw e; }
+      r = await fetch(loc, { method: 'GET', signal: TO(60000) });
+    }
     if (!r.ok) { const e = new Error(`GitHub ${method} ${path.split('?')[0]} → ${r.status}`); e.status = r.status; throw e; }
     if (raw === 'text') return r.text();
     if (raw === 'buf') return Buffer.from(await r.arrayBuffer());
@@ -223,17 +229,21 @@ export function renderBody(st) {
     `הגוף הזה נכתב מחדש בכל ריצה. כשל חדש או חזרה לתקינות = תגובה (לכל היותר אחת ביום לכל סוג). בלי פרטים אישיים ובלי סודות, מספרים בלבד.\n\n${MARK}\n\`\`\`json\n${JSON.stringify(st, null, 1)}\n\`\`\`\n`;
 }
 // מחליט על מייל ותגובות. dedupe: כל סוג כשל (מזהה הבדיקה) נשלח לכל היותר פעם אחת ביום (תאריך ישראל).
+// מייל ותגובה נספרים בנפרד: מייל שנכשל (SMTP) ינסה שוב בריצה הבאה, אבל התגובה ב-issue לא תחזור כל שעה.
 export function decide(prev, checks, now) {
-  const today = ilDate(now), mailed = { ...((prev && prev.mailed) || {}) };
+  const today = ilDate(now), mailed = { ...((prev && prev.mailed) || {}) }, commented = { ...((prev && prev.commented) || {}) };
   const fails = Object.keys(checks).filter(k => checks[k].s === 'fail');
   const newKinds = fails.filter(k => mailed[k] !== today);
+  const newComment = fails.filter(k => commented[k] !== today);
   const recovered = Object.keys(checks).filter(k => checks[k].s === 'pass' && prev && prev.checks && prev.checks[k] && prev.checks[k].s === 'fail');
-  return { today, mailed, fails, newKinds, recovered };
+  return { today, mailed, commented, fails, newKinds, newComment, recovered };
 }
 
+// רק issue שפתח הבוט של Actions: במאגר ציבורי כל אחד יכול לפתוח issue באותו שם ולזייף את המצב (ולהשתיק התראות). הסינון כאן, לא בפרמטר של ה-API.
+export const BOT = 'github-actions[bot]';
 export async function findIssue(gh, repo) {
-  const l = await gh('GET', `/repos/${repo}/issues?state=all&creator=${encodeURIComponent('github-actions[bot]')}&per_page=100`);
-  const c = (l || []).filter(i => !i.pull_request && i.title === TITLE).sort((a, b) => (a.state === 'open' ? 0 : 1) - (b.state === 'open' ? 0 : 1) || b.number - a.number);
+  const l = await gh('GET', `/repos/${repo}/issues?state=all&sort=created&direction=desc&per_page=100`);
+  const c = (l || []).filter(i => !i.pull_request && i.title === TITLE && i.user && i.user.login === BOT).sort((a, b) => (a.state === 'open' ? 0 : 1) - (b.state === 'open' ? 0 : 1) || b.number - a.number);
   return c[0] || null;
 }
 
@@ -261,17 +271,20 @@ export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), ru
       } catch (e) { log('שליחת המייל נכשלה — ינסה שוב בריצה הבאה'); }
     }
   }
-  // דיווח שהמייל לא נשלח בגלל חוסר סודות: מסמנים גם אז, כדי שהתגובה ב-issue לא תחזור כל שעה
+  // בלי סודות מייל אין מה לנסות שוב: מסמנים, כדי שלא יירשם "ממתין למייל" לנצח
   if (!mailer) for (const k of d.newKinds) d.mailed[k] = d.today;
-  for (const k of Object.keys(d.mailed)) if (d.mailed[k] < ilDate(now - 7 * 86400000)) delete d.mailed[k];
-  const st = { v: 1, where, repo, last_run: new Date(now).toISOString(), run_url: runUrl, checks, mailed: d.mailed, fails: d.fails };
+  // תגובה: מסמנים לפני כתיבת הגוף (כדי שהסימון יישמר בו). אם רק התגובה עצמה נכשלת, היא תחסר היום, אבל הגוף עדיין מראה את הכשל
+  const lines = prevOk ? d.newComment.map(k => `❌ ${k} ${NAMES[k] || ''}: ${checks[k].reason}`).concat(d.recovered.map(k => `✅ ${k} ${NAMES[k] || ''}: חזר לתקינות`)) : [];
+  if (prevOk) for (const k of d.newComment) d.commented[k] = d.today;
+  const old = ilDate(now - 7 * 86400000);
+  for (const m of [d.mailed, d.commented]) for (const k of Object.keys(m)) if (m[k] < old) delete m[k];
+  const st = { v: 1, where, repo, last_run: new Date(now).toISOString(), run_url: runUrl, checks, mailed: d.mailed, commented: d.commented, fails: d.fails };
   const body = renderBody(st);
   let comments = 0;
   if (prevOk) {
     try {
-      if (!issue) issue = await gh('POST', `/repos/${repo}/issues`, { title: TITLE, body, labels: ['mon-status'] });
+      if (!issue) issue = await gh('POST', `/repos/${repo}/issues`, { title: TITLE, body });
       else await gh('PATCH', `/repos/${repo}/issues/${issue.number}`, { body, ...(issue.state !== 'open' ? { state: 'open' } : {}) });
-      const lines = d.newKinds.map(k => `❌ ${k} ${NAMES[k] || ''}: ${checks[k].reason}`).concat(d.recovered.map(k => `✅ ${k} ${NAMES[k] || ''}: חזר לתקינות`));
       if (lines.length) { await gh('POST', `/repos/${repo}/issues/${issue.number}/comments`, { body: lines.join('\n') + `\n\n[הריצה](${runUrl})` }); comments++; }
     } catch (e) { log(`עדכון ה-issue נכשל (${e.status || 'רשת'})`); }
   }
