@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="בדיקת מצלמה">
+<title>בדיקת מצלמה ופלאש</title>
+<meta name="claude:search" content="דף בדיקה קטן לאייפון: בודק אם צילום במצלמת הטלפון חוזר לדף, ואם אפשר להדליק פנס במצלמה שבתוך הדף. לא שומר ולא שולח שום דבר. ירוק ולבן, בעברית.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1512);--ink:light-dark(#10201a,#eef3f0);--g:#0F4C2F;--mu:light-dark(#55635c,#a9b8b0);--ln:light-dark(#d6dfd9,#2a3a33)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Arial,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}
+h1{font-size:26px;line-height:1.15;margin:4px 0 6px;color:var(--g)}
+@media(prefers-color-scheme:dark){h1{color:#7fd1a6}}
+p{margin:6px 0}.mu{color:var(--mu);font-size:14px}
+section{border:1.5px solid var(--ln);border-radius:14px;padding:12px;margin:14px 0}
+h2{font-size:18px;margin:0 0 6px}
+button,label.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:#fff;font:600 16px system-ui;margin:8px 0;cursor:pointer}
+button.o{background:transparent;color:inherit}
+img,video{width:100%;border-radius:10px;margin-top:8px;background:#000}
+.r{font-weight:600;padding:8px 10px;border-radius:10px;background:light-dark(#eef6f1,#16261e);margin-top:8px}
+ol{padding-inline-start:20px;margin:6px 0}
+</style>
+</head>
+<body><main>
+<h1>בדיקת מצלמה ופלאש</h1>
+<p class="mu">דף בדיקה בלבד. לא שומר ולא שולח שום תמונה. אחרי הבדיקה כתוב לי מה יצא בכל אחת משתי הבדיקות.</p>
+
+<section>
+<h2>בדיקה 1 · מצלמת הטלפון</h2>
+<ol>
+<li>לחץ "צלם", הדלק פלאש במצלמה וצלם.</li>
+<li>לחץ "השתמש בתמונה".</li>
+<li>בדוק: חזרת לדף הזה? התמונה מופיעה למטה?</li>
+<li>פתח את הגלריה (תמונות): נוספה שם התמונה?</li>
+</ol>
+<label class="b">📷 צלם<input id="f" type="file" accept="image/*" capture="environment" hidden></label>
+<div class="r" id="r1">עוד לא צולם</div>
+<img id="im" alt="" hidden>
+</section>
+
+<section>
+<h2>בדיקה 2 · מצלמה בתוך הדף + פנס</h2>
+<button id="op" class="o">פתח מצלמה בתוך הדף</button>
+<video id="v" playsinline muted hidden></video>
+<button id="tr" hidden>🔦 הדלק פנס</button>
+<button id="cl" class="o" hidden>סגור מצלמה</button>
+<div class="r" id="r2">עוד לא נבדק</div>
+</section>
+
+<p class="mu">איך לבדוק כמו באפליקציה: ב־Safari לחץ שיתוף ← "הוסף למסך הבית", ופתח את "בדיקת מצלמה" ממסך הבית. כך הבדיקה רצה בדיוק כמו האפליקציה.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const where=sa?'(נפתח ממסך הבית)':'(נפתח בדפדפן)';
+$('f').addEventListener('change',e=>{
+  const x=e.target.files&&e.target.files[0];
+  if(!x){$('r1').textContent='בוטל · לא חזרה תמונה '+where;return}
+  $('im').src=URL.createObjectURL(x);$('im').hidden=false;
+  $('r1').textContent='✓ התמונה חזרה לדף '+where+' · עכשיו בדוק בגלריה אם נוספה שם';
+});
+let st=null,tk=null,on=false;
+function stop(){if(tk&&on){try{tk.applyConstraints({advanced:[{torch:false}]})}catch(_){}}
+  if(st)st.getTracks().forEach(t=>t.stop());st=null;tk=null;on=false;
+  $('v').hidden=true;$('tr').hidden=true;$('cl').hidden=true;$('op').hidden=false;$('tr').textContent='🔦 הדלק פנס'}
+$('op').addEventListener('click',async()=>{
+  try{
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    $('v').srcObject=st;$('v').hidden=false;await $('v').play();
+    tk=st.getVideoTracks()[0];$('op').hidden=true;$('cl').hidden=false;
+    const c=tk.getCapabilities?tk.getCapabilities():{};
+    if(c.torch){$('tr').hidden=false;$('r2').textContent='המצלמה נפתחה '+where+' · הטלפון מדווח שיש פנס. לחץ "הדלק פנס".'}
+    else $('r2').textContent='המצלמה נפתחה '+where+' · הטלפון לא מדווח על פנס במצלמה הזו.';
+  }catch(err){$('r2').textContent='לא נפתחה מצלמה '+where+' · '+(err&&err.name||'שגיאה')}
+});
+$('tr').addEventListener('click',async()=>{
+  try{await tk.applyConstraints({advanced:[{torch:!on}]});on=!on;
+    $('tr').textContent=on?'🔦 כבה פנס':'🔦 הדלק פנס';
+    $('r2').textContent=on?'✓ הפנס דולק '+where:'הפנס כבוי';
+  }catch(err){on=false;$('tr').textContent='🔦 הדלק פנס';$('r2').textContent='הפנס לא נדלק '+where+' · '+(err&&err.name||'שגיאה')}
+});
+$('cl').addEventListener('click',stop);
+addEventListener('pagehide',stop);
+}
+</script>
+</body>
+</html>
