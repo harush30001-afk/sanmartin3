@@ -1,10 +1,11 @@
-# בקרה רציפה — החלק הציבורי (SPEC_MON_1214, יהב 14.12 "מאושר"). קוד: .github/mon/.
+# בקרה רציפה — החלק הציבורי (SPEC_MON_1214, סבב 2). קוד: .github/mon/.
 # בודק כל שעה: M1 האתר החי עולה (index.html, d.html, sw.js) · M2 APPV חי = .github/mon/expected_appv ·
 #             M3 index.html החי זהה לקובץ ב-main · M8 הבקרה עצמה רצה (פער מעל 3 שעות = חור).
-# המאגר ציבורי: היומנים וה-issue גלויים לכולם. לכן אין כאן FIREBASE_SA ואין גישה לנתונים, ומודפס רק עבר/נכשל ומספרים.
-# מה שנוגע בנתונים (גיבוי, מניפסט, מכסה, פעילות) רץ במאגר הפרטי sanmartin3-src (נדרש פיצול מטעמי פרטיות).
-# סודות אופציונליים: GMAIL_USER, GMAIL_APP_PASSWORD (מייל בכשל, לכל היותר אחד ביום לכל סוג). בלעדיהם הדיווח רק ב-issue.
+# המאגר ציבורי: היומנים וה-issue גלויים לכולם. לכן **אין כאן שום סוד** — לא FIREBASE_SA ולא מייל (MON-QA-05).
+# הבקרה הפרטית (sanmartin3-src) קוראת את ה-issue "בקרה רציפה — מצב" של המאגר הזה ושולחת את המייל על כשלים כאן (עד ~3 שעות איחור).
+# ריצה אדומה = ה-issue לא נכתב (הערוץ היחיד והדופק). כשל בבדיקה שדווח = ריצה ירוקה.
 # כל פריסה מאושרת מעדכנת את .github/mon/expected_appv באותו commit.
+# כיבוי הבקרה בלבד: Actions ← monitor ← ⋯ ← Disable workflow (שום דבר אחר לא מושפע).
 name: monitor
 on:
   schedule:
@@ -13,6 +14,8 @@ on:
 permissions:
   contents: read
   issues: write
+  pages: read
+  deployments: read
 concurrency:
   group: monitor
   cancel-in-progress: false
@@ -21,21 +24,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # sparse-checkout במצב cone כולל תמיד את הקבצים שבשורש, ולכן index.html מ-main נמצא כאן (מוכח בצעד הבא ובמבחן התהליך)
       - uses: actions/checkout@v4
         with:
           sparse-checkout: .github/mon
+      - name: index.html מ-main קיים (M3)
+        run: test -s index.html && echo "index.html $(wc -c < index.html) bytes"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: node .github/mon/mon-site.mjs --selftest
-      - name: nodemailer (רק אם הוגדרו סודות מייל)
-        working-directory: .github/mon
-        env:
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-        run: if [ -n "$GMAIL_USER" ]; then npm install --no-audit --no-fund --no-save nodemailer@6 >/dev/null; fi
-      - run: HEAD_TS=$(git log -1 --format=%ct) node .github/mon/mon-site.mjs
+      - run: node .github/mon/mon-site.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
