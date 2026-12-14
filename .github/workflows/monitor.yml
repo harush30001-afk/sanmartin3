@@ -1,0 +1,40 @@
+# בקרה רציפה — החלק הציבורי (SPEC_MON_1214, יהב 14.12 "מאושר"). קוד: .github/mon/.
+# בודק כל שעה: M1 האתר החי עולה (index.html, d.html, sw.js) · M2 APPV חי = .github/mon/expected_appv ·
+#             M3 index.html החי זהה לקובץ ב-main · M8 הבקרה עצמה רצה (פער מעל 3 שעות = חור).
+# המאגר ציבורי: היומנים וה-issue גלויים לכולם. לכן אין כאן FIREBASE_SA ואין גישה לנתונים, ומודפס רק עבר/נכשל ומספרים.
+# מה שנוגע בנתונים (גיבוי, מניפסט, מכסה, פעילות) רץ במאגר הפרטי sanmartin3-src (נדרש פיצול מטעמי פרטיות).
+# סודות אופציונליים: GMAIL_USER, GMAIL_APP_PASSWORD (מייל בכשל, לכל היותר אחד ביום לכל סוג). בלעדיהם הדיווח רק ב-issue.
+# כל פריסה מאושרת מעדכנת את .github/mon/expected_appv באותו commit.
+name: monitor
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/mon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node .github/mon/mon-site.mjs --selftest
+      - name: nodemailer (רק אם הוגדרו סודות מייל)
+        working-directory: .github/mon
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+        run: if [ -n "$GMAIL_USER" ]; then npm install --no-audit --no-fund --no-save nodemailer@6 >/dev/null; fi
+      - run: HEAD_TS=$(git log -1 --format=%ct) node .github/mon/mon-site.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
