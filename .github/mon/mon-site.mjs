@@ -15,7 +15,7 @@ const E = process.env, now = Date.now();
 const repo = E.GITHUB_REPOSITORY, runUrl = `${E.GITHUB_SERVER_URL || 'https://github.com'}/${repo}/actions/runs/${E.GITHUB_RUN_ID}`;
 const api = E.GITHUB_API_URL || 'https://api.github.com';
 const rd = p => { try { return readFileSync(p); } catch { return null; } };
-const localIndex = rd(join(HERE, '..', '..', 'index.html')); // מה-checkout של main; ה-workflow מוודא שהוא קיים (test -s)
+const localIndex = rd(join(HERE, '..', '..', 'index.html')); // מה-checkout של main. חסר/ריק → M3 נכשל עם אבחון שנכתב ל-issue (test -s בתוך הבקרה)
 const expectedAppv = rd(join(HERE, 'expected_appv'))?.toString('utf8') ?? null;
 const base = E.SITE_BASE || 'https://harush30001-afk.github.io/sanmartin3/';
 const gh = makeGh(fetch, E.GITHUB_TOKEN, api);
@@ -28,5 +28,5 @@ const res = await runMonitor({
     M8: checkLive(prev && prev.bad ? 'invalid' : prev && prev.last_run, now, 3),
   }),
 });
-// 1 = ה-issue (הערוץ היחיד כאן, וגם ה-heartbeat) לא נכתב → ריצה אדומה. כשל בבדיקה שדווח = 0.
+// 1 = גוף ה-issue (הערוץ היחיד כאן, וגם הדופק) לא נכתב → ריצה אדומה. כשל בבדיקה שדווח = 0.
 process.exit(res.exitCode);

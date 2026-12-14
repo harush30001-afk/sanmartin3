@@ -44,7 +44,8 @@ function zip(files, descriptor = false) { // zip קטן לבדיקה (deflate), 
   return Buffer.concat([...loc, cd, e]);
 }
 const sum = p => Object.values(p).reduce((a, b) => a + b, 0);
-const man = (run_id, paths, extra = {}) => JSON.stringify({ v: 1, run_id: String(run_id), docs: sum(paths), paths, ...extra });
+// r = ריצה (brun) → at = 5 דקות אחרי תחילת הריצה (בתוך החלון); או מזהה בלבד → בלי at (פגום, R3)
+const man = (r, paths, extra = {}) => JSON.stringify({ v: 1, run_id: String(typeof r === 'object' ? r.id : r), ...(typeof r === 'object' ? { at: iso(Date.parse(r.created_at) + 300000) } : {}), docs: sum(paths), paths, enc_sha256: 'e'.repeat(64), ...extra });
 // GitHub מדומה של ריצות גיבוי + מניפסטים לפי מזהה ריצה. files: { runId: תוכן manifest.json | null (אין artifact) }
 const manGh = (files, extraArts = []) => mgh({
   'GET /actions/artifacts\\?': () => ({ artifacts: Object.keys(files).filter(id => files[id] != null).map(id => ({ id: 1000 + +id, name: 'yh-manifest-' + id, workflow_run: { id: +id } })).concat(extraArts) }),
@@ -53,11 +54,13 @@ const manGh = (files, extraArts = []) => mgh({
 // מריץ את כל הבקרה עם issue מדומה בזיכרון
 function world(initialBody) {
   const W = { issue: initialBody == null ? null : { number: 7, title: L.TITLE, state: 'open', body: initialBody, user: { login: L.BOT } }, comments: [], mails: [], created: 0, failRead: false };
+  const boom = () => { const e = new Error('x'); e.status = 502; throw e; };
+  W.failWrite = 0; W.failComment = 0; W.patches = 0; // מספר הכשלים הבאים שיוזרקו
   W.gh = mgh({
-    'GET /issues\\?': () => { if (W.failRead) { const e = new Error('x'); e.status = 502; throw e; } return W.issue ? [W.issue] : []; },
-    'POST /issues$': b => { W.created++; W.issue = { number: 7, title: b.title, state: 'open', body: b.body, user: { login: L.BOT } }; return W.issue; },
-    'PATCH /issues/7$': b => { Object.assign(W.issue, b); return W.issue; },
-    'POST /issues/7/comments': b => { W.comments.push(b.body); return {}; },
+    'GET /issues\\?': () => { if (W.failRead) boom(); return W.issue ? [W.issue] : []; },
+    'POST /issues$': b => { if (W.failWrite > 0) { W.failWrite--; boom(); } W.created++; W.issue = { number: 7, title: b.title, state: 'open', body: b.body, user: { login: L.BOT } }; return W.issue; },
+    'PATCH /issues/7$': b => { if (W.failWrite > 0) { W.failWrite--; boom(); } W.patches++; Object.assign(W.issue, b); return W.issue; },
+    'POST /issues/7/comments': b => { if (W.failComment > 0) { W.failComment--; boom(); } W.comments.push(b.body); return {}; },
   });
   W.mailer = async (s, h) => { W.mails.push({ s, h }); };
   W.go = (checks, now = NOW, extra = {}) => L.runMonitor({ gh: W.gh, repo: 'o/r', where: 'בדיקה', runUrl: 'https://x/run/1', now, runChecks: async () => checks, mailer: W.mailer, log: () => { }, ...extra });
@@ -84,25 +87,41 @@ export async function run() {
   {
     const s = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', now: NOW });
     t('T2 M2 נכשל', s.M2.s === 'fail' && s.M2.n.live === 1122 && s.M2.n.expected === 1123, s.M2);
-    const g = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 5 * 60000, src: 'pages-build' }, now: NOW });
-    t('QA-04 בניית Pages לפני 5 דקות → לא נמדד צפוי, עם מקור הזמן', g.M2.s === 'na' && g.M2.expected && /בניית Pages/.test(g.M2.reason), g.M2);
-    const ge = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 5 * 60000, src: 'pages-build', errored: true }, now: NOW });
+    const g = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 5 * 60000, src: 'pages-build', state: 'success' }, now: NOW });
+    t('QA-04 בניית Pages שהושלמה לפני 5 דקות → לא נמדד צפוי, עם מקור הזמן', g.M2.s === 'na' && g.M2.expected && !g.M2.pending && /בניית Pages הושלמה/.test(g.M2.reason), g.M2);
+    // R3 (Dot §4.3): חסד רק לפריסה עם סטטוס הצלחה שנצפה. ממתינה / בלי סטטוס = חסד נפרד, מסומן ומוגבל (20 דקות), אף פעם לא הצלחה.
+    const gp = await L.checkSite({ fetch: site({}, Buffer.from('<!-- v: const APPV=1122 -->other')), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 5 * 60000, src: 'pages-deploy', state: 'pending' }, now: NOW });
+    t('R3 פריסה ממתינה לפני 5 דקות, תוכן חי שונה → לא נמדד "ממתינה, לא הצלחה" (pending), לא עבר', gp.M2.s === 'na' && gp.M2.pending && /ממתינה, לא אושרה/.test(gp.M2.reason) && /לא הצלחה/.test(gp.M2.reason) && gp.M3.s === 'na' && gp.M3.pending, [gp.M2, gp.M3]);
+    const gp2 = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 25 * 60000, src: 'pages-deploy', state: 'pending' }, now: NOW });
+    t('R3 פריסה ממתינה 25 דקות → החסד המוגבל נגמר, נכשל', gp2.M2.s === 'fail', gp2.M2);
+    const gn = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 5 * 60000, src: 'pages-deploy' }, now: NOW });
+    t('R3 פריסה בלי מצב ידוע → אין חסד, נכשל', gn.M2.s === 'fail', gn.M2);
+    const gs = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 25 * 60000, src: 'pages-deploy', state: 'success' }, now: NOW });
+    t('R3 פריסה מוצלחת לפני 25 דקות והאתר עדיין ישן → נכשל', gs.M2.s === 'fail', gs.M2);
+    const ge = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 5 * 60000, src: 'pages-build', state: 'errored' }, now: NOW });
     t('QA-04 בניית Pages נכשלה → אין חסד, נכשל', ge.M2.s === 'fail' && /נכשלה/.test(ge.M2.reason), ge.M2);
-    const go = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 60 * 60000, src: 'index-commit' }, now: NOW });
+    const go = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: INDEX, expectedAppv: '1123', deploy: { ts: NOW - 60 * 60000, src: 'index-commit', state: 'pending' }, now: NOW });
     t('QA-04 פריסה לפני שעה → נכשל', go.M2.s === 'fail', go.M2);
     const h = await L.checkSite({ fetch: site({}, Buffer.from('<!-- v: const APPV=1122 -->x')), base: 'https://s/', localIndex: INDEX, expectedAppv: '1122', now: NOW });
     t('T2 M3 נכשל כשהאתר החי שונה מ-main', h.M3.s === 'fail' && h.M2.s === 'pass', h);
     const ni = await L.checkSite({ fetch: site(), base: 'https://s/', localIndex: null, expectedAppv: '1122', now: NOW });
     t('QA-04 אין index.html מ-main ב-checkout → M3 נכשל (לא "לא נמדד")', ni.M3.s === 'fail', ni.M3);
     const d0 = await L.deployInfo(mgh({ 'GET /deployments\\?environment=github-pages': () => [{ id: 77, created_at: iso(NOW - 3 * H) }], 'GET /deployments/77/statuses': () => [{ state: 'success', created_at: iso(NOW - 2.5 * H) }, { state: 'in_progress', created_at: iso(NOW - 3 * H) }], 'GET /pages/builds/latest': () => ({ status: 'built', updated_at: iso(NOW) }) }), 'o/r');
-    t('QA-04 deployInfo: קודם פריסת github-pages (זמן ה-success)', d0.src === 'pages-deploy' && d0.ts === NOW - 2.5 * H, d0);
+    t('QA-04 deployInfo: קודם פריסת github-pages (זמן ה-success, state=success)', d0.src === 'pages-deploy' && d0.ts === NOW - 2.5 * H && d0.state === 'success', d0);
+    const dp = await L.deployInfo(mgh({ 'GET /deployments\\?environment=github-pages': () => [{ id: 79, created_at: iso(NOW - 4 * 60000) }], 'GET /deployments/79/statuses': () => [{ state: 'in_progress', created_at: iso(NOW - 3 * 60000) }], 'GET /pages/builds/latest': () => ({ status: 'built', updated_at: iso(NOW - 2 * 60000) }) }), 'o/r');
+    t('R3 deployInfo: פריסה in_progress → pending (לא success, גם כשבניית Pages ישנה built)', dp.state === 'pending' && dp.src === 'pages-deploy' && dp.ts === NOW - 4 * 60000, dp);
+    const dn = await L.deployInfo(mgh({ 'GET /deployments\\?environment=github-pages': () => [{ id: 80, created_at: iso(NOW - 4 * 60000) }], 'GET /deployments/80/statuses': () => [] }), 'o/r');
+    t('R3 deployInfo: פריסה בלי סטטוס → pending', dn.state === 'pending', dn);
     const de = await L.deployInfo(mgh({ 'GET /deployments\\?environment=github-pages': () => [{ id: 78, created_at: iso(NOW) }], 'GET /deployments/78/statuses': () => [{ state: 'failure', created_at: iso(NOW - 60000) }] }), 'o/r');
-    t('QA-04 deployInfo: פריסה שנכשלה מסומנת errored', de.src === 'pages-deploy' && de.errored, de);
+    t('QA-04 deployInfo: פריסה שנכשלה מסומנת errored', de.src === 'pages-deploy' && de.state === 'errored', de);
     const d1 = await L.deployInfo(mgh({ 'GET /pages/builds/latest': () => ({ status: 'built', updated_at: iso(NOW - H) }) }), 'o/r');
-    t('QA-04 deployInfo: בניית Pages קודמת', d1.src === 'pages-build' && d1.ts === NOW - H, d1);
+    t('QA-04 deployInfo: בניית Pages קודמת (built = success)', d1.src === 'pages-build' && d1.ts === NOW - H && d1.state === 'success', d1);
+    const d1b = await L.deployInfo(mgh({ 'GET /pages/builds/latest': () => ({ status: 'building', updated_at: iso(NOW - 60000) }) }), 'o/r');
+    t('R3 deployInfo: בנייה בתהליך → pending', d1b.state === 'pending', d1b);
     const d2 = await L.deployInfo(mgh({ 'GET /commits\\?path=index.html': () => [{ commit: { committer: { date: iso(NOW - 2 * H) } } }] }), 'o/r');
-    t('QA-04 deployInfo: בלי Pages → ה-commit האחרון של index.html', d2.src === 'index-commit' && d2.ts === NOW - 2 * H, d2);
-    t('QA-04 deployInfo: בלי כלום → אין חסד', (await L.deployInfo(mgh({}), 'o/r')).ts === 0);
+    t('QA-04 deployInfo: בלי Pages → ה-commit האחרון של index.html, pending (לא הצלחה)', d2.src === 'index-commit' && d2.ts === NOW - 2 * H && d2.state === 'pending', d2);
+    const dz = await L.deployInfo(mgh({}), 'o/r');
+    t('QA-04 deployInfo: בלי כלום → אין חסד', dz.ts === 0 && dz.state === 'none');
   }
   // ---- T3: M4 ----
   {
@@ -125,34 +144,63 @@ export async function run() {
     const dot = L.compareManifests({ docs: 100, paths: P96 }, { docs: 96, paths: { a: 50, b: 46 } });
     t('QA-03 (Dot) אוסף של 4 מסמכים נעלם, 100→96 → מתריע בלי קשר לסף', dot.s === 'fail' && /נעלם/.test(dot.reason), dot);
     t('T4 אוסף חדש וגידול → עובר', L.compareManifests(prev, { docs: sum(GOODP) + 100, paths: { ...GOODP, newc: 100 } }).s === 'pass');
-    const runs = [brun(20, 'success', 2), brun(19, 'success', 26)];
-    const viaZip = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(20, { ...GOODP, tasks: 350 }) }), repo: 'o/r', runs, now: NOW });
+    const r20 = brun(20, 'success', 2), r19 = brun(19, 'success', 26), runs = [r20, r19];
+    const viaZip = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, { ...GOODP, tasks: 350 }) }), repo: 'o/r', runs, now: NOW });
     t('T4 דרך artifact לפי run id → נכשל', viaZip.s === 'fail', viaZip);
-    const viaOk = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(20, GOODP) }), repo: 'o/r', runs, now: NOW });
+    const viaOk = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, GOODP) }), repo: 'o/r', runs, now: NOW });
     t('T4 דרך artifact, 0% → עבר', viaOk.s === 'pass', viaOk);
-    const nonNum = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: JSON.stringify({ v: 1, run_id: '20', docs: 'x', paths: { tasks: 'many' } }) }), repo: 'o/r', runs, now: NOW });
+    const nonNum = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: JSON.stringify({ v: 1, run_id: '20', at: iso(NOW - 2 * H - 300000), enc_sha256: 'e'.repeat(64), docs: 'x', paths: { tasks: 'many' } }) }), repo: 'o/r', runs, now: NOW });
     t('QA-03 (Dot) ספירות לא מספריות → נכשל, לא עבר', nonNum.s === 'fail' && /פגום/.test(nonNum.reason), nonNum);
-    const neg = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(20, { ...GOODP, tasks: -5 }) }), repo: 'o/r', runs, now: NOW });
+    const neg = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, { ...GOODP, tasks: -5 }) }), repo: 'o/r', runs, now: NOW });
     t('QA-03 ספירה שלילית → נכשל', neg.s === 'fail', neg);
-    const mism = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(19, GOODP) }), repo: 'o/r', runs, now: NOW });
+    const mism = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r19, GOODP) }), repo: 'o/r', runs, now: NOW });
     t('QA-03 run_id לא תואם → נכשל', mism.s === 'fail' && /run_id/.test(mism.reason), mism);
-    const corrupt = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: 'BADZIP' }), repo: 'o/r', runs, now: NOW });
+    const corrupt = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: 'BADZIP' }), repo: 'o/r', runs, now: NOW });
     t('QA-03 zip פגום → נכשל', corrupt.s === 'fail', corrupt);
-    const missing = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: null }), repo: 'o/r', runs, now: NOW });
+    const missing = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: null }), repo: 'o/r', runs, now: NOW });
     t('QA-02/03 הגיבוי האחרון הצליח בלי מניפסט (היו קודם) → נכשל, לא השוואה ישנה', missing.s === 'fail' && /אין לו מניפסט/.test(missing.reason), missing);
-    const first = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs, now: NOW });
-    t('QA-03 עוד אף מניפסט → לא נמדד צפוי', first.s === 'na' && first.expected, first);
-    const stale = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(20, GOODP) }), repo: 'o/r', runs: [brun(20, 'success', 30), brun(19, 'success', 54)], now: NOW });
+    // R3 (Dot §4.2 / §6): "לא נמדד צפוי" פג. MANIFEST_SINCE + חלון התחלה של 2 גיבויים מוצלחים.
+    const first = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs, now: NOW, manifestSince: iso(NOW - 3 * H) });
+    t('R3 עוד אף מניפסט, גיבוי 1/2 מאז MANIFEST_SINCE → לא נמדד צפוי (חלון התחלה)', first.s === 'na' && first.expected && /1\/2/.test(first.reason), first);
+    const expired = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs, now: NOW, manifestSince: iso(NOW - 40 * H) });
+    t('R3 (Dot) שני גיבויים אחרי הסף בלי מניפסט → נכשל, לא "לפני לילה ראשון"', expired.s === 'fail' && /חלון ההתחלה נגמר/.test(expired.reason) && !expired.expected, expired);
+    const noSince = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs, now: NOW });
+    t('R3 בלי MANIFEST_SINCE אין חלון התחלה בכלל → אין מניפסט = נכשל', noSince.s === 'fail', noSince);
+    const owed = await L.checkManifest({ gh: manGh({ 20: man(r20, GOODP) }), repo: 'o/r', runs, now: NOW, manifestSince: iso(NOW - 40 * H) });
+    t('R3 מניפסט רק לגיבוי האחרון, הלילה הקודם (אחרי הסף) בלי → נכשל, לא צפוי', owed.s === 'fail' && owed.n.owed === 1, owed);
+    const owed0 = await L.checkManifest({ gh: manGh({ 20: man(r20, GOODP) }), repo: 'o/r', runs, now: NOW, manifestSince: iso(NOW - 3 * H) });
+    t('R3 הלילה הקודם היה לפני הסף → לא נמדד צפוי (חלון התחלה)', owed0.s === 'na' && owed0.expected, owed0);
+    // R3: זמן המניפסט (at) נבדק מול חלון הריצה
+    const atOut = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, GOODP, { at: iso(NOW - 10 * H) }) }), repo: 'o/r', runs, now: NOW });
+    t('R3 (Dot) at מחוץ לחלון הריצה → נכשל', atOut.s === 'fail' && /מחוץ לחלון/.test(atOut.reason), atOut);
+    const atBad = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, GOODP, { at: 'yesterday' }) }), repo: 'o/r', runs, now: NOW });
+    t('R3 (Dot) at לא תקין → נכשל', atBad.s === 'fail' && /at/.test(atBad.reason), atBad);
+    const atNone = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(20, GOODP) }), repo: 'o/r', runs, now: NOW });
+    t('R3 at חסר → נכשל', atNone.s === 'fail', atNone);
+    const noEnc = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, GOODP, { enc_sha256: undefined }) }), repo: 'o/r', runs, now: NOW });
+    t('R3 (Dot §4.5) שלב המניפסט נקטע (אין enc_sha256) → M5 נכשל ומסמן מה חסר', noEnc.s === 'fail' && /enc_sha256/.test(noEnc.reason), noEnc);
+    const atPrev = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP, { at: iso(NOW - 2 * H) }), 20: man(r20, GOODP) }), repo: 'o/r', runs, now: NOW, manifestSince: iso(NOW - 40 * H) });
+    t('R3 מניפסט קודם עם at של ריצה אחרת (הועתק) → לא משמש להשוואה, נכשל', atPrev.s === 'fail', atPrev);
+    const stale = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, GOODP) }), repo: 'o/r', runs: [brun(20, 'success', 30), brun(19, 'success', 54)], now: NOW });
     t('QA-03 הגיבוי המוצלח האחרון ישן (30 שעות) → נכשל', stale.s === 'fail', stale);
-    const same = await L.checkManifest({ gh: manGh({ 18: man(18, GOODP), 19: man(19, { ...GOODP, tasks: 100 }), 20: man(20, GOODP) }), repo: 'o/r', runs: [brun(20, 'success', 2), brun(19, 'success', 3), brun(18, 'success', 26)], now: NOW });
+    const s20 = brun(20, 'success', 2), s19 = brun(19, 'success', 3), s18 = brun(18, 'success', 26);
+    const same = await L.checkManifest({ gh: manGh({ 18: man(s18, GOODP), 19: man(s19, { ...GOODP, tasks: 100 }), 20: man(s20, GOODP) }), repo: 'o/r', runs: [s20, s19, s18], now: NOW });
     t('QA-03 שתי ריצות באותו לילה: משווה ללילה הקודם (18), לא ל-19', same.s === 'pass' && same.n.prevDocs === sum(GOODP), same);
-    const onlySame = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(20, GOODP) }), repo: 'o/r', runs: [brun(20, 'success', 2), brun(19, 'success', 3)], now: NOW });
-    t('QA-03 רק ריצות מאותו לילה → לא נמדד צפוי, לא עבר', onlySame.s === 'na' && onlySame.expected, onlySame);
-    const art = await L.checkManifest({ gh: manGh({ 19: man(19, GOODP), 20: man(20, GOODP) }, [{ id: 5000, name: 'yh-manifest-21', workflow_run: { id: 21 } }]), repo: 'o/r', runs, now: NOW });
+    const rerunNoMan = await L.checkManifest({ gh: manGh({ 18: man(s18, GOODP), 19: man(s19, GOODP) }), repo: 'o/r', runs: [s20, s19, s18], now: NOW });
+    t('R3 (Dot) ריצה חוזרת באותו לילה בלי מניפסט → נכשל (לא נופל למניפסט של הריצה הקודמת)', rerunNoMan.s === 'fail', rerunNoMan);
+    const onlySame = await L.checkManifest({ gh: manGh({ 19: man(s19, GOODP), 20: man(s20, GOODP) }), repo: 'o/r', runs: [s20, s19], now: NOW, manifestSince: iso(NOW - 4 * H) });
+    t('QA-03 רק ריצות מאותו לילה (אחרי הסף) → לא נמדד צפוי, לא עבר', onlySame.s === 'na' && onlySame.expected, onlySame);
+    const art = await L.checkManifest({ gh: manGh({ 19: man(r19, GOODP), 20: man(r20, GOODP) }, [{ id: 5000, name: 'yh-manifest-21', workflow_run: { id: 21 } }]), repo: 'o/r', runs, now: NOW });
     t('QA-03 מניפסט של ריצה אחרת לא נבחר', art.s === 'pass', art);
-    t('QA-03 manifestProblem: שלילי עם סכום תואם → פגום', L.manifestProblem({ v: 1, run_id: '1', docs: 3, paths: { a: 5, b: -2 } }, 1) !== null);
-    t('QA-03 manifestProblem: מחרוזת מספרית → פגום', L.manifestProblem({ v: 1, run_id: '1', docs: 5, paths: { a: '5' } }, 1) !== null);
-    t('QA-03 manifestProblem: סכום ≠ docs', L.manifestProblem({ v: 1, run_id: '1', docs: 5, paths: { a: 3 } }, 1) !== null);
+    const hist = await L.checkManifest({ gh: mgh({ 'GET /actions/artifacts\\?': () => { const e = new Error('x'); e.status = 503; throw e; } }), repo: 'o/r', runs, now: NOW, manifestSince: iso(NOW - 40 * H) });
+    t('R3 (Dot) היסטוריה לא זמינה → לא נמדד חולף (לא צפוי, מתריע אחרי 2 ברצף)', hist.s === 'na' && !hist.expected && /לא זמינה/.test(hist.reason), hist);
+    const Wh = world(null); await Wh.go({ M5: hist }); await Wh.go({ M5: hist }, NOW + 3 * H);
+    t('R3 היסטוריה לא זמינה 2 ריצות ברצף → מתריע (מייל)', Wh.mails.length === 1 && /M5/.test(Wh.mails[0].s), Wh.mails.map(m => m.s));
+    const E64 = 'e'.repeat(64);
+    t('QA-03 manifestProblem: תקין → null', L.manifestProblem({ v: 1, run_id: '1', enc_sha256: E64, docs: 5, paths: { a: 5 } }, 1) === null);
+    t('QA-03 manifestProblem: שלילי עם סכום תואם → פגום', L.manifestProblem({ v: 1, run_id: '1', enc_sha256: E64, docs: 3, paths: { a: 5, b: -2 } }, 1) !== null);
+    t('QA-03 manifestProblem: מחרוזת מספרית → פגום', L.manifestProblem({ v: 1, run_id: '1', enc_sha256: E64, docs: 5, paths: { a: '5' } }, 1) !== null);
+    t('QA-03 manifestProblem: סכום ≠ docs', L.manifestProblem({ v: 1, run_id: '1', enc_sha256: E64, docs: 5, paths: { a: 3 } }, 1) !== null);
   }
   // ---- T5: M6 ----
   {
@@ -172,7 +220,10 @@ export async function run() {
     t('T6 GitHub לא זמין → M4 לא נמדד', (await L.checkBackupRun({ gh: thr, repo: 'o/r', now: NOW })).s === 'na');
     t('T6 GitHub לא זמין → M5 לא נמדד', (await L.checkManifest({ gh: thr, repo: 'o/r', now: NOW })).s === 'na');
     t('T6 GitHub לא זמין → M6 לא נמדד', (await L.checkQuota({ gh: thr, repo: 'o/r', now: NOW })).s === 'na');
-    t('QA-01 אין FIREBASE_SA → M7 נכשל (לא "לא נמדד" שקט)', (await L.checkSync({ fetch: offline, saJson: '', now: NOW })).s === 'fail');
+    const noRo = await L.checkSync({ fetch: offline, saJson: '', now: NOW });
+    t('R3 (QA-05) אין FIREBASE_SA_RO → "לא נמדד – חסר חשבון קריאה", מתריע מיד (לא שקט, בלי נפילה ל-FIREBASE_SA)', noRo.s === 'na' && noRo.alert && /חסר חשבון קריאה/.test(noRo.reason) && /FIREBASE_SA_RO/.test(noRo.reason), noRo);
+    const Wro = world(null); const rro = await Wro.go({ M7: noRo });
+    t('R3 חסר חשבון קריאה → מייל כבר בריצה הראשונה, M7 ב-alerting', Wro.mails.length === 1 && rro.state.alerting.includes('M7'), rro.state.alerting);
     const sa0 = JSON.stringify({ client_email: 'a@b', private_key: generateKeyPairSync('rsa', { modulusLength: 1024 }).privateKey.export({ type: 'pkcs8', format: 'pem' }), project_id: 'p' });
     const m7na = await L.checkSync({ fetch: offline, saJson: sa0, now: NOW });
     t('T6 אין רשת ל-Firestore → M7 לא נמדד חולף', m7na.s === 'na' && !m7na.expected, m7na);
@@ -207,11 +258,44 @@ export async function run() {
     const W3 = world(null); W3.failRead = true; W3.mailer = async () => { throw new Error('smtp'); };
     const r3 = await W3.go(f); t('QA-01 (Dot) מייל נכשל וגם issue נכשל → יציאה 1', r3.exitCode === 1, r3.delivery);
     const W4 = world(null); W4.failRead = true; const r4 = await W4.go(f);
-    t('QA-01 issue נכשל אבל המייל נמסר → יציאה 0 (fail-open), בלי issue כפול', r4.exitCode === 0 && W4.mails.length === 1 && W4.created === 0, r4.delivery);
+    t('R3 (Dot §4.1) issue לא נקרא אבל המייל נמסר → יציאה 1, "מייל נמסר, תיאום לא זמין", בלי issue כפול', r4.exitCode === 1 && r4.verdict === 'מייל נמסר, תיאום לא זמין' && W4.mails.length === 1 && W4.created === 0, [r4.delivery, r4.verdict]);
+    t('R3 מייל נכשל + issue נכתב → "תיאום נכתב"', r1.verdict === 'תיאום נכתב');
+    // R3 (Dot מקרה 1): כל הבדיקות עברו אבל PATCH של גוף ה-issue נכשל → לא ירוק
+    const okAll = { M4: { s: 'pass', reason: 'ok' }, M5: { s: 'pass', reason: 'ok' }, M8: { s: 'pass', reason: 'ok' } };
+    const Wg = world(null); await Wg.go(okAll); const body0 = Wg.issue.body; Wg.failWrite = 1; let smg = ''; const lg = [];
+    const rg = await Wg.go(okAll, NOW + H, { summary: x => { smg += x; }, log: x => lg.push(x) });
+    t('R3 (Dot) הכל עבר אבל PATCH הגוף נכשל → יציאה 1, issue=failed, הגוף הישן לא השתנה', rg.exitCode === 1 && rg.delivery.issue === 'failed' && Wg.issue.body === body0, rg.delivery);
+    t('R3 ... ואין "תקין" בפלט: הפסק "מייל לא נמסר, תיאום לא זמין"', rg.verdict === 'מייל לא נמסר, תיאום לא זמין' && /תיאום לא זמין/.test(smg) && lg.some(x => /יציאה=1/.test(x)), [rg.verdict, smg.slice(0, 120)]);
+    const Wg2 = world(null); await Wg2.go(okAll); Wg2.failWrite = 1;
+    const rg2 = await Wg2.go({ ...okAll, M4: { s: 'fail', reason: 'x' } }, NOW + H);
+    t('R3 (Dot) כשל + מייל נמסר + PATCH נכשל → יציאה 1 ו"מייל נמסר, תיאום לא זמין"', rg2.exitCode === 1 && rg2.verdict === 'מייל נמסר, תיאום לא זמין' && Wg2.mails.length === 1, [rg2.verdict, rg2.delivery]);
+    // R3 (Dot מקרה 2): חותמות רק אחרי הצלחה; תגובה שנכשלה נשלחת שוב באותו יום, רק היא
+    const Wc = world(null); Wc.failComment = 1;
+    const rc1 = await Wc.go(f);
+    const Jc = L.parseState(Wc.issue.body);
+    t('R3 (Dot) הגוף נכתב, התגובה נדחתה → יציאה 0, "תגובה נכשלה", commented לא נחתם, delivery.comment=failed ב-JSON', rc1.exitCode === 0 && /תגובה נכשלה/.test(rc1.verdict) && !Jc.commented.M1 && Jc.delivery.comment === 'failed' && Jc.attempts.comment.result === 'failed' && Wc.comments.length === 0, [rc1.verdict, Jc.delivery, Jc.commented]);
+    const rc2 = await Wc.go(f, NOW + H);
+    const Jc2 = L.parseState(Wc.issue.body);
+    t('R3 (Dot) הריצה הבאה באותו יום: רק התגובה נשלחת שוב (מייל לא), ונחתמת אחרי הצלחה', Wc.comments.length === 1 && Wc.mails.length === 1 && Jc2.commented.M1 === L.ilDate(NOW) && Jc2.delivery.comment === 'ok' && rc2.verdict === 'תיאום נכתב', [Wc.comments.length, Wc.mails.length, Jc2.commented]);
+    await Wc.go(f, NOW + 2 * H);
+    t('R3 ... והריצה שאחריה לא שולחת שוב', Wc.comments.length === 1 && Wc.mails.length === 1);
+    const Wm = world(null); let mn = 0; Wm.mailer = async () => { mn++; if (mn === 1) throw new Error('smtp'); };
+    await Wm.go(f); const Jm = L.parseState(Wm.issue.body);
+    t('R3 מייל שנכשל: mailed לא נחתם, attempts.mail=failed ב-JSON; התגובה כן נמסרה', !Jm.mailed.M1 && Jm.attempts.mail.result === 'failed' && Jm.commented.M1 && Wm.comments.length === 1, Jm);
+    await Wm.go(f, NOW + H);
+    t('R3 ... בריצה הבאה רק המייל נשלח שוב (בלי תגובה כפולה)', mn === 2 && Wm.comments.length === 1 && L.parseState(Wm.issue.body).mailed.M1 === L.ilDate(NOW));
+    // "חזר לתקינות" שנכשל נשמר ונשלח שוב
+    const Wv = world(null); await Wv.go(f); Wv.failComment = 1;
+    await Wv.go({ M1: { s: 'pass', reason: 'ok' }, M2: { s: 'pass', reason: 'ok' } }, NOW + H);
+    const Jv = L.parseState(Wv.issue.body);
+    await Wv.go({ M1: { s: 'pass', reason: 'ok' }, M2: { s: 'pass', reason: 'ok' } }, NOW + 2 * H);
+    t('R3 תגובת "חזר" שנכשלה נשמרת (recovered_pending) ונשלחת בריצה הבאה, פעם אחת', Jv.recovered_pending.includes('M1') && Wv.comments.filter(c => /חזר לתקינות/.test(c)).length === 1 && L.parseState(Wv.issue.body).recovered_pending.length === 0, [Jv.recovered_pending, Wv.comments]);
     const W5 = world(null); W5.failRead = true; const r5 = await W5.go(f, NOW, { mailer: null });
     t('QA-01 פרטי בלי מייל מוגדר וה-issue נכשל → יציאה 1', r5.exitCode === 1);
     const W6 = world(null); W6.failRead = true; const r6 = await W6.go({ M1: { s: 'pass', reason: 'ok' } }, NOW, { mailer: null, requireMail: false });
-    t('QA-01 ציבורי: ה-issue לא נכתב → יציאה 1 גם בלי כשל', r6.exitCode === 1);
+    t('QA-01 ציבורי: ה-issue לא נקרא → יציאה 1 גם בלי כשל', r6.exitCode === 1);
+    const W6b = world(null); W6b.failWrite = 1; const r6b = await W6b.go({ M1: { s: 'pass', reason: 'ok' } }, NOW, { mailer: null, requireMail: false });
+    t('R3 ציבורי: יצירת ה-issue נכשלה → יציאה 1, "תיאום לא זמין"', r6b.exitCode === 1 && /תיאום לא זמין/.test(r6b.verdict), r6b.verdict);
     const W7 = world(null); const r7 = await W7.go(f, NOW, { mailer: null, requireMail: false });
     t('QA-01 ציבורי: כשל שדווח ב-issue → יציאה 0', r7.exitCode === 0 && r7.delivery.issue === 'ok');
     // "חזר לתקינות" רק אחרי התראה אמיתית
@@ -253,12 +337,29 @@ export async function run() {
     const pa = L.publicAlerts(pubSt);
     t('QA-05 התראות ציבוריות: רק M1–M3 במצב כשל, מנוקות', Object.keys(pa).join() === 'P.M1' && !/[<>|`]/.test(pa['P.M1'].reason), pa);
     t('QA-05 מצב ציבורי פגום → אין התראות מזויפות', Object.keys(L.publicAlerts({ bad: true })).length === 0);
-    const Wp = world(null); await Wp.go({ ...pa, M8P: { s: 'pass', reason: 'ok' } });
-    t('QA-05 כשל ציבורי נשלח במייל מהפרטי (P.M1)', Wp.mails.length === 1 && /P\.M1/.test(Wp.mails[0].s));
+    const Wp = world(null); await Wp.go(L.publicPart(pubSt, NOW + H));
+    t('QA-05 כשל ציבורי טרי נשלח במייל מהפרטי (P.M1)', Wp.mails.length === 1 && /P\.M1/.test(Wp.mails[0].s), Wp.mails.map(m => m.s));
+    // R3 (Dot §6.3, M8P): 3 שעות = אזהרת פיילוט, 6 = הסלמה; מצב ישן = "מצב ידוע אחרון (גיל X)", לא כשל נוכחי
+    const p1 = L.publicPart(pubSt, NOW + H);
+    t('R3 מצב ציבורי בן שעה → M8P/M8PX עברו, P.M1 כשל נוכחי', p1.M8P.s === 'pass' && p1.M8PX.s === 'pass' && p1['P.M1'].s === 'fail', p1);
+    const p4 = L.publicPart(pubSt, NOW + 4 * H);
+    t('R3 (Dot) 4 שעות → M8P "אזהרת פיילוט: הבקרה הציבורית לא דיווחה", לא "האתר נפל"; M8PX עוד לא', p4.M8P.s === 'fail' && /אזהרת פיילוט: הבקרה הציבורית לא דיווחה/.test(p4.M8P.reason) && /לא אומר שהאתר נפל/.test(p4.M8P.reason) && p4.M8PX.s === 'pass', [p4.M8P, p4.M8PX]);
+    t('R3 (Dot) מצב ישן: P.M1 = "מצב ידוע אחרון (גיל 4 שעות)", לא נמדד צפוי, לא כשל נוכחי', p4['P.M1'].s === 'na' && p4['P.M1'].stale && p4['P.M1'].expected && /^מצב ידוע אחרון \(גיל 4 שעות\)/.test(p4['P.M1'].reason), p4['P.M1']);
+    const p7 = L.publicPart(pubSt, NOW + 7 * H);
+    t('R3 (Dot) 7 שעות → M8PX הסלמה', p7.M8PX.s === 'fail' && /הסלמה/.test(p7.M8PX.reason), p7.M8PX);
+    const Ws = world(null); const rs = await Ws.go(p4, NOW + 4 * H);
+    t('R3 מצב ציבורי ישן → המייל על M8P בלבד, לא על P.M1', Ws.mails.length === 1 && /M8P/.test(Ws.mails[0].s) && !/P\.M1/.test(Ws.mails[0].s) && !rs.state.alerting.includes('P.M1'), Ws.mails.map(m => m.s));
+    const prr = L.publicPart(null, NOW, { readErr: 502 });
+    t('R3 (Dot) קריאת המצב הציבורי נכשלה → "אובדן ניטור ציבורי", לא נמדד חולף, בלי P.*', prr.M8P.s === 'na' && !prr.M8P.expected && /אובדן ניטור ציבורי/.test(prr.M8P.reason) && !Object.keys(prr).some(k => k.startsWith('P.')), prr);
+    const prr2 = L.publicPart(null, NOW, { readErr: 502, lastAgeH: 7.2 });
+    t('R3 קריאה נכשלת עם גיל ידוע 7.2 שעות → גיל מדווח, M8PX הסלמה', /7\.2 שעות/.test(prr2.M8P.reason) && prr2.M8PX.s === 'fail', prr2);
+    const Wq = world(null); await Wq.go(prr); await Wq.go(prr, NOW + 3 * H);
+    t('R3 קריאה ציבורית נכשלת 2 ריצות ברצף → מתריע על M8P', Wq.mails.length === 1 && /M8P/.test(Wq.mails[0].s), Wq.mails.map(m => m.s));
+    t('R3 מצב ציבורי פגום / זמן בעתיד → M8P נכשל', L.publicPart({ bad: true }, NOW).M8P.s === 'fail' && L.publicPart({ v: 1, last_run: iso(NOW + 5 * H), checks: {} }, NOW).M8P.s === 'fail');
     // אין מזהי רשומות/תוכן באף פלט
-    const runs = [brun(20, 'success', 2), brun(19, 'success', 26)];
+    const q20 = brun(20, 'success', 2), q19 = brun(19, 'success', 26), runs = [q20, q19];
     const P1 = { 'projects/projZQ81/tasks': 50, 'projects/projZQ81/photos': 40, 'pii/*/tn': 30, cl: 20 };
-    const m5 = await L.checkManifest({ gh: manGh({ 19: man(19, P1), 20: man(20, { 'projects/projZQ81/tasks': 50, 'pii/*/tn': 30, cl: 20 }) }), repo: 'o/r', runs, now: NOW });
+    const m5 = await L.checkManifest({ gh: manGh({ 19: man(q19, P1), 20: man(q20, { 'projects/projZQ81/tasks': 50, 'pii/*/tn': 30, cl: 20 }) }), repo: 'o/r', runs, now: NOW });
     const logs = []; let sm = ''; const Wl = world(null);
     await Wl.go({ M5: m5 }, NOW, { log: x => logs.push(x), summary: x => { sm += x; } });
     const blob = [Wl.issue.body, ...Wl.comments, ...Wl.mails.map(m => m.s + m.h), sm, ...logs].join('\n');

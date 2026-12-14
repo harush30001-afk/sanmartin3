@@ -3,9 +3,12 @@
 #             M3 index.html החי זהה לקובץ ב-main · M8 הבקרה עצמה רצה (פער מעל 3 שעות = חור).
 # המאגר ציבורי: היומנים וה-issue גלויים לכולם. לכן **אין כאן שום סוד** — לא FIREBASE_SA ולא מייל (MON-QA-05).
 # הבקרה הפרטית (sanmartin3-src) קוראת את ה-issue "בקרה רציפה — מצב" של המאגר הזה ושולחת את המייל על כשלים כאן (עד ~3 שעות איחור).
-# ריצה אדומה = ה-issue לא נכתב (הערוץ היחיד והדופק). כשל בבדיקה שדווח = ריצה ירוקה.
+# ריצה אדומה = גוף ה-issue לא נכתב (הערוץ היחיד והדופק). כשל בבדיקה שדווח = ריצה ירוקה.
 # כל פריסה מאושרת מעדכנת את .github/mon/expected_appv באותו commit.
 # כיבוי הבקרה בלבד: Actions ← monitor ← ⋯ ← Disable workflow (שום דבר אחר לא מושפע).
+# שער הפעלה (R3): מיזוג ל-main **לא** מפעיל את התזמון. ה-job רץ בתזמון רק כשמשתנה המאגר MON_ENABLED = 1
+# (Settings ← Secrets and variables ← Actions ← Variables). בלי המשתנה, ריצה מתוזמנת מסתיימת כ-skipped בלי להריץ שום צעד.
+# הרצה ידנית (Run workflow) מותרת תמיד — היא פעולה של אדם, לא הפעלה.
 name: monitor
 on:
   schedule:
@@ -21,15 +24,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   site:
+    if: github.event_name == 'workflow_dispatch' || vars.MON_ENABLED == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # sparse-checkout במצב cone כולל תמיד את הקבצים שבשורש, ולכן index.html מ-main נמצא כאן (מוכח בצעד הבא ובמבחן התהליך)
+      # sparse-checkout במצב cone כולל תמיד את הקבצים שבשורש, ולכן index.html מ-main נמצא כאן (מוכח במבחן התהליך).
+      # אם הוא חסר, הבקרה עצמה מדווחת M3 "נכשל" עם אבחון ל-issue (אין צעד שעוצר לפני הדיווח).
       - uses: actions/checkout@v4
         with:
           sparse-checkout: .github/mon
-      - name: index.html מ-main קיים (M3)
-        run: test -s index.html && echo "index.html $(wc -c < index.html) bytes"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
