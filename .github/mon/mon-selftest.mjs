@@ -55,11 +55,12 @@ const manGh = (files, extraArts = []) => mgh({
 function world(initialBody) {
   const W = { issue: initialBody == null ? null : { number: 7, title: L.TITLE, state: 'open', body: initialBody, user: { login: L.BOT } }, comments: [], mails: [], created: 0, failRead: false };
   const boom = () => { const e = new Error('x'); e.status = 502; throw e; };
-  W.failWrite = 0; W.failComment = 0; W.patches = 0; // מספר הכשלים הבאים שיוזרקו
+  W.failWrite = 0; W.failComment = 0; W.patches = 0; W.failPatchNo = 0; // מספר הכשלים הבאים שיוזרקו; failPatchNo = מספר ה-PATCH (מצטבר) שייכשל
   W.gh = mgh({
     'GET /issues\\?': () => { if (W.failRead) boom(); return W.issue ? [W.issue] : []; },
     'POST /issues$': b => { if (W.failWrite > 0) { W.failWrite--; boom(); } W.created++; W.issue = { number: 7, title: b.title, state: 'open', body: b.body, user: { login: L.BOT } }; return W.issue; },
-    'PATCH /issues/7$': b => { if (W.failWrite > 0) { W.failWrite--; boom(); } W.patches++; Object.assign(W.issue, b); return W.issue; },
+    'PATCH /issues/7$': b => { if (W.failWrite > 0) { W.failWrite--; boom(); } W.patches++; if (W.patches === W.failPatchNo) boom(); Object.assign(W.issue, b); return W.issue; },
+    'GET /issues/7/comments': () => W.comments.map(body => ({ body, user: { login: L.BOT } })),
     'POST /issues/7/comments': b => { if (W.failComment > 0) { W.failComment--; boom(); } W.comments.push(b.body); return {}; },
   });
   W.mailer = async (s, h) => { W.mails.push({ s, h }); };
@@ -364,6 +365,50 @@ export async function run() {
     await Wl.go({ M5: m5 }, NOW, { log: x => logs.push(x), summary: x => { sm += x; } });
     const blob = [Wl.issue.body, ...Wl.comments, ...Wl.mails.map(m => m.s + m.h), sm, ...logs].join('\n');
     t('QA-05 אוסף שנעלם מדווח, בלי מזהה הפרויקט באף פלט', m5.s === 'fail' && /projects\/\*\/photos/.test(blob) && !blob.includes('projZQ81'), blob.slice(0, 300));
+  }
+  // ---- R4 (Dot ANS_MON_1214_R3 §4): 5 החריגות + שער + דמה ----
+  {
+    const f = { M1: { s: 'fail', reason: 'x' } };
+    // (1+2) תגובה נמסרה, אישור המסירה בגוף נכשל → ריצה אדומה, הגוף נשאר pending; הבודק מתריע; הריצה הבאה לא משכפלת (סימון אירוע)
+    const W = world(null); W.failPatchNo = 1; // PATCH ראשון = אישור המסירה (הגוף נוצר ב-POST)
+    const r1 = await W.go(f); const J1 = L.parseState(W.issue.body);
+    t('R4 (Dot) תגובה נמסרה, אישור לא נכתב → יציאה 1, "תיאום חלקי", הגוף נשאר comment=pending עם comment_since', r1.exitCode === 1 && /תיאום חלקי/.test(r1.verdict) && J1.delivery.comment === 'pending' && J1.delivery.comment_since && W.comments.length === 1, [r1.verdict, J1.delivery]);
+    const v1 = L.watchVerdict('o/r', W.issue, J1, NOW + 30 * 60000);
+    t('R4 (Dot חריגה 1) הבודק: pending בן 30 דקות → בעיה, גם כשהגוף נכתב וה-next_due_by לא עבר', !v1.ok && v1.problems.some(x => /pending/.test(x)), v1);
+    t('R4 הבודק: pending בן 5 דקות (ריצה באמצע) → עוד לא בעיה', L.watchVerdict('o/r', W.issue, J1, NOW + 5 * 60000).ok);
+    const r2 = await W.go(f, NOW + H);
+    t('R4 (Dot חריגה 2) הריצה הבאה: סימון האירוע נמצא → אין תגובה כפולה, commented נחתם, ok-verified', W.comments.length === 1 && L.parseState(W.issue.body).commented.M1 === L.ilDate(NOW) && L.parseState(W.issue.body).delivery.comment === 'ok-verified' && r2.exitCode === 0, [W.comments.length, L.parseState(W.issue.body).delivery]);
+    t('R4 כל שורת תגובה נושאת סימון אירוע', /<!-- mon-evt:M1@\d{4}-\d\d-\d\d -->/.test(W.comments[0]), W.comments[0]);
+    // (3) תאריכים: עתיד, יעד לפני הדופק, טווח ארוך
+    const st = (lr, nd) => ({ v: 1, last_run: iso(lr), next_due_by: iso(nd), checks: {}, delivery: { issue: 'ok', comment: 'not-needed' } });
+    const fut = L.watchVerdict('o/r', { number: 1 }, st(NOW + 365 * 24 * H, NOW + 365 * 24 * H + 7 * H), NOW);
+    t('R4 (Dot חריגה 3) last_run ו-next_due_by תקינים תחבירית אבל שנה בעתיד → נכשל (לא ok וגיל שלילי)', !fut.ok && fut.problems.some(x => /בעתיד/.test(x)), fut);
+    t('R4 next_due_by לפני last_run → נכשל', !L.watchVerdict('o/r', { number: 1 }, st(NOW - H, NOW - 2 * H), NOW).ok);
+    const span = L.watchVerdict('o/r', { number: 1 }, st(NOW - H, NOW + 30 * 24 * H), NOW);
+    t('R4 טווח של 30 יום → נכשל "טווח לא סביר"', !span.ok && span.problems.some(x => /טווח/.test(x)), span);
+    // כל כלל לבד (בלי שכלל אחר יתפוס במקומו)
+    const fut20 = L.watchVerdict('o/r', { number: 1 }, st(NOW + 20 * 60000, NOW + 20 * 60000 + 7 * H), NOW);
+    t('R4 last_run 20 דקות בעתיד (יעד סביר) → נכשל "בעתיד"', !fut20.ok && fut20.problems.length === 1 && /בעתיד/.test(fut20.problems[0]), fut20);
+    const rev = L.watchVerdict('o/r', { number: 1 }, st(NOW + 5 * 60000, NOW + 4 * 60000), NOW);
+    t('R4 next_due_by דקה לפני last_run (שניהם עוד לא עברו) → נכשל', !rev.ok && rev.problems.length === 1 && /לא אחרי/.test(rev.problems[0]), rev);
+    const sp25 = L.watchVerdict('o/r', { number: 1 }, st(NOW - H, NOW + 23.5 * H), NOW);
+    t('R4 טווח 24.5 שעות (יעד בתוך יממה) → נכשל "טווח לא סביר"', !sp25.ok && sp25.problems.length === 1 && /טווח/.test(sp25.problems[0]), sp25);
+    t('R4 מצב תקין (לפני שעה, יעד בעוד 6) → ok', L.watchVerdict('o/r', { number: 1 }, st(NOW - H, NOW + 6 * H), NOW).ok);
+    // (4) שני גיבויים באותו לילה + (5) חלון התחלה ישן
+    const a2 = brun(31, 'success', 2), a1 = brun(30, 'success', 3);
+    const sameNight = await L.checkManifest({ gh: manGh({ 31: man(a2, GOODP) }), repo: 'o/r', runs: [a2, a1], now: NOW, manifestSince: iso(NOW - 4 * 24 * H) });
+    t('R4 (Dot חריגה 4) שני גיבויים באותו לילה, מניפסט רק לאחרון, הסף לפני 4 ימים → "אין כיסוי" (נכשל), לא "2/2 צפוי"', sameNight.s === 'fail' && /אין כיסוי/.test(sameNight.reason) && /1\/2 לילות/.test(sameNight.reason), sameNight);
+    const sameNew = await L.checkManifest({ gh: manGh({ 31: man(a2, GOODP) }), repo: 'o/r', runs: [a2, a1], now: NOW, manifestSince: iso(NOW - 4 * H) });
+    t('R4 שני גיבויים באותו לילה נספרים כלילה אחד (1/2), בתוך 3 ימים → צפוי', sameNew.s === 'na' && sameNew.expected && /1\/2 לילות/.test(sameNew.reason), sameNew);
+    const old1 = await L.checkManifest({ gh: manGh({ 31: man(a2, GOODP) }), repo: 'o/r', runs: [a2], now: NOW, manifestSince: iso(NOW - 21 * 24 * H) });
+    t('R4 (Dot חריגה 5) הצלחה יחידה אחרי סף ישן (21 יום) עם מניפסט → "אין כיסוי", לא צפוי ולא אחוז', old1.s === 'fail' && /אין כיסוי/.test(old1.reason) && !/%/.test(old1.reason), old1);
+    const old0 = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs: [a2], now: NOW, manifestSince: iso(NOW - 21 * 24 * H) });
+    t('R4 הצלחה יחידה אחרי סף ישן בלי מניפסט → "אין כיסוי" נכשל', old0.s === 'fail' && /אין כיסוי/.test(old0.reason), old0);
+    // מסלול דמה: אף פנייה לרשת
+    const f0 = globalThis.fetch; const lg = [];
+    const dr = await L.dryRun({ where: 'בדיקה', log: x => lg.push(x) }); const calls = []; try { await globalThis.fetch('https://x'); } catch (e) { calls.push(String(e.message)); }
+    globalThis.fetch = f0;
+    t('R4 מסלול דמה: תקין, 0 פניות לרשת, fetch חסום, מייל ותגובה בזיכרון בלבד', dr && /פניות לרשת 0/.test(lg[0]) && /dry/.test(calls[0]), lg);
   }
   // ---- T8: Firestore — לכל היותר קריאה אחת, אף כתיבה, אף סוד ----
   {

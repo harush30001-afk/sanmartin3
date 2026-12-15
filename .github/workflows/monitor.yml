@@ -6,9 +6,9 @@
 # ריצה אדומה = גוף ה-issue לא נכתב (הערוץ היחיד והדופק). כשל בבדיקה שדווח = ריצה ירוקה.
 # כל פריסה מאושרת מעדכנת את .github/mon/expected_appv באותו commit.
 # כיבוי הבקרה בלבד: Actions ← monitor ← ⋯ ← Disable workflow (שום דבר אחר לא מושפע).
-# שער הפעלה (R3): מיזוג ל-main **לא** מפעיל את התזמון. ה-job רץ בתזמון רק כשמשתנה המאגר MON_ENABLED = 1
-# (Settings ← Secrets and variables ← Actions ← Variables). בלי המשתנה, ריצה מתוזמנת מסתיימת כ-skipped בלי להריץ שום צעד.
-# הרצה ידנית (Run workflow) מותרת תמיד — היא פעולה של אדם, לא הפעלה.
+# שער הפעלה (R4, Dot R3 §4.3): MON_ENABLED (משתנה מאגר) = 1 הוא התנאי היחיד לנגיעה בייצור.
+#   schedule + שער כבוי → ה-job מדולג. Run workflow ידני + שער כבוי → מסלול דמה בלבד (--dry): בלי טוקן, fetch חסום, issue בזיכרון, אין כתיבה ל-GitHub.
+#   שער פתוח (1) → ריצה אמיתית, בתזמון או ידנית.
 name: monitor
 on:
   schedule:
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   site:
-    if: github.event_name == 'workflow_dispatch' || vars.MON_ENABLED == '1'
+    if: vars.MON_ENABLED == '1' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -37,6 +37,11 @@ jobs:
         with:
           node-version: 20
       - run: node .github/mon/mon-site.mjs --selftest
-      - run: node .github/mon/mon-site.mjs
+      - name: מסלול דמה (שער כבוי)
+        if: vars.MON_ENABLED != '1'
+        run: node .github/mon/mon-site.mjs --dry
+      - name: בקרה
+        if: vars.MON_ENABLED == '1'
+        run: node .github/mon/mon-site.mjs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ vars.MON_ENABLED == '1' && secrets.GITHUB_TOKEN || '' }}

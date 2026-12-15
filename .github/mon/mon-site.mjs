@@ -10,6 +10,8 @@ import { checkSite, checkLive, deployInfo, makeGh, runMonitor } from './mon-lib.
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 if (process.argv.includes('--selftest')) { const { run } = await import('./mon-selftest.mjs'); process.exit((await run()) ? 0 : 1); }
+// שער כבוי (R4): מסלול דמה בלבד — אף סוד לא נקרא, fetch חסום, issue ומייל בזיכרון
+if (process.argv.includes('--dry')) { const { dryRun } = await import('./mon-lib.mjs'); const { appendFileSync: ap } = await import('node:fs'); process.exit((await dryRun({ where: 'אתר ציבורי', summary: m => { if (process.env.GITHUB_STEP_SUMMARY) ap(process.env.GITHUB_STEP_SUMMARY, m); } })) ? 0 : 1); }
 
 const E = process.env, now = Date.now();
 const repo = E.GITHUB_REPOSITORY, runUrl = `${E.GITHUB_SERVER_URL || 'https://github.com'}/${repo}/actions/runs/${E.GITHUB_RUN_ID}`;

@@ -235,18 +235,21 @@ export function compareManifests(prev, cur, o = M5_DEFAULTS) {
   return R('pass', `${cur.docs} מסמכים (קודם ${prev.docs}), אין אוסף שנעלם ואין ירידה מעל ${o.dropPct}%`, n);
 }
 // הזוג: המניפסט של ריצת הגיבוי המוצלחת האחרונה, מול המניפסט של הריצה המוצלחת הקודמת מלילה אחר (עד 7 לילות אחורה).
-// "לא נמדד (צפוי)" פג (MON-QA-03 R2): manifestSince = הזמן שממנו כל גיבוי מוצלח חייב לייצר מניפסט (נקבע במיזוג, MANIFEST_SINCE).
-//   חלון התחלה: עד startRuns (2) גיבויים מוצלחים מאז manifestSince. אחרי זה, היעדר מניפסט תקין = נכשל. בלי manifestSince תקין אין חלון בכלל.
-//   היסטוריה לא זמינה (API) = "לא נמדד" חולף (מתריע אחרי 2 ריצות ברצף).
-export async function checkManifest({ gh, repo, runs, now = Date.now(), maxAgeH = 26, opts = M5_DEFAULTS, manifestSince, startRuns = 2 }) {
+// "לא נמדד (צפוי)" פג (R3+R4): manifestSince = הזמן שממנו כל גיבוי מוצלח חייב לייצר מניפסט — מקובץ ההגדרות server/mon-config.json (manifest_since), לא מ-YAML.
+//   חלון התחלה = פחות מ-startNights (2) **לילות** שונים (לפי תאריך ישראל) עם גיבוי מוצלח מאז manifestSince, **וגם** פחות מ-startDays (3) ימי שעון קיר מאז.
+//   שני גיבויים באותו לילה נספרים כלילה אחד. אחרי הפקיעה, אין זוג להשוואה = נכשל "אין כיסוי" (התראה), אף פעם לא "צפוי" ואף פעם לא אחוז מומצא.
+//   בלי manifestSince תקין אין חלון בכלל. היסטוריה לא זמינה (API) = "לא נמדד" חולף (מתריע אחרי 2 ריצות ברצף).
+export async function checkManifest({ gh, repo, runs, now = Date.now(), maxAgeH = 26, opts = M5_DEFAULTS, manifestSince, startNights = 2, startDays = 3 }) {
   try {
     runs = runs || await backupRuns(gh, repo);
     const succ = runs.filter(r => r.conclusion === 'success');
     if (!succ.length) return R('na', 'אין ריצת גיבוי מוצלחת — ראו M4', null, EXP);
     const since = typeof manifestSince === 'string' ? Date.parse(manifestSince) : NaN;
     const post = Number.isFinite(since) ? succ.filter(r => Date.parse(r.created_at) >= since) : [];
-    const inStart = Number.isFinite(since) && post.length < startRuns;
-    const startNote = Number.isFinite(since) ? `${post.length}/${startRuns} גיבויים מאז ${manifestSince.slice(0, 10)}` : 'MANIFEST_SINCE לא מוגדר';
+    const nights = new Set(post.map(r => ilDate(Date.parse(r.created_at)))).size;
+    const days = Number.isFinite(since) ? Math.floor((now - since) / 86400000 * 10) / 10 : null;
+    const inStart = Number.isFinite(since) && nights < startNights && now - since < startDays * 86400000;
+    const startNote = Number.isFinite(since) ? `${nights}/${startNights} לילות, ${days}/${startDays} ימים מאז ${manifestSince.slice(0, 10)}` : 'manifest_since לא מוגדר';
     const cur = succ[0];
     const age = hrs(now - runTime(cur));
     if (!(age <= maxAgeH)) return R('fail', `הגיבוי המוצלח האחרון לפני ${age} שעות — אין מניפסט טרי להשוואה`, { ageH: age });
@@ -261,8 +264,8 @@ export async function checkManifest({ gh, repo, runs, now = Date.now(), maxAgeH 
     const c = await load(cur);
     if (c.missing) {
       if (arts.length) return R('fail', 'הגיבוי האחרון הצליח אבל אין לו מניפסט (היו מניפסטים קודם)', { ageH: age });
-      if (inStart) return R('na', `עוד לא נוצר אף מניפסט — חלון התחלה (${startNote})`, { postRuns: post.length }, EXP);
-      return R('fail', `אין אף מניפסט אחרי שחלון ההתחלה נגמר (${startNote})`, { postRuns: post.length });
+      if (inStart) return R('na', `עוד לא נוצר אף מניפסט — חלון התחלה (${startNote})`, { postNights: nights }, EXP);
+      return R('fail', `אין כיסוי: אין אף מניפסט אחרי שחלון ההתחלה נגמר (${startNote})`, { postNights: nights });
     }
     if (c.problem) return R('fail', `המניפסט של הגיבוי האחרון פגום: ${c.problem}`, { ageH: age });
     const night = ilDate(Date.parse(cur.created_at));
@@ -274,7 +277,7 @@ export async function checkManifest({ gh, repo, runs, now = Date.now(), maxAgeH 
       if (p.m) return compareManifests(p.m, c.m, opts);
       if (Number.isFinite(since) && Date.parse(r.created_at) >= since) owed++;
     }
-    if (owed || !Number.isFinite(since)) return R('fail', `אין מניפסט תקין מלילה קודם (${owed ? owed + ' גיבויים מלילות קודמים בלי מניפסט תקין' : startNote}) — אין זוג להשוואה`, { curDocs: c.m.docs, owed });
+    if (owed || !inStart) return R('fail', `אין כיסוי: אין מניפסט תקין מלילה קודם להשוואה (${owed ? owed + ' גיבויים מלילות קודמים בלי מניפסט תקין · ' : ''}${startNote}) — לא מחושב אחוז`, { curDocs: c.m.docs, owed });
     return R('na', `אין עדיין לילה קודם עם מניפסט — חלון התחלה (${startNote})`, { curDocs: c.m.docs }, EXP);
   } catch (e) { return R('na', `היסטוריית הגיבויים לא זמינה (GitHub ${e.status || 'רשת'})`); }
 }
@@ -405,6 +408,39 @@ export function publicPart(pubState, now, { readErr, warnH = 3, escH = 6, lastAg
   return out;
 }
 
+// ---------- בודק דופק חיצוני (R4): משותף ל-mon-watch.mjs ול-workflow mon-watch ----------
+// בעיה (ok=false) על: issue חסר/לא נקרא/פגום · זמנים לא תקינים · last_run בעתיד · next_due_by לפני last_run · טווח מעל maxSpanH ·
+//   next_due_by שעבר · delivery.comment=pending ישן מ-pendingMin (הגוף הראשון נכתב ואישור המסירה לא) · issue לא ok.
+// delivery = בעיות מסירה שלא מבטלות את הדופק (מייל לא נמסר, תגובה נכשלה ותנוסה שוב).
+export function watchVerdict(repo, issue, st, now, err, { maxSpanH = 24, futureMin = 10, pendingMin = 20 } = {}) {
+  const r = { repo, at: new Date(now).toISOString(), ok: false, problems: [], delivery: [] };
+  if (err) { r.problems.push(`issue לא נקרא (${err})`); return r; }
+  if (!issue) { r.problems.push('אין issue מצב — הבקרה לא כתבה אף פעם'); return r; }
+  if (!st || st.bad) { r.problems.push('המצב ב-issue פגום'); return r; }
+  const due = Date.parse(st.next_due_by), last = Date.parse(st.last_run);
+  r.last_run = st.last_run; r.next_due_by = st.next_due_by;
+  if (!Number.isFinite(due) || !Number.isFinite(last)) r.problems.push('זמנים לא תקינים במצב');
+  else {
+    r.ageH = Math.round((now - last) / 360000) / 10;
+    if (last > now + futureMin * 60000) r.problems.push(`last_run בעתיד (${-r.ageH} שעות קדימה) — דופק לא אמין`);
+    if (due > now + (maxSpanH * 60 + futureMin) * 60000) r.problems.push('next_due_by רחוק בעתיד יותר מהטווח המותר');
+    if (due <= last) r.problems.push('next_due_by לא אחרי last_run');
+    else if (due - last > maxSpanH * 3600000) r.problems.push(`טווח לא סביר: next_due_by − last_run = ${Math.round((due - last) / 360000) / 10} שעות (מותר ${maxSpanH})`);
+    if (now > due) r.problems.push(`הבקרה לא דיווחה בזמן: last_run לפני ${r.ageH} שעות, next_due_by עבר`);
+  }
+  const d = st.delivery || {};
+  if (d.issue && d.issue !== 'ok') r.problems.push(`delivery.issue=${d.issue}`);
+  if (d.comment === 'pending') {
+    const since = Date.parse(d.comment_since || st.last_run), m = Math.round((now - since) / 60000);
+    if (!Number.isFinite(since) || now - since > pendingMin * 60000) r.problems.push(`מסירת תגובה לא הוכרעה (pending) כבר ${Number.isFinite(m) ? m : '?'} דקות — אישור המסירה לא נכתב`);
+  }
+  if (Array.isArray(st.alerting) && st.alerting.length) r.alerting = st.alerting;
+  if (d.comment === 'failed') r.delivery.push('תגובה ב-issue נכשלה בריצה האחרונה (תנוסה שוב)');
+  if (Array.isArray(st.alerting) && st.alerting.includes('MAIL')) r.delivery.push('מייל לא נמסר בריצה האחרונה');
+  r.ok = r.problems.length === 0;
+  return r;
+}
+
 // הריצה כולה.
 // deps: { gh, repo, where, runUrl, now, runChecks(prevState) → checks, mailer(subject, html) | null, naLimit, maxGapH, requireMail, log, summary }
 // מסירה (MON-QA-01 R2): גוף ה-issue = ערוץ התיאום והדופק. לא נכתב → הריצה נכשלת (יציאה 1), גם אם המייל נמסר ("מייל נמסר, תיאום לא זמין").
@@ -436,36 +472,83 @@ export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), ru
   if (mail !== 'not-needed' && mail !== 'n/a') attempts.mail = { at: new Date(now).toISOString(), result: mail };
   const alertingAll = alert.concat(mail === 'failed' || mail === 'not-configured' ? ['MAIL'] : []);
   const old = ilDate(now - 7 * 86400000);
-  const lines = newComment.map(k => `❌ ${k} ${NAMES[k.replace(/^P\./, '')] || ''}: ${checks[k].reason}`).concat(recovered.map(k => `✅ ${k} ${NAMES[k] || ''}: חזר לתקינות`));
+  // זהות אירוע (R4): כל שורת תגובה נושאת סימון <!-- mon-evt:… --> (סוג@יום). לפני שליחה חוזרת מחפשים את הסימון בתגובות הקיימות.
+  const evA = k => `${k}@${today}`, evR = k => `ok:${k}@${today}`;
+  const lineA = k => `❌ ${k} ${NAMES[k.replace(/^P\./, '')] || ''}: ${checks[k].reason} <!-- mon-evt:${evA(k)} -->`;
+  const lineR = k => `✅ ${k} ${NAMES[k.replace(/^P\./, '')] || ''}: חזר לתקינות <!-- mon-evt:${evR(k)} -->`;
+  const lines = newComment.map(lineA).concat(recovered.map(lineR));
   const st = { v: 1, where, repo, last_run: new Date(now).toISOString(), next_due_by: new Date(now + maxGapH * 3600000).toISOString(), run_url: runUrl,
-    alerting: alertingAll, delivery: { mail, issue: 'ok', comment: lines.length ? 'pending' : 'not-needed' }, checks, mailed, commented, attempts,
+    alerting: alertingAll, delivery: { mail, issue: 'ok', comment: lines.length ? 'pending' : 'not-needed', ...(lines.length ? { comment_since: new Date(now).toISOString() } : {}) }, checks, mailed, commented, attempts,
     recovered_pending: recovered, na_streak: streak };
   const clean = () => { for (const m of [mailed, commented]) for (const k of Object.keys(m)) if (m[k] < old) delete m[k]; };
   clean();
   // ערוץ 2: גוף ה-issue (דופק + תיאום). ערוץ 3: תגובה. אחריה גוף מעודכן עם החותמות — רק אם התגובה הצליחה.
-  let issueSt = readOk ? 'pending' : 'read-failed', comment = st.delivery.comment, comments = 0;
+  let issueSt = readOk ? 'pending' : 'read-failed', comment = st.delivery.comment, comments = 0, confirm = 'not-needed', created = false;
   if (readOk) {
     try {
       const body = renderBody(st);
-      if (!issue) issue = await gh('POST', `/repos/${repo}/issues`, { title: TITLE, body });
+      if (!issue) { issue = await gh('POST', `/repos/${repo}/issues`, { title: TITLE, body }); created = true; }
       else await gh('PATCH', `/repos/${repo}/issues/${issue.number}`, { body, ...(issue.state !== 'open' ? { state: 'open' } : {}) });
       issueSt = 'ok';
     } catch (e) { issueSt = 'failed'; log(`עדכון גוף ה-issue נכשל (${e.status || 'רשת'})`); }
   }
   if (issueSt === 'ok' && lines.length) {
-    try { await gh('POST', `/repos/${repo}/issues/${issue.number}/comments`, { body: lines.join('\n') + `\n\n[הריצה](${runUrl})` }); comment = 'ok'; comments++; for (const k of newComment) commented[k] = today; st.recovered_pending = []; }
-    catch (e) { comment = 'failed'; log(`התגובה ב-issue נכשלה (${e.status || 'רשת'}) — תנוסה שוב בריצה הבאה`); }
-    st.delivery.comment = comment; attempts.comment = { at: st.last_run, result: comment };
-    try { await gh('PATCH', `/repos/${repo}/issues/${issue.number}`, { body: renderBody(st) }); }
-    catch (e) { log(`עדכון חותמות התגובה בגוף נכשל (${e.status || 'רשת'}) — ייתכן תגובה כפולה בריצה הבאה`); }
+    // אימות לפי זהות אירוע: מה שכבר נמסר (גם אם החותמת שלו לא נשמרה בריצה קודמת) לא נשלח שוב
+    const seen = new Set();
+    if (!created) {
+      try {
+        const cs = await gh('GET', `/repos/${repo}/issues/${issue.number}/comments?since=${new Date(now - 48 * 3600000).toISOString()}&per_page=100`);
+        for (const c of (Array.isArray(cs) ? cs : [])) if (c && c.user && c.user.login === BOT) for (const m of String(c.body || '').matchAll(/<!-- mon-evt:(\S+) -->/g)) seen.add(m[1]);
+      } catch (e) { log(`חיפוש תגובות קודמות נכשל (${e.status || 'רשת'}) — שולח בכל זאת (עדיף כפול מאשר חסר)`); }
+    }
+    const sendA = newComment.filter(k => !seen.has(evA(k))), sendR = recovered.filter(k => !seen.has(evR(k)));
+    const dup = lines.length - sendA.length - sendR.length;
+    if (dup) log(`${dup} שורות כבר נמסרו (סימון אירוע נמצא) — לא נשלחות שוב`);
+    const out = sendA.map(lineA).concat(sendR.map(lineR));
+    try {
+      if (out.length) { await gh('POST', `/repos/${repo}/issues/${issue.number}/comments`, { body: out.join('\n') + `\n\n[הריצה](${runUrl})` }); comments++; }
+      comment = out.length ? 'ok' : 'ok-verified'; for (const k of newComment) commented[k] = today; st.recovered_pending = [];
+    } catch (e) {
+      comment = 'failed'; for (const k of newComment) if (seen.has(evA(k))) commented[k] = today;
+      st.recovered_pending = recovered.filter(k => !seen.has(evR(k)));
+      log(`התגובה ב-issue נכשלה (${e.status || 'רשת'}) — תנוסה שוב בריצה הבאה`);
+    }
+    st.delivery.comment = comment; delete st.delivery.comment_since; attempts.comment = { at: st.last_run, result: comment };
+    try { await gh('PATCH', `/repos/${repo}/issues/${issue.number}`, { body: renderBody(st) }); confirm = 'ok'; }
+    catch (e) { confirm = 'failed'; log(`עדכון אישור המסירה בגוף נכשל (${e.status || 'רשת'}) — הגוף נשאר "pending"; הבודק החיצוני יתריע`); }
   }
   st.delivery.issue = issueSt;
   // קוד יציאה: גוף ה-issue לא נכתב = אין דופק ואין תיאום → 1, בלי קשר למייל
-  const exitCode = issueSt === 'ok' ? 0 : 1;
-  const verdict = issueSt === 'ok' ? (comment === 'failed' ? 'תיאום נכתב, תגובה נכשלה (תנוסה שוב)' : 'תיאום נכתב')
+  // R4: גם אישור המסירה שלא נכתב (הגוף נשאר pending) = ריצה אדומה — לא מחכים לדופק הבא כדי לגלות
+  const exitCode = issueSt === 'ok' && confirm !== 'failed' ? 0 : 1;
+  const verdict = issueSt === 'ok' ? (confirm === 'failed' ? 'תיאום חלקי: אישור המסירה לא נכתב (הגוף נשאר pending)' : comment === 'failed' ? 'תיאום נכתב, תגובה נכשלה (תנוסה שוב)' : 'תיאום נכתב')
     : mail === 'sent' ? 'מייל נמסר, תיאום לא זמין' : 'מייל לא נמסר, תיאום לא זמין';
-  log(`מסירה: מייל=${mail} · issue=${issueSt} · תגובה=${comment} · ${verdict} · יציאה=${exitCode}`);
+  log(`מסירה: מייל=${mail} · issue=${issueSt} · תגובה=${comment} · אישור=${confirm} · ${verdict} · יציאה=${exitCode}`);
   if (summary) summary(`## ${TITLE} (${where})\n\n**${verdict}** · last_run: ${st.last_run} · התראות: ${alertingAll.join(', ') || '—'} · מייל: ${mail} · issue: ${issueSt} · תגובה: ${comment}\n\n| # | בדיקה | מצב | סיבה |\n|---|---|---|---|\n` +
     Object.entries(checks).map(([k, c]) => `| ${k} | ${NAMES[k.replace(/^P\./, '')] || k} | ${HE[c.s]}${c.s === 'na' && c.expected ? ' (צפוי)' : ''} | ${String(c.reason).replace(/\|/g, '/')} |`).join('\n') + '\n');
   return { checks, mailed: mail === 'sent' ? newMail : [], comments, state: st, exitCode, delivery: st.delivery, verdict };
+}
+
+// ---------- מסלול דמה (R4): הרצה ידנית כשהשער כבוי ----------
+// חוסם את fetch הגלובלי, מריץ את runMonitor פעמיים מול issue בזיכרון ומייל בזיכרון, ובודק ש-dedupe עובד. שום פנייה לייצור.
+export async function dryRun({ where, log = console.log, summary } = {}) {
+  let net = 0;
+  globalThis.fetch = async () => { net++; throw new Error('dry: רשת חסומה'); };
+  const mem = { issue: null, comments: [], mails: 0 };
+  const gh = async (method, path, body) => {
+    if (method === 'GET' && /\/issues\?/.test(path)) return mem.issue ? [mem.issue] : [];
+    if (method === 'GET' && /\/comments/.test(path)) return mem.comments.map(b => ({ body: b, user: { login: BOT } }));
+    if (method === 'POST' && /\/issues$/.test(path)) return (mem.issue = { number: 1, title: body.title, state: 'open', body: body.body, user: { login: BOT } });
+    if (method === 'PATCH') { Object.assign(mem.issue, body); return mem.issue; }
+    if (method === 'POST' && /\/comments$/.test(path)) { mem.comments.push(body.body); return {}; }
+    throw Object.assign(new Error('dry'), { status: 404 });
+  };
+  const checks = () => ({ M1: R('fail', 'דמה: כשל לבדיקת המסלול'), M2: R('pass', 'דמה') });
+  const t0 = Date.now(), q = () => { };
+  const a = await runMonitor({ gh, repo: 'dry/dry', where: where + ' · דמה', runUrl: 'dry', now: t0, runChecks: async () => checks(), mailer: async () => { mem.mails++; }, log: q });
+  const b = await runMonitor({ gh, repo: 'dry/dry', where: where + ' · דמה', runUrl: 'dry', now: t0 + 3600000, runChecks: async () => checks(), mailer: async () => { mem.mails++; }, log: q });
+  const ok = a.exitCode === 0 && b.exitCode === 0 && mem.mails === 1 && mem.comments.length === 1 && net === 0;
+  const msg = `מסלול דמה (MON_ENABLED כבוי): ${ok ? 'תקין' : 'נכשל'} · issue בזיכרון, מיילים בזיכרון ${mem.mails}, תגובות ${mem.comments.length}, פניות לרשת ${net}. שום פנייה לייצור (Firebase, מייל, כתיבה ל-GitHub).`;
+  log(msg); if (summary) summary(`## ${TITLE} (${where})\n\n${msg}\n`);
+  return ok;
 }
