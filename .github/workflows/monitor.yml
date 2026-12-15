@@ -7,26 +7,46 @@
 # כל פריסה מאושרת מעדכנת את .github/mon/expected_appv באותו commit.
 # כיבוי הבקרה בלבד: Actions ← monitor ← ⋯ ← Disable workflow (שום דבר אחר לא מושפע).
 # שער הפעלה (R4, Dot R3 §4.3): MON_ENABLED (משתנה מאגר) = 1 הוא התנאי היחיד לנגיעה בייצור.
-#   schedule + שער כבוי → ה-job מדולג. Run workflow ידני + שער כבוי → מסלול דמה בלבד (--dry): בלי טוקן, fetch חסום, issue בזיכרון, אין כתיבה ל-GitHub.
+#   schedule + שער כבוי → שני ה-jobs מדולגים. Run workflow ידני + שער כבוי → job "dry" בלבד: הרשאת קריאה, בלי טוקן, fetch חסום, issue בזיכרון.
 #   שער פתוח (1) → ריצה אמיתית, בתזמון או ידנית.
 name: monitor
 on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
-permissions:
-  contents: read
-  issues: write
-  pages: read
-  deployments: read
+# הרשאות לכל job (R5): job הדמה קריאה בלבד; רק job הבקרה (שער פתוח) כותב ל-issues.
+permissions: {}
 concurrency:
   group: monitor
   cancel-in-progress: false
 jobs:
-  site:
-    if: vars.MON_ENABLED == '1' || github.event_name == 'workflow_dispatch'
+  # שער כבוי + הרצה ידנית → מסלול דמה בלבד, קריאה בלבד, בלי טוקן
+  dry:
+    if: vars.MON_ENABLED != '1' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/mon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node .github/mon/mon-site.mjs --selftest
+      - name: מסלול דמה (שער כבוי)
+        run: node .github/mon/mon-site.mjs --dry
+  # שער פתוח → ריצה אמיתית
+  site:
+    if: vars.MON_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pages: read
+      deployments: read
     steps:
       # sparse-checkout במצב cone כולל תמיד את הקבצים שבשורש, ולכן index.html מ-main נמצא כאן (מוכח במבחן התהליך).
       # אם הוא חסר, הבקרה עצמה מדווחת M3 "נכשל" עם אבחון ל-issue (אין צעד שעוצר לפני הדיווח).
@@ -37,11 +57,7 @@ jobs:
         with:
           node-version: 20
       - run: node .github/mon/mon-site.mjs --selftest
-      - name: מסלול דמה (שער כבוי)
-        if: vars.MON_ENABLED != '1'
-        run: node .github/mon/mon-site.mjs --dry
       - name: בקרה
-        if: vars.MON_ENABLED == '1'
         run: node .github/mon/mon-site.mjs
         env:
           GITHUB_TOKEN: ${{ vars.MON_ENABLED == '1' && secrets.GITHUB_TOKEN || '' }}

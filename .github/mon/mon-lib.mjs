@@ -239,7 +239,15 @@ export function compareManifests(prev, cur, o = M5_DEFAULTS) {
 //   חלון התחלה = פחות מ-startNights (2) **לילות** שונים (לפי תאריך ישראל) עם גיבוי מוצלח מאז manifestSince, **וגם** פחות מ-startDays (3) ימי שעון קיר מאז.
 //   שני גיבויים באותו לילה נספרים כלילה אחד. אחרי הפקיעה, אין זוג להשוואה = נכשל "אין כיסוי" (התראה), אף פעם לא "צפוי" ואף פעם לא אחוז מומצא.
 //   בלי manifestSince תקין אין חלון בכלל. היסטוריה לא זמינה (API) = "לא נמדד" חולף (מתריע אחרי 2 ריצות ברצף).
-export async function checkManifest({ gh, repo, runs, now = Date.now(), maxAgeH = 26, opts = M5_DEFAULTS, manifestSince, startNights = 2, startDays = 3 }) {
+//   R5 (MON-R4-QA-02): manifest_since בעתיד — עד futureMaxDays (7) = "טרם הגיע מועד ההפעלה" (חיווי נפרד, לא מדידה); מעבר לזה = נכשל "תצורה שגויה".
+//   חלון שלילי לעולם לא מתקבל.
+export async function checkManifest({ gh, repo, runs, now = Date.now(), maxAgeH = 26, opts = M5_DEFAULTS, manifestSince, startNights = 2, startDays = 3, futureMaxDays = 7 }) {
+  if (manifestSince != null) {
+    const sv = typeof manifestSince === 'string' ? Date.parse(manifestSince) : NaN;
+    if (!Number.isFinite(sv)) return R('fail', 'תצורה שגויה: manifest_since לא תאריך תקין', null, { config: true });
+    if (sv > now + futureMaxDays * 86400000) return R('fail', `תצורה שגויה: manifest_since (${manifestSince.slice(0, 10)}) רחוק בעתיד, מעל ${futureMaxDays} ימים — לא חלון תקין`, { daysAhead: Math.round((sv - now) / 8640000) / 10 }, { config: true });
+    if (sv > now) return R('na', `טרם הגיע מועד ההפעלה של חובת המניפסט (${manifestSince.slice(0, 10)}, בעוד ${Math.round((sv - now) / 8640000) / 10} ימים) — לא מדידה`, null, { expected: true, notYet: true });
+  }
   try {
     runs = runs || await backupRuns(gh, repo);
     const succ = runs.filter(r => r.conclusion === 'success');
@@ -441,12 +449,27 @@ export function watchVerdict(repo, issue, st, now, err, { maxSpanH = 24, futureM
   return r;
 }
 
+// רישום מסירת המייל (R5): ה-artifact האחרון בשם mon-ledger-<run_id> (לא של הריצה הנוכחית). null אם אין / פגום.
+export async function readLedger(gh, repo, curRunId) {
+  const l = await gh('GET', `/repos/${repo}/actions/artifacts?per_page=100`);
+  const c = (l.artifacts || []).filter(a => a && /^mon-ledger-\d+$/.test(a.name) && !a.expired && a.name !== `mon-ledger-${curRunId}`)
+    .sort((a, b) => +b.name.slice(11) - +a.name.slice(11));
+  if (!c[0]) return null;
+  const f = unzip(await gh('GET', `/repos/${repo}/actions/artifacts/${c[0].id}/zip`, null, { raw: 'buf' }));
+  let j; try { j = JSON.parse(f['ledger.json'].toString('utf8')); } catch { return null; }
+  return j && j.v === 1 && isMap(j.mailed || {}, v => typeof v === 'string') ? j : null;
+}
+
 // הריצה כולה.
 // deps: { gh, repo, where, runUrl, now, runChecks(prevState) → checks, mailer(subject, html) | null, naLimit, maxGapH, requireMail, log, summary }
 // מסירה (MON-QA-01 R2): גוף ה-issue = ערוץ התיאום והדופק. לא נכתב → הריצה נכשלת (יציאה 1), גם אם המייל נמסר ("מייל נמסר, תיאום לא זמין").
 // חותמות mailed / commented נכתבות רק אחרי תשובת הצלחה. תגובה שנכשלה תנוסה שוב בריצה הבאה באותו יום — רק הערוץ שלא נמסר.
 // מצב המסירה נשמר ב-JSON (delivery של הריצה הזו + attempts שמצטבר בין ריצות).
-export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), runChecks, mailer, naLimit = 2, maxGapH = 7, requireMail = true, log = console.log, summary }) {
+// R5 (MON-R4-QA-01): ledger = { prev: { mailed } | null, save(obj) } — רישום מסירת מייל עמיד שלא תלוי ב-issue (artifact קטן לכל ריצה, נקרא בריצה הבאה).
+//   נכתב מיד אחרי שה-SMTP קיבל, לפני כתיבת הגוף. כך כשל בכתיבת הגוף אחרי מייל מוצלח לא גורם למייל כפול בריצה הבאה.
+//   אם גם ה-ledger וגם הגוף לא נשמרו — אין שום תיעוד: מסומן "לא ודאי" (כפילות אפשרית בריצה הבאה; אין הבטחה למייל יחיד).
+//   קבלה ב-SMTP אינה הוכחה שהמייל הגיע לתיבה, ולכן הפלט אומר "SMTP קיבל", לא "נמסר".
+export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), runChecks, mailer, naLimit = 2, maxGapH = 7, requireMail = true, log = console.log, summary, ledger = null }) {
   let issue = null, prev = null, readOk = true;
   try { issue = await findIssue(gh, repo); prev = issue ? parseState(issue.body) : null; } catch (e) { readOk = false; log(`issue המצב לא נקרא (${e.status || 'רשת'})`); }
   const checks = await runChecks(prev && !prev.bad ? prev : (prev && prev.bad ? { bad: true } : null));
@@ -455,6 +478,8 @@ export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), ru
   for (const [k, c] of Object.entries(checks)) streak[k] = c.s === 'na' && !c.expected ? ((P.na_streak || {})[k] || 0) + 1 : 0;
   for (const [k, c] of Object.entries(checks)) if (c.s === 'na' && !c.expected && !c.alert && streak[k] >= naLimit) c.reason = `לא נמדד ${streak[k]} ריצות ברצף: ${c.reason}`;
   const today = ilDate(now), mailed = { ...(P.mailed || {}) }, commented = { ...(P.commented || {}) };
+  const lm = ledger && ledger.prev && isMap(ledger.prev.mailed || {}, v => typeof v === 'string') ? ledger.prev.mailed || {} : {};
+  for (const [k, d] of Object.entries(lm)) if (!mailed[k] || d > mailed[k]) mailed[k] = d; // הרישום העמיד גובר כשהגוף לא נשמר
   const attempts = { ...(P.attempts && typeof P.attempts === 'object' ? P.attempts : {}) };
   const alert = alerting(checks, streak, naLimit);
   const newMail = alert.filter(k => mailed[k] !== today);
@@ -465,8 +490,13 @@ export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), ru
   // ערוץ 1: מייל — חותמת רק אחרי הצלחה
   let mail = newMail.length ? (mailer ? 'pending' : (requireMail ? 'not-configured' : 'n/a')) : 'not-needed';
   if (mail === 'pending') {
-    try { await mailer(`בקרה: ${newMail.join(', ')} (${where})`, mailHtml(where, newMail, checks, runUrl)); mail = 'sent'; for (const k of newMail) mailed[k] = today; log(`מייל נשלח: ${newMail.join(', ')}`); }
+    try { await mailer(`בקרה: ${newMail.join(', ')} (${where})`, mailHtml(where, newMail, checks, runUrl)); mail = 'sent'; for (const k of newMail) mailed[k] = today; log(`SMTP קיבל את המייל: ${newMail.join(', ')} (הגעה לתיבה לא מאומתת)`); }
     catch { mail = 'failed'; log('שליחת המייל נכשלה — ינסה שוב בריצה הבאה'); }
+  }
+  let mailRecord = mail === 'sent' ? 'none' : 'n/a';
+  if (mail === 'sent' && ledger && ledger.save) {
+    try { await ledger.save({ v: 1, mailed: { ...mailed }, at: new Date(now).toISOString() }); mailRecord = 'ledger'; }
+    catch { log('רישום המסירה (ledger) לא נכתב'); }
   }
   if (mail === 'n/a') for (const k of newMail) mailed[k] = today;
   if (mail !== 'not-needed' && mail !== 'n/a') attempts.mail = { at: new Date(now).toISOString(), result: mail };
@@ -478,7 +508,7 @@ export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), ru
   const lineR = k => `✅ ${k} ${NAMES[k.replace(/^P\./, '')] || ''}: חזר לתקינות <!-- mon-evt:${evR(k)} -->`;
   const lines = newComment.map(lineA).concat(recovered.map(lineR));
   const st = { v: 1, where, repo, last_run: new Date(now).toISOString(), next_due_by: new Date(now + maxGapH * 3600000).toISOString(), run_url: runUrl,
-    alerting: alertingAll, delivery: { mail, issue: 'ok', comment: lines.length ? 'pending' : 'not-needed', ...(lines.length ? { comment_since: new Date(now).toISOString() } : {}) }, checks, mailed, commented, attempts,
+    alerting: alertingAll, delivery: { mail, ...(mail === 'sent' ? { mail_meaning: 'SMTP קיבל; הגעה לתיבה לא מאומתת' } : {}), issue: 'ok', comment: lines.length ? 'pending' : 'not-needed', ...(lines.length ? { comment_since: new Date(now).toISOString() } : {}) }, checks, mailed, commented, attempts,
     recovered_pending: recovered, na_streak: streak };
   const clean = () => { for (const m of [mailed, commented]) for (const k of Object.keys(m)) if (m[k] < old) delete m[k]; };
   clean();
@@ -521,17 +551,23 @@ export async function runMonitor({ gh, repo, where, runUrl, now = Date.now(), ru
   // קוד יציאה: גוף ה-issue לא נכתב = אין דופק ואין תיאום → 1, בלי קשר למייל
   // R4: גם אישור המסירה שלא נכתב (הגוף נשאר pending) = ריצה אדומה — לא מחכים לדופק הבא כדי לגלות
   const exitCode = issueSt === 'ok' && confirm !== 'failed' ? 0 : 1;
-  const verdict = issueSt === 'ok' ? (confirm === 'failed' ? 'תיאום חלקי: אישור המסירה לא נכתב (הגוף נשאר pending)' : comment === 'failed' ? 'תיאום נכתב, תגובה נכשלה (תנוסה שוב)' : 'תיאום נכתב')
-    : mail === 'sent' ? 'מייל נמסר, תיאום לא זמין' : 'מייל לא נמסר, תיאום לא זמין';
-  log(`מסירה: מייל=${mail} · issue=${issueSt} · תגובה=${comment} · אישור=${confirm} · ${verdict} · יציאה=${exitCode}`);
+  if (mail === 'sent' && issueSt === 'ok') mailRecord = mailRecord === 'ledger' ? 'ledger+body' : 'body';
+  const mailCertain = mail !== 'sent' || mailRecord !== 'none';
+  const verdict = (issueSt === 'ok' ? (confirm === 'failed' ? 'תיאום חלקי: אישור המסירה לא נכתב (הגוף נשאר pending)' : comment === 'failed' ? 'תיאום נכתב, תגובה נכשלה (תנוסה שוב)' : 'תיאום נכתב')
+    : mail === 'sent' ? 'מייל התקבל ב-SMTP (הגעה לתיבה לא מאומתת), תיאום לא זמין' : 'מייל לא נשלח, תיאום לא זמין')
+    + (mail === 'sent' && issueSt !== 'ok' ? (mailRecord === 'ledger' ? ' · תיעוד המייל: ledger בלבד — אם העלאתו תיכשל, מייל כפול אפשרי (לא ודאי)' : ' · אין שום תיעוד למייל — מייל כפול אפשרי בריצה הבאה (לא ודאי)') : '');
+  log(`מסירה: מייל=${mail} (תיעוד: ${mailRecord}${mailCertain ? '' : ', לא ודאי'}) · issue=${issueSt} · תגובה=${comment} · אישור=${confirm} · ${verdict} · יציאה=${exitCode}`);
   if (summary) summary(`## ${TITLE} (${where})\n\n**${verdict}** · last_run: ${st.last_run} · התראות: ${alertingAll.join(', ') || '—'} · מייל: ${mail} · issue: ${issueSt} · תגובה: ${comment}\n\n| # | בדיקה | מצב | סיבה |\n|---|---|---|---|\n` +
     Object.entries(checks).map(([k, c]) => `| ${k} | ${NAMES[k.replace(/^P\./, '')] || k} | ${HE[c.s]}${c.s === 'na' && c.expected ? ' (צפוי)' : ''} | ${String(c.reason).replace(/\|/g, '/')} |`).join('\n') + '\n');
-  return { checks, mailed: mail === 'sent' ? newMail : [], comments, state: st, exitCode, delivery: st.delivery, verdict };
+  return { checks, mailed: mail === 'sent' ? newMail : [], comments, state: st, exitCode, delivery: st.delivery, verdict, mailRecord };
 }
 
 // ---------- מסלול דמה (R4): הרצה ידנית כשהשער כבוי ----------
 // חוסם את fetch הגלובלי, מריץ את runMonitor פעמיים מול issue בזיכרון ומייל בזיכרון, ובודק ש-dedupe עובד. שום פנייה לייצור.
-export async function dryRun({ where, log = console.log, summary } = {}) {
+// R5 (MON-R4-QA-03): שעון מוזרק. ברירת מחדל = שעון קבוע (DRY_T0, 12:00 בישראל) כך ששתי הריצות (t0, t0+שעה) תמיד באותו תאריך ישראל.
+//   אם השעון שניתן גורם לחציית תאריך — הציפייה היא מייל ותגובה אחת **לכל יום** (לא כשל כוזב).
+export const DRY_T0 = Date.parse('2026-01-15T10:00:00Z');
+export async function dryRun({ where, log = console.log, summary, now = DRY_T0 } = {}) {
   let net = 0;
   globalThis.fetch = async () => { net++; throw new Error('dry: רשת חסומה'); };
   const mem = { issue: null, comments: [], mails: 0 };
@@ -544,11 +580,12 @@ export async function dryRun({ where, log = console.log, summary } = {}) {
     throw Object.assign(new Error('dry'), { status: 404 });
   };
   const checks = () => ({ M1: R('fail', 'דמה: כשל לבדיקת המסלול'), M2: R('pass', 'דמה') });
-  const t0 = Date.now(), q = () => { };
+  const t0 = now, q = () => { };
   const a = await runMonitor({ gh, repo: 'dry/dry', where: where + ' · דמה', runUrl: 'dry', now: t0, runChecks: async () => checks(), mailer: async () => { mem.mails++; }, log: q });
   const b = await runMonitor({ gh, repo: 'dry/dry', where: where + ' · דמה', runUrl: 'dry', now: t0 + 3600000, runChecks: async () => checks(), mailer: async () => { mem.mails++; }, log: q });
-  const ok = a.exitCode === 0 && b.exitCode === 0 && mem.mails === 1 && mem.comments.length === 1 && net === 0;
-  const msg = `מסלול דמה (MON_ENABLED כבוי): ${ok ? 'תקין' : 'נכשל'} · issue בזיכרון, מיילים בזיכרון ${mem.mails}, תגובות ${mem.comments.length}, פניות לרשת ${net}. שום פנייה לייצור (Firebase, מייל, כתיבה ל-GitHub).`;
+  const days = new Set([ilDate(t0), ilDate(t0 + 3600000)]).size; // 1 = אותו יום, 2 = חציית תאריך ישראל
+  const ok = a.exitCode === 0 && b.exitCode === 0 && mem.mails === days && mem.comments.length === days && net === 0;
+  const msg = `מסלול דמה (MON_ENABLED כבוי): ${ok ? 'תקין' : 'נכשל'} · שעון ${ilDate(t0)}${days > 1 ? ' → ' + ilDate(t0 + 3600000) : ''} (ישראל) · issue בזיכרון, מיילים בזיכרון ${mem.mails} (צפוי ${days}), תגובות ${mem.comments.length}, פניות של הבקרה לרשת ${net}. שום פנייה לייצור (Firebase, מייל, כתיבה ל-GitHub).`;
   log(msg); if (summary) summary(`## ${TITLE} (${where})\n\n${msg}\n`);
   return ok;
 }

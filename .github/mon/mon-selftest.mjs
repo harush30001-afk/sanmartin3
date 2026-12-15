@@ -259,17 +259,17 @@ export async function run() {
     const W3 = world(null); W3.failRead = true; W3.mailer = async () => { throw new Error('smtp'); };
     const r3 = await W3.go(f); t('QA-01 (Dot) מייל נכשל וגם issue נכשל → יציאה 1', r3.exitCode === 1, r3.delivery);
     const W4 = world(null); W4.failRead = true; const r4 = await W4.go(f);
-    t('R3 (Dot §4.1) issue לא נקרא אבל המייל נמסר → יציאה 1, "מייל נמסר, תיאום לא זמין", בלי issue כפול', r4.exitCode === 1 && r4.verdict === 'מייל נמסר, תיאום לא זמין' && W4.mails.length === 1 && W4.created === 0, [r4.delivery, r4.verdict]);
+    t('R3 (Dot §4.1) issue לא נקרא אבל המייל נמסר → יציאה 1, "מייל נמסר, תיאום לא זמין", בלי issue כפול', r4.exitCode === 1 && /^מייל התקבל ב-SMTP \(הגעה לתיבה לא מאומתת\), תיאום לא זמין/.test(r4.verdict) && /לא ודאי/.test(r4.verdict) && W4.mails.length === 1 && W4.created === 0, [r4.delivery, r4.verdict]);
     t('R3 מייל נכשל + issue נכתב → "תיאום נכתב"', r1.verdict === 'תיאום נכתב');
     // R3 (Dot מקרה 1): כל הבדיקות עברו אבל PATCH של גוף ה-issue נכשל → לא ירוק
     const okAll = { M4: { s: 'pass', reason: 'ok' }, M5: { s: 'pass', reason: 'ok' }, M8: { s: 'pass', reason: 'ok' } };
     const Wg = world(null); await Wg.go(okAll); const body0 = Wg.issue.body; Wg.failWrite = 1; let smg = ''; const lg = [];
     const rg = await Wg.go(okAll, NOW + H, { summary: x => { smg += x; }, log: x => lg.push(x) });
     t('R3 (Dot) הכל עבר אבל PATCH הגוף נכשל → יציאה 1, issue=failed, הגוף הישן לא השתנה', rg.exitCode === 1 && rg.delivery.issue === 'failed' && Wg.issue.body === body0, rg.delivery);
-    t('R3 ... ואין "תקין" בפלט: הפסק "מייל לא נמסר, תיאום לא זמין"', rg.verdict === 'מייל לא נמסר, תיאום לא זמין' && /תיאום לא זמין/.test(smg) && lg.some(x => /יציאה=1/.test(x)), [rg.verdict, smg.slice(0, 120)]);
+    t('R3 ... ואין "תקין" בפלט: הפסק "מייל לא נמסר, תיאום לא זמין"', rg.verdict === 'מייל לא נשלח, תיאום לא זמין' && /תיאום לא זמין/.test(smg) && lg.some(x => /יציאה=1/.test(x)), [rg.verdict, smg.slice(0, 120)]);
     const Wg2 = world(null); await Wg2.go(okAll); Wg2.failWrite = 1;
     const rg2 = await Wg2.go({ ...okAll, M4: { s: 'fail', reason: 'x' } }, NOW + H);
-    t('R3 (Dot) כשל + מייל נמסר + PATCH נכשל → יציאה 1 ו"מייל נמסר, תיאום לא זמין"', rg2.exitCode === 1 && rg2.verdict === 'מייל נמסר, תיאום לא זמין' && Wg2.mails.length === 1, [rg2.verdict, rg2.delivery]);
+    t('R3 (Dot) כשל + מייל נמסר + PATCH נכשל → יציאה 1 ו"מייל נמסר, תיאום לא זמין"', rg2.exitCode === 1 && /^מייל התקבל ב-SMTP/.test(rg2.verdict) && /לא ודאי/.test(rg2.verdict) && Wg2.mails.length === 1, [rg2.verdict, rg2.delivery]);
     // R3 (Dot מקרה 2): חותמות רק אחרי הצלחה; תגובה שנכשלה נשלחת שוב באותו יום, רק היא
     const Wc = world(null); Wc.failComment = 1;
     const rc1 = await Wc.go(f);
@@ -408,7 +408,41 @@ export async function run() {
     const f0 = globalThis.fetch; const lg = [];
     const dr = await L.dryRun({ where: 'בדיקה', log: x => lg.push(x) }); const calls = []; try { await globalThis.fetch('https://x'); } catch (e) { calls.push(String(e.message)); }
     globalThis.fetch = f0;
-    t('R4 מסלול דמה: תקין, 0 פניות לרשת, fetch חסום, מייל ותגובה בזיכרון בלבד', dr && /פניות לרשת 0/.test(lg[0]) && /dry/.test(calls[0]), lg);
+    t('R4 מסלול דמה: תקין, 0 פניות לרשת, fetch חסום, מייל ותגובה בזיכרון בלבד', dr && /פניות של הבקרה לרשת 0/.test(lg[0]) && /dry/.test(calls[0]), lg);
+  }
+  // ---- R5 (Dot ANS_MON_1214_R4 §4): מייל כפול, manifest_since עתידי, שעון הדמה ----
+  {
+    // (1) Dot §4 צעד 1: מצב שמור עם M1 תקין; ריצה 2: M1 נכשל, מייל מוצלח, כתיבת הגוף הראשונה נכשלת; ריצה 3 באותו יום: הגוף חוזר לעבוד
+    const mk = () => { const W = world(null); const box = { l: null }; W.ledger = () => ({ prev: box.l, save: o => { box.l = JSON.parse(JSON.stringify(o)); } }); return W; };
+    const W = mk();
+    await W.go({ M1: { s: 'pass', reason: 'ok' } }, NOW, { ledger: W.ledger() });
+    W.failWrite = 1; const r2 = await W.go({ M1: { s: 'fail', reason: 'x' } }, NOW + H, { ledger: W.ledger() });
+    const r3 = await W.go({ M1: { s: 'fail', reason: 'x' } }, NOW + 2 * H, { ledger: W.ledger() });
+    t('R5 (Dot §4 צעד 1) מייל מוצלח + כתיבת גוף ראשונה נכשלה → בריצה הבאה באותו יום אין מייל שני (רישום ledger), תגובה אחת', W.mails.length === 1 && W.comments.length === 1 && r2.exitCode === 1 && r3.exitCode === 0, [W.mails.length, W.comments.length]);
+    t('R5 הפסק בריצה 2: "SMTP" ו"הגעה לתיבה לא מאומתת", ולא "נמסר"; ledger בלבד = "לא ודאי"', /SMTP/.test(r2.verdict) && /לא מאומתת/.test(r2.verdict) && !/נמסר/.test(r2.verdict) && /ledger בלבד/.test(r2.verdict) && /לא ודאי/.test(r2.verdict) && r2.mailRecord === 'ledger', r2.verdict);
+    const Wn = world(null); await Wn.go({ M1: { s: 'pass', reason: 'ok' } }); Wn.failWrite = 1;
+    const n2 = await Wn.go({ M1: { s: 'fail', reason: 'x' } }, NOW + H);
+    t('R5 בלי ledger וגוף נכשל → "אין שום תיעוד … מייל כפול אפשרי (לא ודאי)" — לא מבטיחים מייל יחיד', n2.mailRecord === 'none' && /אין שום תיעוד/.test(n2.verdict) && /לא ודאי/.test(n2.verdict), n2.verdict);
+    const Wl = mk(); const rl = await Wl.go({ M1: { s: 'fail', reason: 'x' } }, NOW, { ledger: Wl.ledger() });
+    t('R5 מייל + גוף נשמרו → תיעוד ledger+body, בלי "לא ודאי"', rl.mailRecord === 'ledger+body' && !/לא ודאי/.test(rl.verdict) && L.parseState(Wl.issue.body).delivery.mail_meaning === 'SMTP קיבל; הגעה לתיבה לא מאומתת', [rl.mailRecord, rl.verdict]);
+    // (2) Dot §4 צעד 2: הגיבוי האחרון הצליח בלי מניפסט, manifest_since בעוד 21 יום
+    const b1 = brun(41, 'success', 2);
+    const f21 = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs: [b1], now: NOW, manifestSince: iso(NOW + 21 * 24 * H) });
+    t('R5 (Dot §4 צעד 2) manifest_since בעוד 21 יום → "תצורה שגויה" (נכשל, מתריע), לא חלון צפוי ‎-21/3', f21.s === 'fail' && /תצורה שגויה/.test(f21.reason) && !/-21/.test(f21.reason), f21);
+    const f2 = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs: [b1], now: NOW, manifestSince: iso(NOW + 2 * 24 * H) });
+    t('R5 manifest_since בעוד יומיים → "טרם הגיע מועד ההפעלה", חיווי נפרד (notYet), לא מדידה', f2.s === 'na' && f2.notYet && /טרם הגיע מועד ההפעלה/.test(f2.reason), f2);
+    const f7 = await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs: [b1], now: NOW, manifestSince: iso(NOW + 8 * 24 * H) });
+    t('R5 גבול: 8 ימים קדימה → תצורה שגויה; תאריך לא תקין → תצורה שגויה', f7.s === 'fail' && (await L.checkManifest({ gh: manGh({}), repo: 'o/r', runs: [b1], now: NOW, manifestSince: 'xx' })).s === 'fail', f7);
+    // (3) Dot §4 צעד 3: dryRun עם שעון קבוע 14.12 23:30 בישראל (21:30Z) — חציית תאריך → מייל ותגובה אחת לכל יום, תקין
+    const f0 = globalThis.fetch; const lg = [];
+    const d1 = await L.dryRun({ where: 'בדיקה', log: x => lg.push(x), now: Date.parse('2026-12-14T21:30:00Z') });
+    globalThis.fetch = f0;
+    t('R5 (Dot §4 צעד 3) dryRun ב-14.12 23:30 ישראל → תקין, שני תאריכים, מייל אחד לכל יום', d1 && /2026-12-14 → 2026-12-15/.test(lg[0]) && /מיילים בזיכרון 2 \(צפוי 2\)/.test(lg[0]), lg[0]);
+    const lg2 = []; const d2 = await L.dryRun({ where: 'בדיקה', log: x => lg2.push(x) }); globalThis.fetch = f0;
+    t('R5 dryRun בשעון ברירת המחדל הקבוע → אותו תאריך ישראל, מייל אחד', d2 && /מיילים בזיכרון 1 \(צפוי 1\)/.test(lg2[0]) && L.ilDate(L.DRY_T0) === L.ilDate(L.DRY_T0 + H), lg2[0]);
+    const Wd = world(null); const fx = { M1: { s: 'fail', reason: 'x' } };
+    await Wd.go(fx, Date.parse('2026-12-14T21:00:00Z')); await Wd.go(fx, Date.parse('2026-12-14T21:50:00Z')); await Wd.go(fx, Date.parse('2026-12-14T22:10:00Z')); await Wd.go(fx, Date.parse('2026-12-14T23:00:00Z'));
+    t('R5 חציית תאריך ישראל (23:00, 23:50 → 00:10, 01:00) → מייל ותגובה אחת בכל יום, בדיוק', Wd.mails.length === 2 && Wd.comments.length === 2, [Wd.mails.length, Wd.comments.length]);
   }
   // ---- T8: Firestore — לכל היותר קריאה אחת, אף כתיבה, אף סוד ----
   {
