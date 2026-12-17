@@ -30,25 +30,34 @@
     D.documentElement.classList.add('yhhome');
     var sub = txt(hd.querySelector('.crsub')), parts = sub.split('·').map(function (s) { return s.trim(); });
     var proj = (parts[1] || '').split(',')[0].trim() || 'הפרויקט';
+    /* 1084 (יהב 7.12): שם הפרויקט הוא "קטמון הצעירה"; "סאן מרטין 3" זה הרחוב — רק בכותרת הבית (שאר המערכת לא משתנה בלי אישור) */
+    if (/סאן מרטין/.test(proj)) proj = 'קטמון הצעירה';
     var small = [parts[0], (parts[1] || '').split(',').slice(1).join(',').trim()].filter(Boolean).join(' · ');
+    /* 1108 (יהב 9.12, סקיצה 1077 "דף הבית מאושר"): מתחת לשם — היום והתאריך ("רביעי · 9 בדצמבר") */
+    try { var dn = new Date(); small = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][dn.getDay()] + ' · ' + dn.getDate() + ' ב' + ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'][dn.getMonth()]; } catch (e) { }
     var tt = D.createElement('div'); tt.id = 'yhtt';
-    tt.innerHTML = '<span class="yhbrand">YH</span><div class="yhst" role="button" tabindex="0" onclick="var c=this.closest(\'.crhd2\').querySelector(\'.crsub\');c&&c.click()"><small>' + esc(small) + '</small><h1>' + esc(proj) + '</h1></div>';
+    tt.innerHTML = '<span class="yhbrand">YH</span><div class="yhst" role="button" tabindex="0" onclick="var c=this.closest(\'.crhd2\').querySelector(\'.crsub\');c&&c.click()"><h1>' + esc(proj) + '</h1><small>' + esc(small) + '</small></div>'; /* 1084 (יהב 7.12 "מאושר"): שם הפרויקט קודם, האותיות הקטנות מתחתיו */
     hd.appendChild(tt);
     var all = tiles(), tStage = tile(/שלבי עבודה/), tDef = tile(/ליקויים/);
-    var quick = all.filter(function (b) { return /רשימות|ליקויים פתוחים|שלבי עבודה/.test(txt(b.querySelector('b'))); }).slice(0, 3);
-    var rows = all.filter(function (b) { return quick.indexOf(b) < 0; });
+    /* 1108: מתחת ל"ליקוי חדש" — היום שלי · יומן עבודה · רשימות. הכפולים (ליקויים פתוחים, שלבי עבודה) יורדים מהרשימה — נכנסים דרך הריבועים למעלה */
+    var quick = all.filter(function (b) { return /^(יומן עבודה|רשימות)$/.test(txt(b.querySelector('b'))); }).slice(0, 2);
+    /* "קבלן סיים קומה" נשאר ברשימה: סעיף 2 (מסך שלבי עבודה חדש שבו הוא יושב) לא אושר — אסור שייעלם */
+    var rows = all.filter(function (b) { return quick.indexOf(b) < 0 && b !== tStage && b !== tDef; });
+    var my = typeof W.myDayOpen == 'function', se = typeof W.seOpen == 'function', chk = 0; try { chk = W.myChkN ? W.myChkN() : 0; } catch (e) { }
     var tabs = [].map.call(main.querySelectorAll('.colbar button'), function (b, i) { return '<button type="button" data-yc="' + i + '"' + (b.classList.contains('on') ? ' class="on" aria-current="true"' : '') + '>' + esc(txt(b)) + '</button>'; }).join('');
-    var h = '<section class="yhbox yhkpi"><div><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage)) + '</b></div>' +
-      '<div><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef)) + '</b></div></section>';
+    var h = '<section class="yhbox yhkpi"><div' + (tStage ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tStage) + '"' : '') + '><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage)) + '</b>' + (tStage ? '<em>לשלבי העבודה ›</em>' : '') + '</div>' +
+      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef)) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>';
     h += '<h2 class="yhsec">פעולות מהירות</h2>';
     if (main.querySelector('.hm4n')) h += '<button type="button" class="yhbtn yhbig yhsel" data-yp="1">' + ic('plus') + '<span>' + esc(txt(main.querySelector('.hm4n')) || 'ליקוי חדש') + '</span></button>';
-    h += '<div class="yhcols">' + quick.map(function (b) { return '<button type="button" class="yhbtn yhbig" data-yt="' + all.indexOf(b) + '">' + esc(txt(b.querySelector('b'))) + '</button>'; }).join('') + '</div>';
+    h += '<div class="yhcols">' + (my ? '<button type="button" class="yhbtn yhbig" data-ym="1">היום שלי</button>' : '') + quick.map(function (b) { return '<button type="button" class="yhbtn yhbig" data-yt="' + all.indexOf(b) + '">' + esc(txt(b.querySelector('b'))) + '</button>'; }).join('') + '</div>';
     if (tabs) h += '<div class="yhtabs" role="tablist">' + tabs + '</div>';
-    h += '<div class="yhlist">' + rows.map(function (b) { var t = txt(b.querySelector('b')), s = txt(b.querySelector('small')), x = [].map.call(b.querySelectorAll(':scope>span'), txt).filter(Boolean).join(' · '); return '<button type="button" class="yhrow" data-yt="' + all.indexOf(b) + '"><span class="yhbadge">' + ic(rowIc(t)) + '</span><span class="yhcopy"><strong>' + esc(t) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + (x ? '<em class="yhtag">' + esc(x) + '</em>' : '') + '</span>' + ic('next', 'yharr') + '</button>'; }).join('') + '</div>';
+    h += '<div class="yhlist">' + rows.map(function (b) { var t = txt(b.querySelector('b')), s = txt(b.querySelector('small')), x = [].map.call(b.querySelectorAll(':scope>span'), txt).filter(Boolean).join(' · '); return '<button type="button" class="yhrow" data-yt="' + all.indexOf(b) + '"><span class="yhbadge">' + ic(rowIc(t)) + '</span><span class="yhcopy"><strong>' + esc(t) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + (x ? '<em class="yhtag">' + esc(x) + '</em>' : '') + '</span>' + ic('next', 'yharr') + '</button>'; }).join('') + (se ? '<button type="button" class="yhrow yhinc" data-ye="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>אירוע באתר</strong><small>כמעט תאונה · נפגע עובד · סכנה · נזק</small></span>' + ic('next', 'yharr') + '</button>' : '') + '</div>';
     var box = D.createElement('div'); box.id = 'yhh'; box.dataset.sig = sig; box.innerHTML = h;
     var colw = main.querySelector('.colwrap'); if (colw) colw.parentNode.insertBefore(box, colw); else hd.parentNode.insertBefore(box, hd.nextSibling);
     box.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
+      var b = e.target.closest('button,[data-yt]'); if (!b) return;
+      if (b.dataset.ym) { W.myDayOpen(); return; }
+      if (b.dataset.ye) { W.seOpen(); return; }
       if (b.dataset.yp) { var o = D.querySelector('#main .hm4n'); if (o) o.click(); return; }
       if (b.dataset.yt != null) { var t = tiles()[+b.dataset.yt]; if (t) t.click(); return; }
       if (b.dataset.yc != null) { var c = D.querySelectorAll('#main .colbar button')[+b.dataset.yc]; if (c) c.click(); }
@@ -116,9 +125,10 @@
     if (hd.style.getPropertyValue('--yh-at') !== at) hd.style.setProperty('--yh-at', at);
     if (!hd.querySelector('.yhastfx')) { var fx = D.createElement('div'); fx.className = 'yhastfx'; fx.setAttribute('aria-hidden', 'true'); hd.appendChild(fx); }
     var w = hd.querySelector('.wxline'), wt = w ? (w.textContent || '') : '';
-    var rain = /גשם|סער|ממטר|טפטוף|ברד/.test(wt) || /yhwx-(rain|storm|drizzle)/.test(HT.className) || !!hd.querySelector('.al9 i');
+    /* 1076 (יהב "יורד עליו גשם, תעיף את זה"): אין יותר גשם על העוזר. גשם אמיתי (עכשיו) יורד על כל הסצנה (.yhrain), לא על העוזר; התחזית של מחר לא מפעילה כלום */
+    var rain = /yhwx-(rain|storm|drizzle)/.test(HT.className);
     var sun = !rain && HT.classList.contains('yhtod-day') && /yhwx-clear/.test(HT.className);
-    if (HT.classList.contains('yhast-rain') !== rain) HT.classList.toggle('yhast-rain', rain);
+    if (HT.classList.contains('yhast-rain')) HT.classList.remove('yhast-rain');
     if (HT.classList.contains('yhast-sun') !== sun) HT.classList.toggle('yhast-sun', sun);
   }
   W.addEventListener('resize', function () { try { astPos(); } catch (e) { } });

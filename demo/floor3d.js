@@ -33,14 +33,14 @@ const B2T={rects:[u2([.325,.40,.30,.605]),u2([.40,.60,.48,.52]),u2([.60,.665,.30
  start:[10.6,12.27,-Math.PI/2]};
 /* ---------- עזרים ---------- */
 let T;const C=h=>new T.Color(h).convertSRGBToLinear();
-function GB(){this.p=[];this.n=[];this.c=[];this.i=[];this.u=[]}
+function GB(){this.p=[];this.n=[];this.c=[];this.i=[]}
 GB.prototype.quad=function(a,b,c,d,N,col){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],cr=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
- if(cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2]<0){const t=b;b=d;d=t}const k=this.p.length/3;for(const q of [a,b,c,d]){this.p.push(q[0],q[1],q[2]);this.n.push(N[0],N[1],N[2]);this.c.push(col.r,col.g,col.b);if(N[1])this.u.push(q[0]/.8,q[2]/.8);else this.u.push((q[0]+q[2])/.8,q[1]/.8)}this.i.push(k,k+1,k+2,k,k+2,k+3)};
+ if(cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2]<0){const t=b;b=d;d=t}const k=this.p.length/3;for(const q of [a,b,c,d]){this.p.push(q[0],q[1],q[2]);this.n.push(N[0],N[1],N[2]);this.c.push(col.r,col.g,col.b)}this.i.push(k,k+1,k+2,k,k+2,k+3)};
 GB.prototype.box=function(x0,x1,y0,y1,z0,z1,cs,ct,bot){if(x0>x1)[x0,x1]=[x1,x0];if(z0>z1)[z0,z1]=[z1,z0];ct=ct||cs;
  this.quad([x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[0,1,0],ct);if(bot)this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],cs);
  this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],cs);this.quad([x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[1,0,0],cs);
  this.quad([x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[0,0,-1],cs);this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],cs)};
-GB.prototype.mesh=function(mat){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setIndex(this.i);return new T.Mesh(g,mat)};
+GB.prototype.mesh=function(mat){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setIndex(this.i);return new T.Mesh(g,mat)};
 const X3=X=>X-W/2,Z3=Z=>Z-D/2;
 function tex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
 function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
@@ -94,11 +94,10 @@ function layout(b,f){const A=FCD.flA(b,f),typ=f>0&&A.length==5;
  const lc=[(lr[0]+lr[1])/2,(lr[2]+lr[3])/2],st=doors.find(Boolean)||[lc[0],lr[2]];
  return {kind:'gen',L:{rects:[lr],doors,el:E,core:[],cab:[],zones:apZ,start:[lc[0],lc[1],Math.atan2(-(st[0]-lc[0]),-(st[1]-lc[1]))]},A,el,shops:Z.find(z=>z.i=='S')}}
 const yt=(b,n)=>{try{return S&&S.opts.typ?S.opts.typ(n):typeof yhTyp=='function'?yhTyp(b,n):null}catch(e){return null}};
-const roomCol=n=>/מרפסת|מסתור/.test(n)?'#d8d2c6':/אמבטיה|מקלחת|רחצה|שירותים|כביסה/.test(n)?'#e4e8ea':/ממ"ד/.test(n)?'#e2ddd3':'#f4f2ed' /* 1052: גוון עדין מעל אריח 80×80 */;
+const roomCol=n=>/מרפסת|מסתור/.test(n)?'#cfc6b5':/אמבטיה|מקלחת|רחצה|שירותים|כביסה/.test(n)?'#dfe4e4':/ממ"ד/.test(n)?'#ddd6c8':'#dcc6a2';
 function build(){const {b,f}=S,LY=layout(b,f);S.LY=LY;const sc=new T.Scene();S.sc=sc;sc.background=C('#f4efe4');
- const hm=new T.HemisphereLight(0xffffff,0xcfc4ae,.95);sc.add(hm);const dl=new T.DirectionalLight(0xffffff,.55);dl.position.set(-8,20,14);sc.add(dl);S.dlL=[hm,dl] /* 1052: בלובי מבפנים — רק האור של הלובי */;S.amb=new T.AmbientLight(0xffffff,0);sc.add(S.amb);
+ sc.add(new T.HemisphereLight(0xffffff,0xcfc4ae,.95));const dl=new T.DirectionalLight(0xffffff,.55);dl.position.set(-8,20,14);sc.add(dl);S.amb=new T.AmbientLight(0xffffff,0);sc.add(S.amb);
  const lam=new T.MeshLambertMaterial({vertexColors:true}),glass=new T.MeshLambertMaterial({color:0xbcd6e0,transparent:true,opacity:.5});
- const tTile=tex((g,w,h)=>{g.fillStyle='#f1efea';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){const v=Math.random()<.5?255:0;g.fillStyle=`rgba(${v},${v},${v},${Math.random()*.04})`;g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}g.strokeStyle='rgba(150,140,125,.55)';g.lineWidth=3;g.strokeRect(0,0,w,h)},256,256);tTile.wrapS=tTile.wrapT=T.RepeatWrapping;S.tTile=tTile;
  const DH=new T.Group(),LB=new T.Group(),LC=new T.Group();S.DH=DH;S.LB=LB;S.LC=LC;sc.add(DH,LB,LC);LB.visible=false;
  /* רצפת הבניין */
  {const g=new GB();g.box(X3(-.15),X3(W+.15),-.35,-.02,Z3(-.15),Z3(D+.15),C('#cdc5b6'),C('#e7e0d2'));const m=g.mesh(lam);DH.add(m)}
@@ -118,7 +117,7 @@ function build(){const {b,f}=S,LY=layout(b,f);S.LY=LY;const sc=new T.Scene();S.s
    rects.forEach(r=>gf.box(X3(r[0]+.1),X3(r[1]-.1),-.02,.03,Z3(r[2]+.1),Z3(r[3]-.1),C('#e3d6bd')));
    boundary(rects).forEach(s=>{const th=.2,inn=-s.o;if(s.ax=='x')gw.box(X3(s.a),X3(s.b),0,HC*.8,Z3(s.c),Z3(s.c+inn*th),C('#ece4d3'),C('#5d5245'));else gw.box(X3(s.c),X3(s.c+inn*th),0,HC*.8,Z3(s.a),Z3(s.b),C('#ece4d3'),C('#5d5245'))})}
   ap.rects=rects;if(!ap.anc){let best=null,ba=0;rects.forEach(r=>{const a=(r[1]-r[0])*(r[3]-r[2]);if(a>ba){ba=a;best=r}});ap.anc=best?[(best[0]+best[1])/2,(best[2]+best[3])/2]:[W/2,D/2]}
-  const grp=new T.Group();grp.userData.n=n;const fm=gf.mesh(new T.MeshLambertMaterial({vertexColors:true,map:tTile}));fm.userData.n=n;ap.floor=fm;grp.add(fm);if(gw.p.length)grp.add(gw.mesh(lam));if(gg.p.length)grp.add(gg.mesh(glass));
+  const grp=new T.Group();grp.userData.n=n;const fm=gf.mesh(new T.MeshLambertMaterial({vertexColors:true}));fm.userData.n=n;ap.floor=fm;grp.add(fm);if(gw.p.length)grp.add(gw.mesh(lam));if(gg.p.length)grp.add(gg.mesh(glass));
   const sp=new T.Sprite(new T.SpriteMaterial({map:card(String(n),ap.typ?(ap.typ.length==1?'טיפוס '+ap.typ:ap.typ)+(ap.approx?' ≈':''):'',false),depthTest:false,transparent:true}));sp.scale.set(5.4,2.32,1);sp.position.set(X3(ap.anc[0]),2.3,Z3(ap.anc[1]));sp.renderOrder=20;sp.userData.n=n;ap.spr=sp;grp.add(sp);
   DH.add(grp);ap.grp=grp});
  /* ---- לובי ---- */
@@ -136,79 +135,44 @@ function build(){const {b,f}=S,LY=layout(b,f);S.LY=LY;const sc=new T.Scene();S.s
   els.forEach(e=>{const al=e.nrm[0]==0;gc.box(X3(al?e.X-e.w/2:e.X-.02),X3(al?e.X+e.w/2:e.X+.02),0,HC+.3,Z3(al?e.Z-.02:e.Z-e.w/2),Z3(al?e.Z+.02:e.Z+e.w/2),C('#b8bdc3'),C('#6d737a'))});
   L.cab.forEach(([x0,x1,z0,z1])=>gc.box(X3(x0),X3(x1),0,HC,Z3(z0),Z3(z1),C('#e2ddd2'),C('#8a8173')));
   doors.forEach(d=>{const al=d.nrm[0]==0;gc.box(X3(al?d.X-d.w/2:d.X-.06),X3(al?d.X+d.w/2:d.X+.06),0,.06,Z3(al?d.Z-.06:d.Z-d.w/2),Z3(al?d.Z+.06:d.Z+d.w/2),C('#B8935C'))});
-  const fm=gF.mesh(new T.MeshLambertMaterial({vertexColors:true}));fm.userData.lobby=1;S.lobFloorD=fm;fm.visible=false;const gcm=gc.mesh(lam);gcm.visible=false /* 1052: במבט על רואים את הלובי המלובש (LB, חתוך בגובה החיתוך) */;LC.add(fm,gcm);
+  const fm=gF.mesh(new T.MeshLambertMaterial({vertexColors:true}));fm.userData.lobby=1;S.lobFloorD=fm;LC.add(fm,gc.mesh(lam));
   const lx=(R[0][0]+R[R.length-1][1])/2,lz=R.length>1?(R[1][2]+R[1][3])/2:(R[0][2]+R[0][3])/2;
   const sp=new T.Sprite(new T.SpriteMaterial({map:card(f==0?'לובי ראשי':'לובי',LY.el+' מעליות',true),depthTest:false,transparent:true}));sp.scale.set(3.6,1.55,1);sp.position.set(X3(lx),2.0,Z3(lz));sp.renderOrder=21;sp.userData.lobby=1;LC.add(sp);S.lobSpr=sp}
- /* ---- הלובי מבפנים — 1052 (יהב 3.12 "להלביש את הגימור"): אותו גימור כמו lobby.html — פורצלן אפור עם עורקים ברצפה ובקירות (60×120),
-    פס שחור ב-1.1 מ', פס אור בתקרה, נקודות מאור, מתזים כמו בדירות, גלאים, שלט יציאה, ארונות הפירים, דלתות כניסה אפורות. הגיאומטריה — מהתוכנית, כמו קודם. ---- */
- {const MS=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o||{}));
-  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const porc=base=>{const t=tex((g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=rnd()<.5?255:0;g.fillStyle=`rgba(${v},${v},${v},${rnd()*.05})`;g.fillRect(rnd()*w,rnd()*h,1.5,1.5)}
-    for(let k=0;k<5;k++){g.strokeStyle=`rgba(235,233,228,${.25+rnd()*.3})`;g.lineWidth=1+rnd()*2.5;g.beginPath();let x=rnd()*w,y=0;g.moveTo(x,y);while(y<h){x+=(rnd()-.5)*40;y+=20+rnd()*30;g.lineTo(x,y)}g.stroke()}
-    g.strokeStyle='rgba(60,60,58,.35)';g.lineWidth=2;g.strokeRect(0,0,w,h)},512,512);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
-  const tWall=porc('#9c9a95'),tFloor=porc('#7b7d7d'),tBand=porc('#c9c7c0');S.lbTex={tWall,tFloor,tBand};
-  const mWall=MS(0xffffff,{map:tWall,roughness:.5}),mFloor=MS(0xffffff,{map:tFloor,roughness:.35}),mBand=MS(0xffffff,{map:tBand,roughness:.4}),mCeil=MS(0xf6f6f3,{roughness:.9}),mBlk=MS(0x111111,{roughness:.3});
-  /* תיבה עם UV בקנה מידה של העולם (אריח tu×tv מטר) */
-  const tbox=(x0,x1,y0,y1,z0,z1,m,tu,tv,par)=>{if(x0>x1)[x0,x1]=[x1,x0];if(z0>z1)[z0,z1]=[z1,z0];const w=x1-x0,h=y1-y0,d=z1-z0,g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv;
-   const dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*dims[f][0]/(tu||1),uv.getY(i)*dims[f][1]/(tv||1))}
-   const me=new T.Mesh(g,m);me.position.set(X3((x0+x1)/2),(y0+y1)/2,Z3((z0+z1)/2));(par||LB).add(me);return me};
-  const th=.2,wseg=(s,a,b2,y0,y1)=>{if(b2-a<.01)return;if(s.ax=='x')tbox(a,b2,y0,y1,s.c,s.c+s.o*th,mWall,.6,1.2);else tbox(s.c,s.c+s.o*th,y0,y1,a,b2,mWall,.6,1.2);
-   /* פס שחור ב-1.1 מ' */if(y0<1.1&&y1>1.12){if(s.ax=='x')tbox(a,b2,1.094,1.106,s.c-s.o*.012,s.c,mBlk);else tbox(s.c-s.o*.012,s.c,1.094,1.106,a,b2,mBlk)}};
-  B.forEach(s=>{const parts=cutAt(s);parts.forEach(([a,b2])=>wseg(s,a,b2,0,HL));let cur=s.a;parts.forEach(([a,b2])=>{if(a>cur)wseg(s,cur,a,2.2,HL);cur=b2});if(cur<s.b)wseg(s,cur,s.b,2.2,HL)});
-  /* רצפה: פורצלן 120×120 + פס בהיר לאורך הקירות */
-  const fg=new T.Group();R.forEach(r=>{const pg=new T.PlaneGeometry(r[1]-r[0],r[3]-r[2]);pg.rotateX(-Math.PI/2);const uv=pg.attributes.uv,P=pg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(P.getX(i)+(r[0]+r[1])/2)/1.2,(P.getZ(i)+(r[2]+r[3])/2)/1.2);
-   const m=new T.Mesh(pg,mFloor);m.position.set(X3((r[0]+r[1])/2),.012,Z3((r[2]+r[3])/2));m.userData.walk=1;fg.add(m)});LB.add(fg);S.walkM=fg.children;
-  B.forEach(s=>{const o=-s.o;if(s.ax=='x')tbox(s.a,s.b,.012,.016,s.c,s.c+o*.2,mBand,.6,.6);else tbox(s.c,s.c+o*.2,.012,.016,s.a,s.b,mBand,.6,.6)});
-  /* תקרה, פס אור, נקודות מאור, מתזים, גלאים */
-  const led=new T.MeshBasicMaterial({color:0xfffbea}),dl=new T.MeshBasicMaterial({color:0xfff6d8}),br=MS(0xd9dcde,{metalness:.45,roughness:.3}),ro=MS(0xffffff,{roughness:.3}),bu=MS(0xe02020,{transparent:true,opacity:.85,roughness:.05,emissive:0x400000}),
-   det=MS(0xe8e8e2),detR=MS(0xc0302a),cyl=(r,h,x,y,z,m,seg)=>{const me=new T.Mesh(new T.CylinderGeometry(r,r,h,seg||18),m);me.position.set(X3(x),y,Z3(z));LB.add(me);return me};
-  const spr=(x,z)=>{const y=HL;cyl(.045,.008,x,y-.004,z,ro,24);cyl(.011,.03,x,y-.02,z,br);[-1,1].forEach(q=>tbox(x+q*.014-.0025,x+q*.014+.0025,y-.065,y-.025,z-.0025,z+.0025,br));cyl(.0045,.018,x,y-.045,z,bu);cyl(.026,.004,x,y-.068,z,br,24)};
-  R.forEach((r,ri)=>{tbox(r[0]-.2,r[1]+.2,HL,HL+.04,r[2]-.2,r[3]+.2,mCeil);const al=(r[1]-r[0])>(r[3]-r[2]),L=al?r[1]-r[0]:r[3]-r[2],cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,w=al?r[3]-r[2]:r[1]-r[0];
-   const at=(t,off)=>al?[r[0]+t,cz+off]:[cx+off,r[2]+t];
-   {const [a,b2]=[.6,L-.6];if(b2>a){const p0=at(a,w*.16),p1=at(b2,w*.16);tbox(Math.min(p0[0],p1[0])-(al?0:.025),Math.max(p0[0],p1[0])+(al?0:.025),HL-.012,HL-.002,Math.min(p0[1],p1[1])-(al?.025:0),Math.max(p0[1],p1[1])+(al?.025:0),led)}}
-   const n=Math.max(1,Math.round(L/1.4));for(let k=0;k<n;k++){const p=at((k+.5)*L/n,-w*.14);cyl(.05,.01,p[0],HL-.008,p[1],dl)}
-   const ns=Math.max(1,Math.round(L/2.6));for(let k=0;k<ns;k++){const p=at((k+.5)*L/ns,0);spr(p[0],p[1])}
-   {const p=at(L*.5+.7,-w*.14);cyl(.05,.03,p[0],HL-.015,p[1],det);cyl(.025,.012,p[0],HL-.035,p[1],detR)}});
-  /* הגרעין במבט על: פירי המעליות (כהה) וחדר המדרגות (מדרגות) — מאחורי קירות הלובי, רואים אותו רק בבית הבובות */
-  {const mEl=MS(0x5b6066,{roughness:.6}),mSt=MS(0xffffff,{map:tex((g,w,h)=>{g.fillStyle='#cfcac0';g.fillRect(0,0,w,h);g.fillStyle='#b4ad9f';for(let i=0;i<8;i++)g.fillRect(0,i*h/8,w,3)},128,128),roughness:.8});
-   L.core.forEach(([x0,x1,z0,z1,k])=>tbox(x0+.05,x1-.05,0,k=='el'?HC+.02:.9,z0+.05,z1-.05,k=='el'?mEl:mSt,k=='el'?1:x1-x0,k=='el'?1:z1-z0))}
-  /* שלט יציאה — בקיר הארוך של האולם (מול המדרגות) */
-  {const r=R[Math.min(1,R.length-1)],sg=new T.Mesh(new T.PlaneGeometry(.32,.16),new T.MeshBasicMaterial({map:tex((g,w,h)=>{g.fillStyle='#1a9b46';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='800 56px Heebo,Arial';g.textAlign='center';g.direction='rtl';g.fillText('יציאה',w/2,h*.65)},256,128)}));
-   const al=(r[1]-r[0])>=(r[3]-r[2]);if(al){sg.position.set(X3((r[0]+r[1])/2+1.2),HL-.2,Z3(r[3]-.01));sg.rotation.y=Math.PI}else{sg.position.set(X3(r[1]-.01),HL-.2,Z3((r[2]+r[3])/2));sg.rotation.y=-Math.PI/2}LB.add(sg)}
-  /* ארונות הפירים — דלתות בצבע הארונות, ידית, שלט שחור; נגיעה ← הלובי המפורט (lobby.html) */
-  const CABC=S.opts.cabC||'#b9bcbd',MET=MS(new T.Color(CABC).getHex(),{metalness:.25,roughness:.45}),GAL=MS(0xa9adb0,{metalness:.7,roughness:.35}),NAMES=['מיזוג אוויר','חשמל','תקשורת','מוני גז','מונה מים · גלגלון','דודים'];let ci=0;
-  L.cab.forEach(([x0,x1,z0,z1])=>{const alX=(x1-x0)>(z1-z0),Lc=alX?x1-x0:z1-z0,cxx=(x0+x1)/2,czz=(z0+z1)/2;
-   /* הצד שפונה ללובי */let sgn;if(alX)sgn=inR(R,cxx,z1+.3,0)?1:-1;else sgn=inR(R,x1+.3,czz,0)?1:-1;
-   const face=alX?(sgn>0?z1:z0):(sgn>0?x1:x0);
-   tbox(x0,x1,0,HL,z0,z1,mWall,.6,1.2);
-   const nd=Math.max(1,Math.round(Lc/.85)),dw=Lc/nd;for(let k=0;k<nd;k++){const a=(alX?x0:z0)+k*dw+.01,b2=a+dw-.02,nm=NAMES[ci++%NAMES.length];
-    const dr=alX?tbox(a,b2,.02,2.25,face,face+sgn*.025,MET):tbox(face,face+sgn*.025,.02,2.25,a,b2,MET);dr.userData.cab=1;
-    const hx=k%2?a+.08:b2-.08;if(alX)tbox(hx-.015,hx+.015,.96,1.04,face+sgn*.025,face+sgn*.04,GAL);else tbox(face+sgn*.025,face+sgn*.04,.96,1.04,hx-.015,hx+.015,GAL);
-    const pl=new T.Mesh(new T.PlaneGeometry(.13,.2),new T.MeshBasicMaterial({map:tex((g,w,h)=>{g.fillStyle='#141414';g.fillRect(0,0,w,h);g.fillStyle='#f2f0e8';g.textAlign='center';g.direction='rtl';g.font='700 '+Math.round(h*.13)+'px Heebo,Arial';const ws=nm.split(' · ');ws.forEach((t,i)=>g.fillText(t,w/2,h*(.5+(i-(ws.length-1)/2)*.18)))},130,200)}));
-    const mid=(a+b2)/2;pl.userData.cab=1;if(alX){pl.position.set(X3(mid),1.62,Z3(face+sgn*.027));pl.rotation.y=sgn>0?0:Math.PI}else{pl.position.set(X3(face+sgn*.027),1.62,Z3(mid));pl.rotation.y=sgn>0?Math.PI/2:-Math.PI/2}LB.add(pl)}});
-  /* מעליות — כמו בלובי המפורט: מסגרת כהה, דלתות נירוסטה, לוח כפתורים */
-  const efr=MS(0x1b1c1e,{roughness:.4}),edr=MS(0x4a5054,{metalness:.5,roughness:.35}),egap=MS(0x202224),epan=MS(0x9da2a5,{metalness:.8,roughness:.25});
+ /* ---- הלובי מבפנים (גובה מלא, תקרה, דלתות, מעליות) ---- */
+ {const g=new GB(),gF=new GB(),gL=new GB();
+  B.forEach(s=>cutAt(s).forEach(([a,b2])=>wallBox(g,s,a,b2,0,HL,C('#f1ebdf'))));
+  /* סינר גבס מעל הדלתות */
+  B.forEach(s=>{const all=[[s.a,s.b]],gaps=[];let cur=s.a;cutAt(s).forEach(([a,b2])=>{if(a>cur)gaps.push([cur,a]);cur=b2});if(cur<s.b)gaps.push([cur,s.b]);gaps.forEach(([a,b2])=>wallBox(g,s,a,b2,2.15,HL,C('#f1ebdf')))});
+  R.forEach(r=>{gF.box(X3(r[0]),X3(r[1]),-.02,.01,Z3(r[2]),Z3(r[3]),C('#ffffff'));g.box(X3(r[0]-.2),X3(r[1]+.2),HL,HL+.05,Z3(r[2]-.2),Z3(r[3]+.2),C('#fbf9f4'),C('#fbf9f4'),1);
+   /* פס תאורה לאורך כל מבואה */const al=(r[1]-r[0])>(r[3]-r[2]);gL.box(X3(al?r[0]+.6:(r[0]+r[1])/2-.06),X3(al?r[1]-.6:(r[0]+r[1])/2+.06),HL-.03,HL-.005,Z3(al?(r[2]+r[3])/2-.06:r[2]+.6),Z3(al?(r[2]+r[3])/2+.06:r[3]-.6),C('#fff6dc'),C('#fff6dc'),1)});
+  L.cab.forEach(([x0,x1,z0,z1])=>{g.box(X3(x0),X3(x1),0,2.2,Z3(z0),Z3(z1),C('#e6e1d6'),C('#e6e1d6'))});
+  const ftx=tex((c,w,h)=>{c.fillStyle='#e9e2d3';c.fillRect(0,0,w,h);c.fillStyle='#e2d9c7';c.fillRect(0,0,w/2,h/2);c.fillRect(w/2,h/2,w/2,h/2);c.strokeStyle='#cbbfa8';c.lineWidth=2;c.strokeRect(0,0,w,h);c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h);c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke()},128,128);
+  ftx.wrapS=ftx.wrapT=T.RepeatWrapping;
+    /* רק בתוך הלובי: חיתוך לפי מלבני הלובי (stencil פשוט = מלבנים נפרדים) */
+  const fg=new T.Group();R.forEach(r=>{const pg=new T.PlaneGeometry(r[1]-r[0],r[3]-r[2]);pg.rotateX(-Math.PI/2);const uv=pg.attributes.uv,P=pg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(P.getX(i)+(r[0]+r[1])/2)/.8,(P.getZ(i)+(r[2]+r[3])/2)/.8);
+   const m=new T.Mesh(pg,new T.MeshLambertMaterial({map:ftx}));m.position.set(X3((r[0]+r[1])/2),.015,Z3((r[2]+r[3])/2));m.userData.walk=1;fg.add(m)});
+  LB.add(fg,g.mesh(lam),gL.mesh(new T.MeshBasicMaterial({vertexColors:true})));S.walkM=fg.children;
+  /* מעליות */
+  const metal=new T.MeshPhongMaterial({color:0xb8bdc3,shininess:80,specular:0x777777}),dark=new T.MeshLambertMaterial({color:0x4a4f55}),frm=new T.MeshPhongMaterial({color:0x9aa0a6,shininess:60});
   els.forEach((e,k)=>{const gr=new T.Group(),[nx,nz]=e.nrm;gr.position.set(X3(e.X),0,Z3(e.Z));gr.rotation.y=Math.atan2(nx,nz);
    const bx=(w,h,d,x,y,z,m)=>{const me=new T.Mesh(new T.BoxGeometry(w,h,d),m);me.position.set(x,y,z);gr.add(me);return me};
-   bx(e.w+.24,2.25,.06,0,1.125,.02,efr);bx(e.w/2-.005,2.1,.03,-e.w/4,1.05,.05,edr);bx(e.w/2-.005,2.1,.03,e.w/4,1.05,.05,edr);bx(.006,2.1,.032,0,1.05,.052,egap);
+   bx(e.w+.24,2.24,.06,0,1.12,.02,frm);bx(e.w/2-.01,2.1,.05,-e.w/4,1.05,.05,metal);bx(e.w/2-.01,2.1,.05,e.w/4,1.05,.05,metal);bx(.012,2.1,.055,0,1.05,.06,dark);
    const ds=new T.Mesh(new T.PlaneGeometry(.36,.16),new T.MeshBasicMaterial({map:tex((c,w,h)=>{c.fillStyle='#14110c';c.fillRect(0,0,w,h);c.fillStyle='#f2c46b';c.font='800 70px Heebo, Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(f==0?'ק':String(f),w/2,h/2+4)},128,64)}));ds.position.set(0,2.36,.03);gr.add(ds);
-   bx(.1,.38,.012,-(e.w/2+.32),1.25,.02,epan);const bt=bx(.06,.1,.013,-(e.w/2+.32),1.38,.028,new T.MeshBasicMaterial({color:0x111111}));bt.userData.btn=1;
+   if(k==0){bx(.09,.2,.03,-(e.w/2+.32),1.1,.02,frm);const bt=bx(.045,.045,.02,-(e.w/2+.32),1.13,.04,new T.MeshBasicMaterial({color:0xf2c46b}));bt.userData.btn=1}
    gr.traverse(o=>{o.userData.el=k+1});LB.add(gr)});
-  /* דלתות הדירות — דלת כניסה אפורה כהה עם פסי ניקל (כמו בלובי המפורט), משקוף כהה, ידית, עינית; שלט מספר זהב מעל */
-  const dgr=MS(0x3b3f43,{roughness:.45}),frame=MS(0x2a2c2f,{roughness:.5}),chrome=MS(0xc8ccce,{metalness:.8,roughness:.2});
+  /* דלתות הדירות */
+  const wood=new T.MeshLambertMaterial({map:tex((c,w,h)=>{const gr=c.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#7a5634');gr.addColorStop(.5,'#8a6440');gr.addColorStop(1,'#74512f');c.fillStyle=gr;c.fillRect(0,0,w,h);c.strokeStyle='rgba(50,30,15,.18)';c.lineWidth=2;for(let i=0;i<40;i++){c.beginPath();const x=Math.random()*w;c.moveTo(x,0);c.bezierCurveTo(x+6,h*.3,x-6,h*.7,x+3,h);c.stroke()}c.strokeStyle='rgba(40,25,10,.35)';c.lineWidth=5;c.strokeRect(w*.12,h*.07,w*.76,h*.86)},128,256)}),
+   frame=new T.MeshLambertMaterial({color:0xece6da}),chrome=new T.MeshPhongMaterial({color:0xd6d9dc,shininess:100,specular:0x999999});
   doors.forEach(d=>{const gr=new T.Group(),[nx,nz]=d.nrm;gr.position.set(X3(d.X),0,Z3(d.Z));gr.rotation.y=Math.atan2(nx,nz);gr.userData.door=d.n;
    const bx=(w,h,dd,x,y,z,m,par)=>{const me=new T.Mesh(new T.BoxGeometry(w,h,dd),m);me.position.set(x,y,z);(par||gr).add(me);return me};
-   bx(.07,2.17,.22,-(d.w/2),1.085,-.1,frame);bx(.07,2.17,.22,(d.w/2),1.085,-.1,frame);bx(d.w+.14,.07,.22,0,2.17,-.1,frame);
+   bx(.07,2.17,.22,-(d.w/2+.0),1.085,-.1,frame);bx(.07,2.17,.22,(d.w/2+.0),1.085,-.1,frame);bx(d.w+.14,.07,.22,0,2.17,-.1,frame);
+   /* כנף — ציר בצד שמאל (נפתחת פנימה, אל הדירה) */
    const hinge=new T.Group();hinge.position.set(-d.w/2+.04,0,-.1);gr.add(hinge);const lw=d.w-.08;
-   bx(lw,2.1,.06,lw/2,1.05,0,dgr,hinge);[.5,.9,1.3,1.6].forEach((y,k)=>bx(.35+k%2*.2,.012,.008,lw/2-.1+k%2*.1,y,.034,chrome,hinge));
-   bx(.03,.03,.07,lw-.1,1.05,.06,chrome,hinge);bx(.16,.025,.025,lw-.17,1.05,.09,chrome,hinge);bx(.025,.025,.08,lw/2,1.5,.03,chrome,hinge);
-   const pl=new T.Mesh(new T.PlaneGeometry(.24,.14),new T.MeshStandardMaterial({map:plate(String(d.n)),roughness:.4,metalness:.3}));pl.position.set(lw/2,1.75,.035);hinge.add(pl);
-   const sg=new T.Mesh(new T.PlaneGeometry(.5,.29),new T.MeshStandardMaterial({map:plate(String(d.n),1),roughness:.4,metalness:.3}));sg.position.set(0,2.45,.005);gr.add(sg);
+   bx(lw,2.1,.06,lw/2,1.05,0,wood,hinge);bx(.03,.03,.07,lw-.1,1.05,.06,chrome,hinge);bx(.16,.025,.025,lw-.17,1.05,.09,chrome,hinge);bx(.025,.025,.08,lw/2,1.5,.03,chrome,hinge);
+   const pl=new T.Mesh(new T.PlaneGeometry(.24,.14),new T.MeshLambertMaterial({map:plate(String(d.n))}));pl.position.set(lw/2,1.68,.035);hinge.add(pl);
+   const sg=new T.Mesh(new T.PlaneGeometry(.5,.29),new T.MeshLambertMaterial({map:plate(String(d.n),1)}));sg.position.set(0,2.45,.005);gr.add(sg);
    gr.traverse(o=>{o.userData.door=d.n});d.hinge=hinge;d.grp=gr;LB.add(gr)});
-  /* אור: כמו בלובי המפורט — שמיים חלשים + נקודות אור לאורך כל מבואה (רק כשהלובי מוצג) */
-  S.lbL=[];{const h2=new T.HemisphereLight(0xffffff,0x8a8a86,.75),d2=new T.DirectionalLight(0xffffff,.35);d2.position.set(2,4,3);LB.add(h2,d2);S.lbL.push(h2,d2)}R.forEach(r=>{const al=(r[1]-r[0])>(r[3]-r[2]),L=al?r[1]-r[0]:r[3]-r[2],n=Math.max(1,Math.round(L/3.2));for(let k=0;k<n;k++){const t=(k+.5)/n,p=new T.PointLight(0xfff4e2,.35,8);p.position.set(X3(al?r[0]+t*(r[1]-r[0]):(r[0]+r[1])/2),HL-.3,Z3(al?(r[2]+r[3])/2:r[2]+t*(r[3]-r[2])));LB.add(p);S.lbL.push(p)}});
-  /* חיתוך בגובה החיתוך במבט על (בית בובות) */S.clip=new T.Plane(new T.Vector3(0,-1,0),1e3);LB.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.clippingPlanes=[S.clip]})});
-  const pl=new T.PointLight(0xfff3dc,.2,6);S.pl=pl;LB.add(pl);S.lbL.push(pl)}
+  const pl=new T.PointLight(0xfff3dc,.35,9);S.pl=pl;LB.add(pl)}
 }
 /* ---------- מצלמות ---------- */
 function fitDoll(){const a=S.w/S.h,vf=48*Math.PI/360,hf=Math.atan(Math.tan(vf)*a);S.orb.r=Math.min(110,Math.max(13.4/Math.tan(hf),15/Math.tan(vf)))}
@@ -226,7 +190,7 @@ function ui(){const el=document.createElement('div');el.className='fl3d';el.data
   <div class="fl-pad"><button type="button" data-k="l" aria-label="פנייה שמאלה">↶</button><button type="button" data-k="f" aria-label="קדימה">▲</button><button type="button" data-k="b" aria-label="אחורה">▼</button><button type="button" data-k="r" aria-label="פנייה ימינה">↷</button></div>
   <div class="fl-row"><button class="fl-b" id="fl3dOut" type="button">מבט על הקומה</button></div></div><div class="fl-fade" id="fl3dF"></div>`;
  return el}
-function setMode(m){S.mode=m;S.root.dataset.m=m;S.DH.visible=m=='doll';S.LC.visible=m=='doll';S.LB.visible=true;if(S.dlL)S.dlL.forEach(o=>o.visible=m!='lobby');if(S.lbL)S.lbL.forEach(o=>o.visible=m=='lobby');if(S.clip)S.clip.constant=m=='lobby'?1e3:HC+.05;S.sc.background=C(m=='lobby'?'#efe6d4':'#f4efe4');S.dirty=1;
+function setMode(m){S.mode=m;S.root.dataset.m=m;S.DH.visible=m=='doll';S.LC.visible=m=='doll';S.LB.visible=m=='lobby';S.sc.background=C(m=='lobby'?'#efe6d4':'#f4efe4');S.dirty=1;
  if(m=='lobby'){const st=S.LY.L.start;S.lob={x:st[0],z:st[1],y:st[2],p:-.05,tx:null,mv:0,tr:0};camLobby()}else camDoll()}
 function titles(){const {b,f,LY}=S;document.getElementById('fl3dT').textContent='בניין '+b+' · '+(f==0?'קומת קרקע':'קומה '+f);
  document.getElementById('fl3dS').textContent=LY.A.length+' דירות · '+(f==0?'לובי ראשי':'לובי')+' · '+LY.el+' מעליות'+(LY.kind=='gen'?' · פריסה ≈':LY.kind=='b2'?' · קירות הדירות ≈':'');
@@ -238,7 +202,7 @@ function pick(cx,cy,objs){const r=S.cv.getBoundingClientRect(),rc=new T.Raycaste
 function tap(cx,cy){if(S.busy)return;
  if(S.mode=='doll'){const h=pick(cx,cy,S.apts.map(a=>a.spr).concat([S.lobSpr]))[0]||pick(cx,cy,S.apts.map(a=>a.floor).concat([S.lobFloorD]))[0];if(!h)return;
   if(h.object.userData.lobby){enterLobby();return}const n=h.object.userData.n;if(n)openApt(n,'doll');return}
- const hs=pick(cx,cy,[S.LB]);for(const h of hs){const u=h.object.userData;if(u.door){goDoor(u.door);return}if(u.cab){S.opts.onLobby&&S.opts.onLobby(S.f);return}if(u.el){hint('מעלית '+u.el+' · '+(S.f==0?'קומת קרקע':'קומה '+S.f));return}if(u.walk){const p=h.point;S.lob.tx=[p.x+W/2,p.z+D/2];S.dirty=1;return}if(h.distance<30)return}}
+ const hs=pick(cx,cy,[S.LB]);for(const h of hs){const u=h.object.userData;if(u.door){goDoor(u.door);return}if(u.el){hint('מעלית '+u.el+' · '+(S.f==0?'קומת קרקע':'קומה '+S.f));return}if(u.walk){const p=h.point;S.lob.tx=[p.x+W/2,p.z+D/2];S.dirty=1;return}if(h.distance<30)return}}
 function hint(t){const h=S.root.querySelector('.fl-lb .fl-hint');if(h){h.textContent=t;clearTimeout(K.ht);K.ht=setTimeout(()=>{h.textContent='נגיעה ברצפה — הליכה · גרירה — מבט · דלת — כניסה'},2200)}}
 function input(){const cv=S.cv,P=new Map();let d0=null,pin=0,moved=0;
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1){d0=[e.clientX,e.clientY,performance.now()];moved=0}if(P.size==2){const [a,b]=[...P.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1])}});
@@ -283,7 +247,7 @@ function size(){if(!S)return;const r=S.root.getBoundingClientRect();S.w=Math.max
 /* ---------- API ---------- */
 function open(b,f,opts){T=window.THREE;if(!T||!window.FCD||!window.FL3D_DATA)return false;css();const keep=S&&S.root;if(S)close(1);
  S={b,f,opts:opts||{},mode:'doll',dirty:1};const root=keep||ui();S.root=root;if(!keep)document.body.appendChild(root);root.querySelector('#fl3dF').style.opacity=0;
- let R=K.R;if(!R){R=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});R.outputEncoding=T.sRGBEncoding;K.R=R}R.localClippingEnabled=true;R.setPixelRatio(Math.min(devicePixelRatio||1,2));S.R=R;S.cv=R.domElement;if(S.cv.parentNode!==root)root.insertBefore(S.cv,root.firstChild);
+ let R=K.R;if(!R){R=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});R.outputEncoding=T.sRGBEncoding;K.R=R}R.setPixelRatio(Math.min(devicePixelRatio||1,2));S.R=R;S.cv=R.domElement;if(S.cv.parentNode!==root)root.insertBefore(S.cv,root.firstChild);
  S.cam=new T.PerspectiveCamera(40,1,1,500);S.orb={t:[0,1.2],th:0,ph:.92,r:60,yt:0};
  build();if(!K.inp||K.inpRoot!==root){input();K.inp=1;K.inpRoot=root}titles();setMode('doll');size();window.__FL3DON=1;
  if(!K.rs){K.rs=()=>size();addEventListener('resize',K.rs)}S.raf=requestAnimationFrame(loop);return true}
