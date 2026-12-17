@@ -109,6 +109,7 @@
       var g = cv.getContext('2d'), st = { stop: 0 }; NS = st;
       var sd = 7; function rnd() { sd = sd * 16807 % 2147483647; return (sd - 1) / 2147483646; }
       var W = 0, H = 0, R = 1, stars = [], clouds = [], bg = null, moonC = null;
+      var NOMOON = 1;
       /* שלב הירח האמיתי לפי התאריך (מולד ידוע 6.1.2000) ומיקום לפי השעה */
       var now = new Date(), tm = Q.get('t'), hh = now.getHours() + now.getMinutes() / 60;
       if (tm && /^\d{1,2}:\d{2}$/.test(tm)) { var pp = tm.split(':'); hh = +pp[0] + pp[1] / 60; }
@@ -140,15 +141,18 @@
       function moonXY() { var tr = (12 + ph * 24.84) % 24, ha = hh - tr; while (ha > 12) ha -= 24; while (ha < -12) ha += 24; if (Math.abs(ha) > 6.2) return null; var a = Math.cos(ha / 6.2 * Math.PI / 2); return { x: W * (.78 + ha / 6.2 * .16), y: H * (.53 - a * .21) }; } /* מסלול הירח בפס השמיים שבין המגדלים, מתחת לכותרת */
       var last = 0, t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       function frame(ts) {
-        if (st.stop) return; if (!still) requestAnimationFrame(frame);
-        if (ts - last < 45 && !still) return; var dt = Math.min(.2, (ts - last) / 1000); last = ts; if (D.hidden) return;
+        if (st.stop || (still && st.drawn)) return; if (!still) requestAnimationFrame(frame);
+        if (ts - last < 45 && !still) return; var dt = Math.min(.2, (ts - last) / 1000); last = ts; if (D.hidden) return; st.drawn = 1;
         var r = box.getBoundingClientRect(); if (Math.abs(r.width - W) > 2 || Math.abs(r.height - H) > 2) build();
         var t = (ts - t0) / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(R, 0, 0, R, 0, 0);
-        for (var i = 0; i < stars.length; i++) { var s = stars[i], a = s.a * (.78 + .22 * Math.sin(t * s.f + s.o)); g.globalAlpha = a; g.fillStyle = '#eef2ff'; g.beginPath(); g.arc(s.x * W, s.y * H, s.s, 0, 7); g.fill(); }
-        g.globalAlpha = 1; var mp = moonXY();
+        /* 1127 (יהב 16.12 "מאושר: שמי לילה — לכבות ירח וכוכבים בשכבת השמיים של ערכת הגימור"): לא מציירים כוכבים וירח; הרקע והעננים כמו קודם */
+        g.globalAlpha = 1; var mp = NOMOON ? null : moonXY();
+        if (!NOMOON) for (var i = 0; i < stars.length; i++) { var s = stars[i], a = s.a * (.78 + .22 * Math.sin(t * s.f + s.o)); g.globalAlpha = a; g.fillStyle = '#eef2ff'; g.beginPath(); g.arc(s.x * W, s.y * H, s.s, 0, 7); g.fill(); }
+        g.globalAlpha = 1;
         if (mp && st.lit > .03) { var gl = g.createRadialGradient(mp.x, mp.y, 0, mp.x, mp.y, st.mr * 7); gl.addColorStop(0, 'rgba(220,228,255,' + (.22 * st.lit) + ')'); gl.addColorStop(1, 'rgba(220,228,255,0)'); g.fillStyle = gl; g.fillRect(mp.x - st.mr * 7, mp.y - st.mr * 7, st.mr * 14, st.mr * 14); g.drawImage(moonC, mp.x - st.mr * 1.2, mp.y - st.mr * 1.2, st.mr * 2.4, st.mr * 2.4); }
         for (var j = 0; j < clouds.length; j++) { var c = clouds[j], cw = c.c.width / R; if (!still) c.x += c.v * dt; if (c.x > W) c.x = -cw; g.drawImage(c.c, c.x, c.y, cw, c.c.height / R); }
       }
+      if (still) st.draw1 = function () { if (!st.stop && !st.drawn) frame(performance.now()); }; /* 1217: הפחתת תנועה — אם הפריים היחיד נפל כשהדף מוסתר, מציירים תמונה עומדת אחת בחזרה */
       build(); requestAnimationFrame(frame);
     }
     function vSky() {
@@ -167,7 +171,7 @@
       box.classList.remove('on'); v.src = 'sky/hq/' + f + '.mp4'; /* 1085: מואט, לולאה חלקה */ try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { }
     }
     vSky(); setInterval(vSky, 60000);
-    D.addEventListener('visibilitychange', function () { var v = D.querySelector('#luxh .yhvsky video'); if (!v || !v.src) return; if (D.hidden) v.pause(); else { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { } } });
+    D.addEventListener('visibilitychange', function () { if (!D.hidden && NS && NS.draw1) NS.draw1(); var v = D.querySelector('#luxh .yhvsky video'); if (!v || !v.src) return; if (D.hidden) v.pause(); else { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (x) { } } });
   }
   photoSky();
   applyWx();
