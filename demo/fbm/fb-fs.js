@@ -1,9 +1,12 @@
-const __raw=await (async()=>{try{return await new Promise((ok,no)=>{const q=indexedDB.open('yhdemo-db',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get('db');t.onsuccess=()=>ok(t.result||null);t.onerror=()=>ok(null)}})}catch(e){return null}})();
-let __st=0;const __put=()=>{try{const q=indexedDB.open('yhdemo-db',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{try{q.result.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(__T)),'db')}catch(e){}}}catch(e){}};
-const __save=()=>{clearTimeout(__st);__st=setTimeout(__put,400)};
+/* דמו: כל מסמך נשמר בנפרד ב-IndexedDB (שתי לשוניות לא דורסות זו את זו), ושינויים עוברים ללשוניות אחרות; הזריעה רק בפתיחה ראשונה (מחיקה לא חוזרת) */
+const __db=await new Promise(ok=>{try{const q=indexedDB.open('yhdemo-docs',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onerror=()=>ok(null);q.onsuccess=()=>ok(q.result)}catch(e){ok(null)}});
+const __raw=__db?await new Promise(ok=>{try{const o={};let n=0;const c=__db.transaction('d').objectStore('d').openCursor();c.onsuccess=()=>{const x=c.result;if(x){o[x.key]=x.value;n++;x.continue()}else ok(n?o:null)};c.onerror=()=>ok(null)}catch(e){ok(null)}}):null;
+if(__raw||(window.parent!==window&&window.parent.__MOCKT))window.__SEED=null;
+let __bc=null;try{__bc=new BroadcastChannel('yhdemo-sync')}catch(e){}
+const __w=(k,v,del)=>{try{const s=__db.transaction('d','readwrite').objectStore('d');if(del)s.delete(k);else s.put(JSON.parse(JSON.stringify(v)),k)}catch(e){}try{__bc&&__bc.postMessage({k,v:del?null:v,del:!!del})}catch(e){}};
 const __T=(window.parent!==window&&window.parent.__MOCKT)||(window.__MOCKT=__raw||{});
-const DB=window.__MOCKDB||(window.__MOCKDB=(window.parent!==window&&window.parent.__MOCKDB)||new Proxy(__T,{set(t,k,v){t[k]=v;__save();return true},deleteProperty(t,k){delete t[k];__save();return true}}));
-addEventListener('pagehide',()=>{clearTimeout(__st);__put()});
+const DB=window.__MOCKDB||(window.__MOCKDB=(window.parent!==window&&window.parent.__MOCKDB)||new Proxy(__T,{set(t,k,v){t[k]=v;__w(k,v);return true},deleteProperty(t,k){delete t[k];__w(k,null,1);return true}}));
+if(__bc)__bc.onmessage=e=>{const m=e.data;if(!m||!m.k)return;if(m.del)delete __T[m.k];else __T[m.k]=m.v};
 const seed=window.__SEED||{};for(const k in seed)if(!(k in DB))DB[k]=seed[k];
 export function initializeFirestore(){return {}} export function getFirestore(){return {}} export function persistentLocalCache(){return {}} export function persistentMultipleTabManager(){return {}}
 export function doc(fs,...p){return {t:'d',p:p.join('/')}} export function collection(fs,c){return {t:'c',c,w:[]}}
