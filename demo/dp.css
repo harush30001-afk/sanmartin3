@@ -1745,6 +1745,7 @@ html.th879[data-theme]:not(#t9z) body .t9on{background:#fff!important;background
 html.th879[data-theme]:not(#t9z) body .t9on *{color:inherit!important;-webkit-text-fill-color:currentColor!important}
 html.th879[data-theme]:not(#t9z) body .t9gfl{background-color:rgb(var(--t9gc))!important;background-image:none!important;border-color:rgb(var(--t9gc))!important}
 html.th879[data-theme]:not(#t9z) body .t9srf{background-color:rgba(255,255,255,.74)!important;background-image:none!important;border-color:rgba(36,46,60,.12)!important}
+html.th879[data-theme]:not(#t9z) body #cterr{background-color:#fbe9e9!important;background-image:none!important;border-color:#d79a9a!important;color:#8a2323!important} /* 1125 QA-CONTRACTOR-01: תיבת "לא נשלח" בדף הקבלן נשארת אדומה עדינה (כמו בסקיצה) ולא הופכת למשטח לבן */
 html.th879[data-theme]:not(#t9z) body #qdm .qdbx{background:rgba(247,248,249,.94)!important;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1px 0 #fff,-4px 18px 50px -16px rgba(36,46,60,.45)!important;border:0!important}
 html.th879[data-theme]:not(#t9z) body #qdm .qdsv.qdsv2{background:rgba(247,248,249,.96)!important}
 html.th879[data-theme]:not(#t9z) body #qdm .qdarb{background:rgba(255,255,255,.9)!important;border-color:rgba(168,135,90,.6)!important}

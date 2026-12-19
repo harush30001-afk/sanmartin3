@@ -651,12 +651,12 @@ function sheet(f){const fd=(DATA.fl||{})[f]||{},apts=fd.apts||[],sk=MODE=='today
  B.querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>CFG.onLobby&&CFG.onLobby(+b.dataset.l));
  q('.fcd-sh').classList.add('on')}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-let anim=null,saveV=null;
+let anim=null,saveV=null,HOMEG=null; /* A18 (Codex 7840917885): מבט הפתיחה של החתך — "מבט כללי" חוזר אליו */
 function openFloor(f){hideHint();f=Math.max(0,Math.min(PH,f|0));if(MODE=='today'&&SK&&f>=SK.cur){if(OPEN!=null)closeFloor();sheet(f);return}if(OPEN!=null&&OPEN!=f)setCut(0);OPEN=f;buildDio(f);sheet(f);
- if(!saveV)saveV=Object.assign({},V);goal={yaw:CFG.walls?0:V.yaw,pit:CFG.walls?1.32:.95,dist:MOB?(CFG.walls?46:50):44,ty:yF(f)-(MOB?8:3)};anim={from:CUT,to:1,t0:performance.now()};CUTG=1}
+ if(!saveV)saveV=Object.assign({},V);goal={yaw:CFG.walls?0:V.yaw,pit:CFG.walls?1.32:.95,dist:MOB?(CFG.walls?46:50):44,ty:yF(f)-(MOB?8:3)};HOMEG=Object.assign({},goal);anim={from:CUT,to:1,t0:performance.now()};CUTG=1}
 /* 1067 (יהב 4.12): "מבט על" מתוך דירה — הקומה כולה (שכנים, לובי, חזית), עם זום על הדירה */
-function focusApt(n,d){const bx=new T.Box3();let k=0;ZPICK.forEach(m=>{if(m.userData.z&&String(m.userData.z.n)==String(n)){bx.expandByObject(m);k++}});if(!k)return false;const c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3());if(V.tx==null)V.tx=0;if(V.tz==null)V.tz=0;goal={yaw:V.yaw,pit:1.05,dist:d||Math.max(14,Math.max(sz.x,sz.z)*(MOB?2.4:2)),ty:c.y,tx:c.x,tz:c.z};dirty=true;return true}
-function closeFloor(quick){if(OPEN==null)return;q('.fcd-sh').classList.remove('on');CUTG=0;anim={from:CUT,to:0,t0:performance.now(),end:1};if(saveV&&!quick)goal=saveV;saveV=null;if(quick){setCut(0);OPEN=null;clear(DIO);ZPICK.length=0;anim=null;R.shadowMap.needsUpdate=true}}
+function focusApt(n,d){const bx=new T.Box3();let k=0;ZPICK.forEach(m=>{if(m.userData.z&&String(m.userData.z.n)==String(n)){bx.expandByObject(m);k++}});if(!k)return false;const c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3());if(V.tx==null)V.tx=0;if(V.tz==null)V.tz=0;goal={yaw:V.yaw,pit:1.05,dist:d||Math.max(14,Math.max(sz.x,sz.z)*(MOB?2.4:2)),ty:c.y,tx:c.x,tz:c.z};HOMEG=Object.assign({},goal);dirty=true;return true}
+function closeFloor(quick){if(OPEN==null)return;q('.fcd-sh').classList.remove('on');CUTG=0;anim={from:CUT,to:0,t0:performance.now(),end:1};if(saveV&&!quick)goal=saveV;saveV=null;HOMEG=null;if(quick){setCut(0);OPEN=null;clear(DIO);ZPICK.length=0;anim=null;R.shadowMap.needsUpdate=true}}
 
 // ---------- לולאה ----------
 function loop(){if(dead)return;requestAnimationFrame(loop);
@@ -712,6 +712,7 @@ R.shadowMap.needsUpdate=true;loop();
 return{
  refresh(d){DATA=d||DATA;try{buildWk()}catch(e){}const si=skInfo();if(!si&&MODE=='today')MODE='fin';if(si&&!SKSEEN)MODE='today';SKSEEN=!!si;applyMode();if(OPEN!=null){buildDio(OPEN);sheet(OPEN);setCut(CUT)}},
  openFloor,closeFloor,focusApt,
+ home(){if(OPEN==null||!HOMEG)return false;goal=Object.assign({},HOMEG);dirty=true;return true},
  view(v){if(VIEWS[v])goal=Object.assign({},VIEWS[v])},
  mode(m){MODE=m;applyMode()},
  st(){return{open:OPEN,cut:CUT,mode:MODE,sk:SK?{cur:SK.cur}:null,zones:ZPICK.map(m=>m.userData.z),skel:SKG.children.length,frames:FCD.frames||0}},

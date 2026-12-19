@@ -17,5 +17,5 @@ function open(b,f,o){close(true);CB=o||{};b=+b;f=+f;if(!window.FCD||!FCD.BLDS[b]
     onApt:n=>CB&&CB.onApt&&CB.onApt(+n),onLobby:ff=>CB&&CB.onLobby&&CB.onLobby(+ff)});
    setTimeout(()=>{try{H&&H.openFloor(f);if(CB.apt!=null)setTimeout(()=>{try{H&&H.focusApt&&H.focusApt(CB.apt,CB.embed?10:undefined) /* 1070 (יהב 4.12): במבט על בדירה — הדירה הבולטת, זום קרוב; צביטה לזום פנימה/החוצה */}catch(e){}},120)}catch(e){}},500)}catch(e){m.innerHTML='<div style="padding:60px 20px;text-align:center">לא הצלחתי לטעון את הקומה. נסה שוב.</div>'}});
  return true}
-window.FL3D={open,close,isOpen:()=>!!O};
+window.FL3D={open,close,isOpen:()=>!!O,home:()=>{try{return !!(H&&H.home&&H.home())}catch(e){return false}}};
 })();
