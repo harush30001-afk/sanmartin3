@@ -1661,7 +1661,7 @@ cv.addEventListener('pointermove',e=>{if(!P2.has(e.pointerId))return;const o=P2.
 function panBy(dx,dy){const k=rad*.0016,rx=Math.cos(th),rz=-Math.sin(th),fx=-Math.sin(th),fz=-Math.cos(th);tgt.x+=-rx*dx*k+fx*dy*k;tgt.z+=-rz*dx*k+fz*dy*k;tgtT.copy(tgt)}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function focusAt(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);const h=ray.intersectObjects(parts.filter(p=>p.visible),false)[0];if(h){tgtT.copy(h.point);rad=Math.max(2,Math.min(rad,4.5))}need=1}
-document.getElementById('zm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;if(z=='in')rad=Math.max(1.5,rad*.7);if(z=='out')rad=Math.min(BV?220:RADM,rad*1.4);if(z=='home'){tgtT.set(0,.6,0);rad=RAD0;thT=.55;phT=.82}need=1};
+document.getElementById('zm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;if(z=='in')rad=Math.max(1.5,rad*.7);if(z=='out')rad=Math.min(BV?220:RADM,rad*1.4);if(z=='home'){if(window.__topOn&&window.FL3D&&FL3D.home&&FL3D.home())return /* A18 (Codex 7840917885): חתך קומה פתוח — המבט הכללי של החתך (הדירה והשלב נשמרים) */;tgtT.set(0,.6,0);rad=RAD0;thT=.55;phT=.82}need=1};
 cv.addEventListener('pointerup',e=>{P2.delete(e.pointerId);pinch0=0;pm=null;if(moved<6){const n=performance.now();if(!INS&&n-lastTap<320){focusAt(e);lastTap=0}else{pick(e);lastTap=n}}});cv.addEventListener('pointercancel',e=>{P2.delete(e.pointerId);pinch0=0});
 cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.max(3,Math.min(BV?220:RADM,rad*(1+e.deltaY*.001)));need=1},{passive:false});
 const ray=new THREE.Raycaster(),pk=document.getElementById('pick');

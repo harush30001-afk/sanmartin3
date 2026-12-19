@@ -82,7 +82,7 @@
   /* איכות מסתגלת: המנוע יורד ל-75% כשהקצב נמוך; אם עדיין נמוך — רזולוציה 1x ועננים קלים, ואז 30 ו-20 פריימים בשנייה */
   var lowN = 0;
   function adapt() {
-    if (!eng || !eng.ok || !eng.visible || D.hidden) return;
+    if (!eng || !eng.ok || !eng.visible || D.hidden || skyOff()) return;
     var f = eng.fps || 0; if (!f) return;
     if (f < 28) lowN++; else lowN = 0;
     if (!eng.yhHQ && lowN >= 2 && eng.maxDpr > 1) { eng.maxDpr = 1; eng.quality = .75; eng.cloudScaleOpt = .3; eng.fScene = null; eng.resize(); lowN = 0; }
@@ -90,14 +90,16 @@
   }
   /* מגביל קצב (רק כשהמכשיר איטי) + עצירה כשהעוזר פתוח/מקשיב — השמיים לא גוזלים זמן מהעוזר */
   function astBusy() { return H.classList.contains('ast9v') || H.classList.contains('ast9-open') || H.classList.contains('ast9-qs'); }
+  /* 1129 (מהירות): בערכת הגימור השמיים של המנוע מוסתרים (yh-skin.css: html.yhs.yhvs .lxsky — סרטון השמיים / שמי הלילה במקומם) — לא מציירים כלום; ?skin=0 / hero=live — כרגיל */
+  function skyOff() { return H.classList.contains('yhs') && H.classList.contains('yhvs'); }
   function throttle() {
     if (!eng || eng._thrOn) return; eng._thrOn = 1; var f0 = eng.frame_;
     eng.frame_ = function (t) {
-      if (astBusy()) { eng.lastT = 0; eng._paused = 1; return; }
+      if (astBusy() || skyOff()) { eng.lastT = 0; eng._paused = 1; return; }
       if (eng._thr && eng.lastT && t - eng.lastT < eng._thr - 2) { eng.raf = 0; eng.kick(); return; }
       return f0.call(eng, t);
     };
-    new MutationObserver(function () { if (!astBusy() && eng._paused) { eng._paused = 0; eng.kick(); } }).observe(H, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { if (!astBusy() && !skyOff() && eng._paused) { eng._paused = 0; eng.kick(); } }).observe(H, { attributes: true, attributeFilter: ['class'] });
   }
   function isHome() { var m = D.getElementById('main'); var h = m && m.querySelector('.crhd2.ast9h'); return h && h.offsetParent ? h : null; }
   function docTop(el) { return el.getBoundingClientRect().top + (W.scrollY || 0); }
@@ -217,7 +219,7 @@
     });
   }
   function trLoop() {
-    var busy = D.hidden || !H.classList.contains('lux-home') || astBusy() || (eng && eng._cov);
+    var busy = D.hidden || !H.classList.contains('lux-home') || astBusy() || (eng && eng._cov) || (H.classList.contains('yhs') && H.classList.contains('yhphoto'));   /* 1129: בערכת הגימור קנבס המכוניות מוסתר (yh-skin.css .yhphoto .lxcars) */
     var now = performance.now(), dt = TR.last ? Math.min(0.1, (now - TR.last) / 1000) : 0; TR.last = now;
     if (!busy) { if (!RM) trStep(dt); trDraw(); }
     if (busy || RM) { TR.last = 0; setTimeout(function () { requestAnimationFrame(trLoop); }, busy ? 600 : 1000); }
