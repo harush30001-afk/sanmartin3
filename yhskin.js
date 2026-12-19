@@ -14,11 +14,11 @@
   /* שכבת עיצוב GPT (yh-skin.css): בהיר/כהה משלנו; ערכת lux נשארת "בהיר" כבסיס. ?skin=0 = המראה הקודם להשוואה */
   var SKIN = Q.get('skin') !== '0', HT = D.documentElement;
   /* מהירות: תמונת הבניינים והעוזר מתחילות לרדת מיד, בעדיפות גבוהה, כדי שיהיו מוכנות כשנכנסים */
-  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw.webp', 'yh-advisor.webp?v=1'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
+  if (SKIN && Q.get('hero') !== 'live') ['yh-hero-tw.webp'].forEach(function (u) { try { var l = D.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); D.head.appendChild(l); var im = new Image(); im.fetchPriority = 'high'; im.src = u; (W.__yhpre = W.__yhpre || []).push(im); } catch (e) { } });
   function skin() {
     if (!SKIN) return;
     try { localStorage.setItem('lux_th', 'light'); } catch (e) { }
-    HT.classList.remove('lux-dark', 'lux-wx'); HT.classList.add('lux-light', 'yhs'); HT.classList.toggle('yhphoto', Q.get('hero') !== 'live'); HT.classList.toggle('yhd', TH === 'dark'); var PAL = Q.get('pal'); HT.classList.toggle('yhpal', PAL === 'a' || PAL === 'b' || PAL === 'c' || PAL === 'd'); HT.classList.toggle('yhpal-b', PAL === 'b'); HT.classList.toggle('yhpal-c', PAL === 'c' || PAL === 'd'); HT.classList.toggle('yhpal-d', PAL === 'd'); HT.classList.toggle('yhfin', !PAL || PAL === 'fin'); if (Q.get('bot') !== 'cube' && !D.getElementById('yhastjs')) { var AS = D.createElement('script'); AS.id = 'yhastjs'; AS.src = 'yhast.js?v=2'; AS.defer = true; (D.head || HT).appendChild(AS); } var SK = Q.get('sk') === '1'; HT.classList.toggle('yhsk', SK); if (SK && !D.getElementById('yhskc')) { var LS = D.createElement('link'); LS.id = 'yhskc'; LS.rel = 'stylesheet'; LS.href = 'sk-bot.css?v=2'; (D.head || HT).appendChild(LS); var RS = D.createElement('script'); RS.src = 'yhrain.js?v=2'; RS.defer = true; (D.head || HT).appendChild(RS); }
+    HT.classList.remove('lux-dark', 'lux-wx'); HT.classList.add('lux-light', 'yhs'); HT.classList.toggle('yhphoto', Q.get('hero') !== 'live'); HT.classList.toggle('yhd', TH === 'dark'); var PAL = Q.get('pal'); HT.classList.toggle('yhpal', PAL === 'a' || PAL === 'b' || PAL === 'c' || PAL === 'd'); HT.classList.toggle('yhpal-b', PAL === 'b'); HT.classList.toggle('yhpal-c', PAL === 'c' || PAL === 'd'); HT.classList.toggle('yhpal-d', PAL === 'd'); HT.classList.toggle('yhfin', !PAL || PAL === 'fin'); /* לומי (19.12): הגוש הישן (yhast.js + yh-advisor.webp) לא נטען יותר — הדמות היחידה היא לומי */ var SK = Q.get('sk') === '1'; HT.classList.toggle('yhsk', SK); if (SK && !D.getElementById('yhskc')) { var LS = D.createElement('link'); LS.id = 'yhskc'; LS.rel = 'stylesheet'; LS.href = 'sk-bot.css?v=2'; (D.head || HT).appendChild(LS); var RS = D.createElement('script'); RS.src = 'yhrain.js?v=2'; RS.defer = true; (D.head || HT).appendChild(RS); }
     var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = TH === 'dark' ? '#0A0B0D' : '#F3F4F6';
   }
 
@@ -51,7 +51,7 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=59'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=17'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=59'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=18'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {

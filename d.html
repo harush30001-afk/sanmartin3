@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>מערכת ניהול פרויקטים YH</title><meta name="description" content="ליקויים לטיפול · לחץ לפתיחה"><meta property="og:title" content="מערכת ניהול פרויקטים YH"><meta property="og:description" content="ליקויים לטיפול · לחץ לפתיחה"><meta property="og:image" content="https://harush30001-afk.github.io/sanmartin3/app-512.png"><meta property="og:type" content="website"><link rel="apple-touch-icon" href="app-180.png"><link rel="icon" type="image/png" href="app-180.png">
-<!-- v: d 1130 -->
+<!-- v: d 1131 -->
 <style>
 #ld{position:fixed;inset:0;z-index:50;background:#15171b;display:flex;align-items:center;justify-content:center;transition:opacity .35s}#ld.out{opacity:0;pointer-events:none}
 
@@ -419,7 +419,7 @@ rsvpPage(tok);
 catch (e) {
 b.disabled = false;
 b.textContent = "\u05E9\u05DC\u05D7";
-alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+dlgMsg("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
 } };
 };
 draw();
@@ -613,11 +613,11 @@ setTimeout(() => {
 document.getElementById("sgok").onclick = async () => {
 const nm = (document.getElementById("sgnm").value || "").trim();
 if (!nm) {
-alert("\u05E0\u05D0 \u05DC\u05D4\u05D6\u05D9\u05DF \u05E9\u05DD");
+dlgMsg("\u05E0\u05D0 \u05DC\u05D4\u05D6\u05D9\u05DF \u05E9\u05DD");
 return;
 }
 if (!gzInk("sgpad")) {
-alert("\u05E0\u05D0 \u05DC\u05D7\u05EA\u05D5\u05DD \u05D1\u05DE\u05E1\u05D2\u05E8\u05EA");
+dlgMsg("\u05E0\u05D0 \u05DC\u05D7\u05EA\u05D5\u05DD \u05D1\u05DE\u05E1\u05D2\u05E8\u05EA");
 return;
 }
 const b = document.getElementById("sgok");
@@ -637,7 +637,7 @@ B.innerHTML = "<h2>\u2713 \u05EA\u05D5\u05D3\u05D4, \u05D4\u05D0\u05D9\u05E9\u05
 catch (e) {
 b.disabled = false;
 b.textContent = "\u05D0\u05E0\u05D9 \u05DE\u05D0\u05E9\u05E8 \u05D5\u05D7\u05D5\u05EA\u05DD";
-alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+dlgMsg("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
 }
 };
 }, 60);
@@ -694,7 +694,7 @@ const DFPH={};
 function dfPhP(i, inp) { const f = inp.files && inp.files[0]; if (!f)
 return; if (f.lastModified && Date.now() - f.lastModified > 15 * 60000) { /* 739: צילום חי בלבד */
 inp.value = "";
-alert("\u05E6\u05DC\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5 \u05D1\u05DE\u05E6\u05DC\u05DE\u05D4 \u2014 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D9\u05E9\u05E0\u05D4 \u05DE\u05D4\u05D2\u05DC\u05E8\u05D9\u05D4 \u05DC\u05D0 \u05E0\u05E7\u05DC\u05D8\u05EA.");
+dlgMsg("\u05E6\u05DC\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5 \u05D1\u05DE\u05E6\u05DC\u05DE\u05D4 \u2014 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D9\u05E9\u05E0\u05D4 \u05DE\u05D4\u05D2\u05DC\u05E8\u05D9\u05D4 \u05DC\u05D0 \u05E0\u05E7\u05DC\u05D8\u05EA.");
 return;
 } DFPH[i] = f; const g = $("dfgo" + i); if (g) { /* 858 (יהב): "טופל" כבוי עד שמצלמים */
 g.disabled = false;
@@ -710,7 +710,7 @@ const DFPB={ he: ["\u05D9\u05E9 \u05D1\u05E2\u05D9\u05D4 \u00B7 \u05E6\u05DC\u05
 async function dfRep(tok, i, st, inp) {
 const T = DFL[DFLG] || DFL.he, nf = $("dfnm"), nm = ((nf || {}).value || "").trim();
 if (nf && !nm) {
-alert(T.nm);
+dlgMsg(T.nm);
 if (inp)
 inp.value = "";
 const e = $("dfnm");
@@ -721,11 +721,11 @@ return;
 const n = (($("dfn" + i) || {}).value || "").trim();
 if (nm)
 dfNmS(nm);
-let n2 = n; if (st == "q" && !n2 && inp && $("dfc" + i)) { try { n2 = (prompt((DFPB[DFLG] || DFPB.he)[1]) || "").trim(); const e = $("dfn" + i); if (e) e.value = n2; } catch (e) { } }
-if (st == "m" && !n2) { try { n2 = (prompt("\u05DC\u05DE\u05D4 \u05D6\u05D4 \u05DC\u05D0 \u05E9\u05DC\u05DA? (\u05D7\u05D5\u05D1\u05D4) \u00B7 \u05E0\u05E9\u05DC\u05D7 \u05DC\u05E0\u05D9\u05D4\u05D5\u05DC YH") || "").trim(); } catch (e) { } if (!n2) { alert("\u05E6\u05E8\u05D9\u05DA \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DE\u05D4 \u05D6\u05D4 \u05DC\u05D0 \u05E9\u05DC\u05DA"); const e = $("dfn" + i); if (e) e.focus(); return; } } /* 871: בקשת העברה — הערה חובה */
+let n2 = n; if (st == "q" && !n2 && inp && $("dfc" + i)) { try { n2 = ((await dlgQ({ t: (DFPB[DFLG] || DFPB.he)[1] }, "")) || "").trim(); const e = $("dfn" + i); if (e) e.value = n2; } catch (e) { } }
+if (st == "m" && !n2) { try { n2 = ((await dlgQ({ t: "בקשת העברה · ליקוי", f: { rq: 1 } }, "\u05DC\u05DE\u05D4 \u05D6\u05D4 \u05DC\u05D0 \u05E9\u05DC\u05DA? (\u05D7\u05D5\u05D1\u05D4) \u00B7 \u05E0\u05E9\u05DC\u05D7 \u05DC\u05E0\u05D9\u05D4\u05D5\u05DC YH")) || "").trim(); } catch (e) { } if (!n2) { dlgMsg("\u05E6\u05E8\u05D9\u05DA \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DE\u05D4 \u05D6\u05D4 \u05DC\u05D0 \u05E9\u05DC\u05DA"); const e = $("dfn" + i); if (e) e.focus(); return; } } /* 871: בקשת העברה — הערה חובה */
 if (st == "q" && !n2) {
 if (inp) inp.value = "";
-alert(T.qn);
+dlgMsg(T.qn);
 const e = $("dfn" + i);
 if (e)
 e.focus();
@@ -736,13 +736,13 @@ const f = (inp && inp.files && inp.files[0]) || DFPH[i];
 try {
 const it0 = window.DFD && (window.DFD.it || []).find(y => String(y.id) == String(i));
 if (st == "d" && it0 && !f) { /* 858: גם בליקוי מסירה — תמונה אחת חובה */ /* 739 (סקיצה 170 רעיון 6): בלי צילום אין "טופל" */
-alert(T.nph || DFL.he.nph);
+dlgMsg(T.nph || DFL.he.nph);
 return;
 }
 }
 catch (e) { }
 if (f && st == "d" && f.lastModified && Date.now() - f.lastModified > 15 * 60000) { /* 739: צילום חי בלבד — תמונה ישנה מהגלריה נדחית */
-alert("\u05E6\u05DC\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5 \u05D1\u05DE\u05E6\u05DC\u05DE\u05D4 \u2014 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D9\u05E9\u05E0\u05D4 \u05DE\u05D4\u05D2\u05DC\u05E8\u05D9\u05D4 \u05DC\u05D0 \u05E0\u05E7\u05DC\u05D8\u05EA.");
+dlgMsg("\u05E6\u05DC\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5 \u05D1\u05DE\u05E6\u05DC\u05DE\u05D4 \u2014 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D9\u05E9\u05E0\u05D4 \u05DE\u05D4\u05D2\u05DC\u05E8\u05D9\u05D4 \u05DC\u05D0 \u05E0\u05E7\u05DC\u05D8\u05EA.");
 if (inp)
 inp.value = "";
 return;
@@ -806,7 +806,7 @@ if (cd) {
 cd.style.opacity = "";
 cd.style.pointerEvents = "";
 }
-alert(T.err);
+dlgMsg(T.err);
 }
 }
 async function dfPend(tok) { let ks = [];
@@ -847,7 +847,7 @@ gzPad("dfsg" + i);
 async function dfTsSend(tok, i, re) {
 const T = DFL[DFLG] || DFL.he, nf = $("dfnm"), nm = ((nf || {}).value || "").trim() || (nf ? "" : String((window.DFD || {}).cn || "\u05E7\u05D1\u05DC\u05DF"));
 if (nf && !nm) {
-alert(T.nm);
+dlgMsg(T.nm);
 nf.focus();
 return;
 }
@@ -868,7 +868,7 @@ ok = v.length >= 5 && x.idh.includes(await idHash(tok, v));
 }
 catch (e) { }
 if (!ok) {
-alert("\u05EA\u05E2\u05D5\u05D3\u05EA \u05D4\u05D6\u05D4\u05D5\u05EA \u05DC\u05D0 \u05EA\u05D5\u05D0\u05DE\u05EA \u05D0\u05EA \u05D1\u05E2\u05DC\u05D9 \u05D4\u05D3\u05D9\u05E8\u05D4. \u05D4\u05D7\u05EA\u05D9\u05DE\u05D4 \u05DC\u05D0 \u05E0\u05E4\u05EA\u05D7\u05EA.");
+dlgMsg("\u05EA\u05E2\u05D5\u05D3\u05EA \u05D4\u05D6\u05D4\u05D5\u05EA \u05DC\u05D0 \u05EA\u05D5\u05D0\u05DE\u05EA \u05D0\u05EA \u05D1\u05E2\u05DC\u05D9 \u05D4\u05D3\u05D9\u05E8\u05D4. \u05D4\u05D7\u05EA\u05D9\u05DE\u05D4 \u05DC\u05D0 \u05E0\u05E4\u05EA\u05D7\u05EA.");
 const e = $("dfid" + i);
 if (e)
 e.focus();
@@ -877,7 +877,7 @@ return;
 }
 tn = (($("dftn" + i) || {}).value || "").trim();
 if (!tn || !gzInk("dfsg" + i)) {
-alert(T.tsm);
+dlgMsg(T.tsm);
 return;
 }
 try {
@@ -886,7 +886,7 @@ sg = await ptSigImg("dfsg" + i);
 catch (e) { }
 }
 if (!sg || sg.length > 120000) {
-alert(T.err);
+dlgMsg(T.err);
 return;
 }
 const rr = { st: "d", n: "", af: [], by: nm.slice(0, 60), t: Date.now(), sg, tn: tn.slice(0, 80), idv: need ? 1 : 0 };
@@ -905,7 +905,7 @@ else
 defPage(tok);
 }
 catch (e) {
-alert(T.err);
+dlgMsg(T.err);
 }
 }
 function dfM3X() { try {
@@ -1162,6 +1162,10 @@ if (!d || d.k != "ho") {
 B.innerHTML = "<h2>\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0 \u05D1\u05EA\u05D5\u05E7\u05E3</h2><p>\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05D7\u05D3\u05E9 \u05DE\u05DE\u05D9 \u05E9\u05E9\u05DC\u05D7.</p>";
 return;
 }
+if (d.st == "x") { /* 1219: זימון שבוטל */
+B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>החברה תיצור איתך קשר בהמשך לתיאום מחדש</h2>`;
+return;
+}
 const nav = `https://waze.com/ul?q=${encodeURIComponent(d.adr || d.pn || "")}&navigate=yes`, ics = at => { const p = at.split(/[-T:]/).map(Number), J = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }), w = Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4]), off = t => { const o = {}; J.formatToParts(t).forEach(x => o[x.type] = +x.value); return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute) - t; }, u = w - off(w - off(w)), f = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, ""), z = f(u), ee = f(u + 3600000); /* 1217: שעון ישראל → UTC (Z), נכון גם במעבר שעון */ return "data:text/calendar;charset=utf-8," + encodeURIComponent(["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "DTSTART:" + z, "DTEND:" + ee, "SUMMARY:\u05DE\u05E1\u05D9\u05E8\u05EA \u05D3\u05D9\u05E8\u05D4 " + d.apt + " \u00B7 " + d.pn, "LOCATION:" + (d.adr || ""), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:\u05DE\u05D7\u05E8 \u05DE\u05E1\u05D9\u05E8\u05EA \u05D4\u05D3\u05D9\u05E8\u05D4", "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n")); };
 if (d.st == "s") {
 B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>נתראה בקרוב!</h2><p>קבלת המפתח לדירה ${esc(d.apt)}: <b>${esc(hoLab(d.sg))}</b></p><p>בעלי הדירה מגיעים יחד, או עם ייפוי כוח.<br>חובה להביא תעודת זהות או דרכון.</p>${/· (\S+) מגיעים/.test(d.nm || "") ? `<p>מגיעים: <b>${esc((d.nm.match(/· (\S+) מגיעים/) || [])[1])}</b></p>` : ""}<a class="btn olb" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;width:100%" href="${nav}">ניווט לאתר</a><a class="btn sb" style="text-align:center;text-decoration:none;width:100%;margin-top:8px" download="מסירה.ics" href="${ics(d.sg)}">הוסף ליומן</a><p class="mu">רוצים לשנות? פנו אל ${esc(d.by || "\u05DE\u05E0\u05D4\u05DC \u05D4\u05E2\u05D1\u05D5\u05D3\u05D4")}.</p>`;
@@ -1298,18 +1302,18 @@ $("spa2").oninput = e => { const v = e.target.value; A.forEach(a => a.eta = v); 
 }
 $("spok").onclick = async () => { sv(); if (MS) {
 if (!MV.d || !MV.w) {
-alert("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05EA\u05D9 \u05D4\u05DE\u05D5\u05D3\u05D3 \u05DE\u05D2\u05D9\u05E2 \u2014 \u05D9\u05D5\u05DD \u05D5\u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA");
+dlgMsg("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05EA\u05D9 \u05D4\u05DE\u05D5\u05D3\u05D3 \u05DE\u05D2\u05D9\u05E2 \u2014 \u05D9\u05D5\u05DD \u05D5\u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA");
 return;
 }
 if (SV.d && !SV.w) {
-alert("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA \u05DC\u05D4\u05D2\u05E2\u05EA \u05D4\u05E9\u05D9\u05E9");
+dlgMsg("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D8\u05D5\u05D5\u05D7 \u05E9\u05E2\u05D5\u05EA \u05DC\u05D4\u05D2\u05E2\u05EA \u05D4\u05E9\u05D9\u05E9");
 return;
 }
 } if (AR.d && !AR.w) {
-alert("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D7\u05DC\u05D5\u05DF \u05E9\u05E2\u05D5\u05EA");
+dlgMsg("\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D7\u05DC\u05D5\u05DF \u05E9\u05E2\u05D5\u05EA");
 return;
 } if (!MS && !A.some(a => a.ms || a.eta || a.nt) && !AR.d) {
-alert(d.ao ? "\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D9\u05D5\u05DD \u05D5\u05E9\u05E2\u05D4" : "\u05E0\u05D0 \u05DC\u05E1\u05DE\u05DF \u05DC\u05E4\u05D7\u05D5\u05EA \u05D3\u05D9\u05E8\u05D4 \u05D0\u05D7\u05EA \u05D0\u05D5 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05EA\u05D9 \u05DE\u05D2\u05D9\u05E2\u05D9\u05DD");
+dlgMsg(d.ao ? "\u05E0\u05D0 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D9\u05D5\u05DD \u05D5\u05E9\u05E2\u05D4" : "\u05E0\u05D0 \u05DC\u05E1\u05DE\u05DF \u05DC\u05E4\u05D7\u05D5\u05EA \u05D3\u05D9\u05E8\u05D4 \u05D0\u05D7\u05EA \u05D0\u05D5 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05EA\u05D9 \u05DE\u05D2\u05D9\u05E2\u05D9\u05DD");
 return;
 } const b = $("spok"); b.disabled = true; b.textContent = "\u05E9\u05D5\u05DC\u05D7\u2026"; try {
 await api.upd(tok, { st: "s", sg: JSON.stringify({ apts: A.map(a => MS && SV.d && !a.eta ? Object.assign({}, a, { eta: SV.d }) : a), arr: AR.d ? AR : null, mv: MV.d ? MV : null, sv: SV.d ? SV : null }), nm: (($("spnm").value || "").trim() || d.sp || "\u05E1\u05E4\u05E7").slice(0, 100), ts: Date.now() });
@@ -1319,7 +1323,7 @@ sprPage(tok);
 catch (e) {
 b.disabled = false;
 b.textContent = "\u05E9\u05DC\u05D7 \u05E2\u05D3\u05DB\u05D5\u05DF";
-alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+dlgMsg("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
 } };
 };
 const sv = () => { B.querySelectorAll("input[data-k]").forEach(e => { A[+e.dataset.i][e.dataset.k] = e.value; }); const n = $("arnt"); if (n)
@@ -1377,7 +1381,7 @@ hoPage(tok, d);
 catch (e) {
 ok.disabled = false;
 ok.textContent = "\u05D0\u05D9\u05E9\u05D5\u05E8";
-alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+dlgMsg("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
 } };
 };
 draw();
@@ -1421,7 +1425,7 @@ sprPage(tok);
 catch (e) {
 ok.disabled = false;
 ok.textContent = "\u05E9\u05DC\u05D7";
-alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
+dlgMsg("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05D5\u05E7 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.");
 } };
 };
 draw();
@@ -1450,9 +1454,9 @@ document.getElementById("sflf").onchange = async ev => { const f = ev.target.fil
 const cv = document.getElementById("sflcv"); if (cv && F.p) { const im = new Image(); im.onload = () => { cv.width = im.width; cv.height = im.height; const g = cv.getContext("2d"); g.drawImage(im, 0, 0); g.strokeStyle = "#e11d1d"; g.lineWidth = Math.max(4, im.width / 110); g.lineCap = g.lineJoin = "round"; let dr = 0; const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
 cv.onpointerdown = e => { dr = 1; try { cv.setPointerCapture(e.pointerId); } catch (x) { } const [x, y] = P(e); g.beginPath(); g.moveTo(x, y); }; cv.onpointermove = e => { if (!dr) return; const [x, y] = P(e); g.lineTo(x, y); g.stroke(); }; cv.onpointerup = cv.onpointercancel = () => { if (!dr) return; dr = 0; F.p = cv.toDataURL("image/jpeg", 0.6); }; }; im.src = F.p; }
 const clr = document.getElementById("sflclr"); if (clr) clr.onclick = () => { keep(); if (F.p0) F.p = F.p0; sflPage(tok); };
-const rb = document.getElementById("sflrec"); if (rb) rb.onclick = async () => { keep(); if (window.SFLR) { try { window.SFLR.stop(); } catch (e) { } return; } try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(st, { audioBitsPerSecond: 24000 }), ch = [], t0 = Date.now(); window.SFLR = mr; mr.ondataavailable = e => ch.push(e.data); mr.onstop = () => { st.getTracks().forEach(t => t.stop()); window.SFLR = null; const b = new Blob(ch, { type: mr.mimeType || "audio/webm" }), fr = new FileReader(); fr.onload = () => { F.a = String(fr.result || ""); F.as = Math.round((Date.now() - t0) / 1000); sflPage(tok); }; fr.readAsDataURL(b); }; mr.start(); setTimeout(() => { try { if (mr.state == "recording") mr.stop(); } catch (e) { } }, 40000); sflPage(tok); } catch (e) { alert("אין גישה למיקרופון"); } };
-B.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { b.disabled = true; try { const cur = await api.get(tok), ap = Object.assign({}, cur.ap || {}); ap[b.dataset.ok] = 1; await api.upd(tok, { ap }); } catch (e) { alert("לא נשמר. בדוק אינטרנט."); } sflPage(tok); });
-B.querySelectorAll("[data-ret]").forEach(b => b.onclick = async () => { const n = (prompt("מה לא תקין?") || "").trim(); if (!n) return; try { const cur = await api.get(tok), ap = Object.assign({}, cur.ap || {}); ap[b.dataset.ret] = { ret: n, t: Date.now() }; await api.upd(tok, { ap }); } catch (e) { alert("לא נשמר. בדוק אינטרנט."); } sflPage(tok); });
+const rb = document.getElementById("sflrec"); if (rb) rb.onclick = async () => { keep(); if (window.SFLR) { try { window.SFLR.stop(); } catch (e) { } return; } try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(st, { audioBitsPerSecond: 24000 }), ch = [], t0 = Date.now(); window.SFLR = mr; mr.ondataavailable = e => ch.push(e.data); mr.onstop = () => { st.getTracks().forEach(t => t.stop()); window.SFLR = null; const b = new Blob(ch, { type: mr.mimeType || "audio/webm" }), fr = new FileReader(); fr.onload = () => { F.a = String(fr.result || ""); F.as = Math.round((Date.now() - t0) / 1000); sflPage(tok); }; fr.readAsDataURL(b); }; mr.start(); setTimeout(() => { try { if (mr.state == "recording") mr.stop(); } catch (e) { } }, 40000); sflPage(tok); } catch (e) { dlgMsg("אין גישה למיקרופון"); } };
+B.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { b.disabled = true; try { const cur = await api.get(tok), ap = Object.assign({}, cur.ap || {}); ap[b.dataset.ok] = 1; await api.upd(tok, { ap }); } catch (e) { dlgMsg("לא נשמר. בדוק אינטרנט."); } sflPage(tok); });
+B.querySelectorAll("[data-ret]").forEach(b => b.onclick = async () => { const n = (await dlgQ({t:"החזרה · ליקוי בטיחות",f:{rq:1}}, "מה לא תקין?") || "").trim(); if (!n) return; try { const cur = await api.get(tok), ap = Object.assign({}, cur.ap || {}); ap[b.dataset.ret] = { ret: n, t: Date.now() }; await api.upd(tok, { ap }); } catch (e) { dlgMsg("לא נשמר. בדוק אינטרנט."); } sflPage(tok); });
 document.getElementById("sflgo").onclick = async () => { keep(); const m = document.getElementById("sflm"); if (!F.p) { m.textContent = "צלם תמונה · חובה"; return; } if (!F.x.trim()) { m.textContent = "כתוב מה הליקוי"; return; } if (!F.w) { m.textContent = "בחר איפה"; return; }
 const btn = document.getElementById("sflgo"); btn.disabled = true; m.textContent = "שולח…";
 try { const cur = await api.get(tok), q = (cur && cur.q) || []; if (q.length >= 120) { m.textContent = "הגעת למספר המרבי בקישור הזה. בקש קישור חדש."; btn.disabled = false; return; } q.push({ id: Date.now(), x: F.x.trim().slice(0, 600), w: F.w, loc: F.loc.trim().slice(0, 80), u: F.u ? 1 : 0, p: F.p, a: F.a && F.a.length < 400000 ? F.a : "", as: F.as || 0, nm: F.nm.trim().slice(0, 60), t: Date.now() }); await api.upd(tok, { q, qt: Date.now() }); Object.assign(F, { x: "", loc: "", u: 0, p: "", p0: "", a: "", as: 0 }); sflPage(tok); }
@@ -1512,7 +1516,7 @@ F.z = F.z.includes(k) ? F.z.filter(x => x != k) : [...F.z, k];
 document.getElementById("rok").onclick = async () => {
 keep();
 if (!F.n || !/\d{9,}/.test(F.ph.replace(/\D/g, ""))) {
-alert("\u05E0\u05D0 \u05DC\u05DE\u05DC\u05D0 \u05E9\u05DD \u05D5\u05E0\u05D9\u05D9\u05D3");
+dlgMsg("\u05E0\u05D0 \u05DC\u05DE\u05DC\u05D0 \u05E9\u05DD \u05D5\u05E0\u05D9\u05D9\u05D3");
 return;
 }
 const b = document.getElementById("rok");
@@ -1525,7 +1529,7 @@ B.innerHTML = `<small>${esc(d.pn || "")}</small><h2>✓ תודה ${esc(F.n)}!</h
 catch (e) {
 b.disabled = false;
 b.textContent = "\u05E9\u05DC\u05D7";
-alert("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
+dlgMsg("\u05D4\u05E9\u05DC\u05D9\u05D7\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
 }
 };
 };
@@ -1662,9 +1666,9 @@ function fcPage(tok, d, B) { const R = d.r || {}, I = d.it || []; let nm = ""; t
   B.innerHTML = `<div style="font-size:14px;color:#5c5f63">${esc(d.pn || "")}</div><h2 style="margin:4px 0 6px">בדיקת ברזים במחסן</h2><div class="mu">לכל דירה: יש במחסן / אין / פגום. מה שתסמן מתעדכן מיד אצל מנהל העבודה ואצל האינסטלטור.</div>
   <input id="fcnm" placeholder="השם שלך (חובה)" value="${esc(nm)}" style="margin:10px 0;width:100%;min-height:46px;font:inherit;font-size:16px;padding:0 12px;border:1px solid #dedad4;border-radius:12px">
   <div style="font-weight:800;margin:6px 0">${done} מתוך ${I.length} דירות · יש במחסן</div>` + I.map(x => { const r = R[x.k] || {}, st = r.st || ""; return `<div class="fcit" style="background:#fff;border:1px solid #dedad4;border-radius:14px;padding:12px;margin:10px 0;border-right:7px solid ${st == "ok" ? "#0F4C2F" : st == "no" ? "#b42318" : st == "bad" ? "#d97706" : st == "ord" ? "#2563eb" : "#dedad4"}"><b style="font-size:17px">${x.bn ? esc(x.bn) + " · " : ""}דירה ${esc(x.a)}</b><div style="margin:2px 0 8px">${esc((x.L || []).join(", "))}</div><div style="display:flex;gap:6px">${bt(x.k, "ok", "✓ יש", st == "ok", "#0F4C2F", "#0F4C2F")}${bt(x.k, "no", "✗ אין", st == "no" || st == "ord", "#b42318", "#b42318")}${bt(x.k, "bad", "⚠ פגום", st == "bad", "#d97706", "#b45309")}</div>${st == "no" || st == "bad" || st == "ord" ? `<div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-weight:700">🛒 הוזמן · יגיע עד</span><input type="date" id="fcdu_${esc(x.k).replace(/\|/g, "_")}" value="${esc(r.du || "")}" style="min-height:44px;font:inherit;border:1px solid #dedad4;border-radius:10px;padding:0 8px"><button style="min-height:44px;border-radius:10px;font:inherit;font-weight:800;background:#2563eb;color:#fff;border:0;padding:0 14px" onclick="fcSet('${tok}',${esc(JSON.stringify(x.k))},'ord')">שמור הזמנה</button></div>${st == "ord" ? `<div style="margin-top:6px;color:#1d4ed8;font-weight:800">🛒 הוזמן${r.du ? " · יגיע " + esc(r.du.split("-").reverse().join(".")) : ""} · כשמגיע לוחצים "✓ יש"</div>` : ""}` : ""}${r.by ? `<div class="mu" style="font-size:13px;margin-top:6px">${esc(r.by)} · ${new Date(r.t || 0).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</div>` : ""}</div>`; }).join("") + `<div style="height:60px"></div>`; }
-async function fcSet(tok, k, st) { const e = document.getElementById("fcnm"), nm = ((e || {}).value || "").trim(); if (!nm) { alert("כתוב את השם שלך"); if (e) e.focus(); return; } try { localStorage.setItem("sm3_fcnm", nm); } catch (x) { } const du = st == "ord" ? ((document.getElementById("fcdu_" + String(k).replace(/\|/g, "_")) || {}).value || "") : ""; if (st == "ord" && !du) { alert("בחר תאריך הגעה"); return; }
+async function fcSet(tok, k, st) { const e = document.getElementById("fcnm"), nm = ((e || {}).value || "").trim(); if (!nm) { dlgMsg("כתוב את השם שלך"); if (e) e.focus(); return; } try { localStorage.setItem("sm3_fcnm", nm); } catch (x) { } const du = st == "ord" ? ((document.getElementById("fcdu_" + String(k).replace(/\|/g, "_")) || {}).value || "") : ""; if (st == "ord" && !du) { dlgMsg("בחר תאריך הגעה"); return; }
   const rr = { st, by: nm, t: Date.now(), ...(du ? { du } : {}) }, D = window.DFD || {}; D.r = Object.assign({}, D.r || {}, { [k]: rr }); fcPage(tok, D, document.querySelector("#sgp .sgb"));
-  try { const api = await window.signFS(); await api.upd(tok, { ["r." + k]: rr, rt: Date.now() }); } catch (x) { alert("לא נשמר · בדוק חיבור ונסה שוב"); } }
+  try { const api = await window.signFS(); await api.upd(tok, { ["r." + k]: rr, rt: Date.now() }); } catch (x) { dlgMsg("לא נשמר · בדוק חיבור ונסה שוב"); } }
 async function prPage(tok, d) { const B = document.querySelector("#sgp .sgb"); if (!d) { B.innerHTML = "<h2>הקישור לא בתוקף</h2>"; return; } if (d.st == "s") { B.innerHTML = "<h2>✓ כבר נחתם</h2><p>תודה. האישור התקבל.</p>"; return; }
 const A = {}, W = {}, it = d.it || [], st = "min-height:46px;border-radius:12px;border:1.5px solid #d9dcdf;background:#f6f7f8;font:inherit;font-weight:800;font-size:15px;flex:1";
 const R = () => { const ok = it.filter(x => A[x.id] == "y").length, no = it.filter(x => A[x.id] == "n").length, all = it.every(x => A[x.id]);
@@ -1672,10 +1676,72 @@ B.innerHTML = `<small>${esc(d.pn || "")}</small><h2 style="margin:4px 0">${esc(d
 + it.map(x => `<div style="background:#fff;border-radius:14px;padding:10px;margin:8px 0;border:2px solid ${A[x.id] == "y" ? "#2f6b43" : A[x.id] == "n" ? "#a8322a" : "#e3e5e8"}"><b>${esc(x.n)}</b><div style="font-size:13px;color:#5c5f63">${esc(x.loc || "")}</div>${x.bk ? `<div style="font-size:13px;color:#a8322a">בסבב הקודם: ${esc(x.bk)}</div>` : ""}<div style="display:flex;gap:6px;margin:8px 0"><div style="flex:1;text-align:center">${x.b ? `<img src="${esc(x.b)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px">` : ""}<small>לפני</small></div><div style="flex:1;text-align:center">${x.a ? `<img src="${esc(x.a)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px">` : ""}<small>אחרי</small></div></div><div style="display:flex;gap:6px"><button data-y="${x.id}" style="${st};${A[x.id] == "y" ? "background:#2f6b43;color:#fff;border-color:#2f6b43" : ""}">✓ אושר</button><button data-n="${x.id}" style="${st};${A[x.id] == "n" ? "background:#a8322a;color:#fff;border-color:#a8322a" : ""}">✗ לא אושר</button></div>${A[x.id] == "n" ? `<input data-w="${x.id}" placeholder="מה לא תקין?" value="${esc(W[x.id] || "")}" style="width:100%;box-sizing:border-box;margin-top:6px;min-height:42px;border:1px solid #d9dcdf;border-radius:10px;padding:0 10px;font:inherit">` : ""}</div>`).join("")
 + (all ? `<b style="display:block;margin-top:12px">חתימה</b><input id="prn" placeholder="שם מלא" style="width:100%;box-sizing:border-box;min-height:44px;border:1px solid #d9dcdf;border-radius:10px;padding:0 10px;font:inherit;font-size:16px;margin-top:6px">${gzPadH("prpad")}<button id="prok" style="width:100%;min-height:52px;border:0;border-radius:14px;background:#2f5c4a;color:#fff;font:inherit;font-weight:800;font-size:16px;margin-top:6px">חתום ושלח · ${ok} אושרו${no ? " · " + no + " חוזרים" : ""}</button>` : `<div style="text-align:center;color:#5c5f63;margin:12px 0">מסמנים ✓ או ✗ בכל ליקוי, ואז חותמים</div>`);
 B.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { A[b.dataset.y] = "y"; R(); }); B.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { A[b.dataset.n] = "n"; R(); }); B.querySelectorAll("[data-w]").forEach(i => i.oninput = () => { W[i.dataset.w] = i.value; });
-if (all) { gzPad("prpad"); const ok2 = document.getElementById("prok"); ok2.onclick = async () => { const nm = (document.getElementById("prn").value || "").trim(); if (!nm) { alert("נא להזין שם"); return; } if (/(https?:\/\/|www\.|wa\.me\/|chat\.whatsapp)/i.test(nm) || !/\p{L}/u.test(nm)) { alert("זה לא שם · נא להזין שם מלא"); return; } if (!gzInk("prpad")) { alert("נא לחתום במסגרת"); return; } ok2.disabled = true; ok2.textContent = "שולח…";
+if (all) { gzPad("prpad"); const ok2 = document.getElementById("prok"); ok2.onclick = async () => { const nm = (document.getElementById("prn").value || "").trim(); if (!nm) { dlgMsg("נא להזין שם"); return; } if (/(https?:\/\/|www\.|wa\.me\/|chat\.whatsapp)/i.test(nm) || !/\p{L}/u.test(nm)) { dlgMsg("זה לא שם · נא להזין שם מלא"); return; } if (!gzInk("prpad")) { dlgMsg("נא לחתום במסגרת"); return; } ok2.disabled = true; ok2.textContent = "שולח…";
 try { const c = document.getElementById("prpad"), o = document.createElement("canvas"); o.width = c.width; o.height = c.height; const x = o.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0); const r = {}; it.forEach(i => { r[i.id] = { a: A[i.id], w: String(W[i.id] || "").slice(0, 200) }; });
 await (await window.signFS()).upd(tok, { r, st: "s", sg: o.toDataURL("image/jpeg", 0.8), nm, ts: Date.now() }); B.innerHTML = "<h2>✓ תודה, נחתם</h2><p>מה שאושר נסגר, ומה שלא — חוזר לתיקון.</p>"; } catch (e) { ok2.disabled = false; ok2.textContent = "לא נשלח · נסה שוב"; } }; } };
 R(); }
+function dlgMsg(m) { const s = String(m == null ? "" : m); if (typeof toast == "function") { try { toast(s, Math.max(2600, s.length * 70), "#f59e0b"); return; } catch (e) { } } try { window.alert(s); } catch (e) { } }
+const DLG9CSS=`.dlg9w{position:fixed;inset:0;z-index:2147483400;background:rgba(29,42,34,.55);display:flex;flex-direction:column;justify-content:flex-end;direction:rtl;font-family:inherit}
+.dlg9w.mid{justify-content:center;padding:16px}
+.dlg9{background:#fff;color:#1d2a22;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow:auto;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;text-align:right}
+.dlg9w.mid .dlg9{border-radius:20px;padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:420px}
+.dlg9 .grip{width:44px;height:5px;border-radius:3px;background:#d8d2c4;margin:0 auto}
+.dlg9 .t{font-size:20px;font-weight:800;line-height:1.3}.dlg9 .t small{display:block;font-size:14px;font-weight:500;color:#4a5a50}
+.dlg9 .fld{display:flex;flex-direction:column;gap:4px}.dlg9 .lb{font-size:14px;font-weight:700;white-space:pre-line}
+.dlg9 .row{display:flex;align-items:center;gap:8px}
+.dlg9 input,.dlg9 textarea{flex:1;min-width:0;width:100%;box-sizing:border-box;border:1px solid #e2ddd2;border-radius:12px;padding:10px 12px;background:#FAF9F5;font:inherit;font-size:18px;color:#1d2a22;min-height:48px}
+.dlg9 textarea{min-height:110px;font-size:16px}.dlg9 input[readonly]{font-size:15px;direction:ltr}
+.dlg9 .u{font-size:14px;color:#4a5a50;min-width:48px}
+.dlg9 .er{font-size:14px;font-weight:700;color:#8a4b0b;background:#FFF1DE;border-radius:10px;padding:4px 10px}.dlg9 .er:empty{display:none}
+.dlg9 .fld.bad input,.dlg9 .fld.bad textarea{border-color:#c77a1d}
+.dlg9 .note{background:#E8F0EA;color:#0F4C2F;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:500}
+.dlg9 .warn{background:#FFF1DE;color:#8a4b0b;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:500}
+.dlg9 .chips{display:flex;flex-wrap:wrap;gap:6px}.dlg9 .chip9{border:1px solid #e2ddd2;border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;background:#fff;color:#1d2a22;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+.dlg9 .chip9.on{background:#0F4C2F;color:#fff;border-color:#0F4C2F;font-weight:700}
+.dlg9 .phr{display:flex;gap:6px;flex-wrap:wrap}.dlg9 .phr .chip9{flex:1 1 30%;text-align:center;cursor:pointer}
+.dlg9 .phv img{max-width:100%;max-height:180px;border-radius:12px;display:block;margin-top:6px}
+.dlg9 .b{display:block;width:100%;text-align:center;border-radius:14px;padding:12px;min-height:48px;font:inherit;font-size:16px;font-weight:700;border:0;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.dlg9 .b.p{background:#0F4C2F;color:#fff}.dlg9 .b.o{background:#fff;color:#0F4C2F;border:2px solid #0F4C2F}.dlg9 .b.d{background:#a3281b;color:#fff}.dlg9 .b.wa{background:#1F8A4C;color:#fff}
+.dlg9 .r2{display:flex;gap:8px}.dlg9 .r2 .b{flex:1}`;
+function dlgCss() { if (document.getElementById("dlg9css")) return; const s = document.createElement("style"); s.id = "dlg9css"; s.textContent = DLG9CSS; (document.body || document.documentElement).appendChild(s); }
+let DLG9=null;
+function dlgClose(v) { const g = DLG9; if (!g) return; DLG9 = null; try { g.el.remove(); } catch (e) { } try { document.removeEventListener("keydown", g.kd, true); } catch (e) { } g.res(v); }
+function dlgShell(mid, html) { if (DLG9) dlgClose(null); dlgCss(); const w = document.createElement("div"); w.className = "dlg9w" + (mid ? " mid" : ""); w.id = "dlg9"; w.innerHTML = `<div class="dlg9" role="dialog" aria-modal="true">${html}</div>`; w.addEventListener("click", e => { if (e.target === w) dlgClose(DLG9 && DLG9.mid ? false : null); }); (document.body || document.documentElement).appendChild(w); return w; }
+function dlgAsk(o, cb) { o = o || {}; const F = (o.f || []).map(x => typeof x == "string" ? { l: x } : x), E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const fh = (f, i) => { const v = f.v == null ? "" : f.v; let inp;
+    if (f.ty == "chips") inp = `<div class="chips">${(f.o || []).map(c => `<button type="button" class="chip9${c == v ? " on" : ""}" data-c="${E(c)}">${E(c)}</button>`).join("")}</div>`;
+    else if (f.ty == "photo") inp = `<div class="phr"><label class="chip9">צלם<input type="file" accept="image/*" capture="environment" hidden data-ph="1"></label><label class="chip9">מהגלריה<input type="file" accept="image/*" hidden data-ph="1"></label><button type="button" class="chip9" data-lk="1">קישור מהאינטרנט</button></div><input data-u="1" type="url" inputmode="url" placeholder="https://" style="display:none"><div class="phv"></div>`;
+    else if (f.ty == "area") inp = `<textarea data-i="${i}" ${f.ro ? "readonly" : ""} placeholder="${E(f.ph || "")}">${E(v)}</textarea>`;
+    else inp = `<div class="row"><input data-i="${i}" ${f.ro ? "readonly" : ""} type="${f.ty == "num" ? "text" : f.ty == "tel" ? "tel" : f.ty == "url" ? "url" : "text"}"${f.ty == "num" ? " inputmode=\"decimal\"" : f.ty == "tel" ? " inputmode=\"tel\" dir=\"ltr\"" : ""} value="${E(v)}" placeholder="${E(f.ph || "")}" autocomplete="off">${f.u ? `<span class="u">${E(f.u)}</span>` : ""}</div>`;
+    return `<div class="fld" data-f="${i}">${f.l ? `<div class="lb">${E(f.l)}</div>` : ""}${inp}<div class="er"></div></div>`; };
+  const ro = F.length && F.every(f => f.ro);
+  const w = dlgShell(0, `<div class="grip"></div><div class="t">${E(o.t || "")}${o.s ? `<small>${E(o.s)}</small>` : ""}</div>${F.map(fh).join("")}${o.n ? `<div class="note">${E(o.n)}</div>` : ""}${ro ? "" : `<button type="button" class="b p" data-ok="1">${E(o.ok || "שמור")}</button>`}<button type="button" class="b o" data-no="1">${E(ro ? "סגור" : o.no || "ביטול")}</button>`);
+  const V = F.map(f => f.ty == "photo" ? { p: [], u: "" } : f.v == null ? "" : String(f.v)), fe = i => w.querySelector(`.fld[data-f="${i}"]`);
+  const err = (i, m) => { const d = fe(i); if (!d) return; d.classList.toggle("bad", !!m); d.querySelector(".er").textContent = m || ""; };
+  const val = () => { let ok = 1; F.forEach((f, i) => { const el = w.querySelector(`[data-i="${i}"]`); if (el) V[i] = el.value; if (f.ty == "photo") { const u = w.querySelector(`.fld[data-f="${i}"] [data-u]`); V[i].u = u ? u.value.trim() : ""; }
+      const s = f.ty == "photo" ? "" : String(V[i]).trim(); let m = "";
+      if (f.rq && !s) m = f.rqm || "חסר · " + String(f.k || f.l || "").replace(/[:?]\s*(\(.*\))?\s*$/, "").trim();
+      else if (f.ty == "num" && s && (isNaN(+s) || (f.min != null && +s < f.min) || (f.max != null && +s > f.max))) m = (f.k || f.l || "") + (f.min != null && f.max != null ? " · בין " + f.min + " ל־" + f.max : " · מספר");
+      else if (f.ty == "photo" && V[i].u && !/^https?:\/\/\S+$/i.test(V[i].u)) m = "קישור לא תקין · מתחיל ב-https://";
+      if (!m && f.chk) { try { m = f.chk(f.ty == "photo" ? V[i] : V[i], V) || ""; } catch (e) { } }
+      err(i, m); if (m) ok = 0; }); return ok; };
+  w.querySelectorAll(".chip9[data-c]").forEach(b => b.onclick = () => { const d = b.closest(".fld"), i = +d.dataset.f; d.querySelectorAll(".chip9[data-c]").forEach(x => x.classList.toggle("on", x === b)); V[i] = b.dataset.c; err(i, ""); });
+  w.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { const u = b.closest(".fld").querySelector("[data-u]"); u.style.display = ""; try { u.focus(); } catch (e) { } });
+  w.querySelectorAll("[data-u]").forEach(u => u.oninput = () => { const pv = u.closest(".fld").querySelector(".phv"), s = u.value.trim(); if (/^https?:\/\/\S+$/i.test(s)) { pv.innerHTML = ""; const im = document.createElement("img"); im.src = s; im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); pv.appendChild(im); } });
+  w.querySelectorAll("input[data-ph]").forEach(inp => inp.onchange = async () => { const d = inp.closest(".fld"), i = +d.dataset.f, fl = inp.files && inp.files[0]; inp.value = ""; if (!fl) return; const pv = d.querySelector(".phv"); try { if (typeof toast == "function") toast("מעלה תמונה…", 1000, "#2563eb"); const sm = await shrink(fl), id = await pPut(sm); V[i].p = V[i].p.concat([id]); pv.insertAdjacentHTML("beforeend", `<img src="${E(sm)}" alt="">`); } catch (e) { err(i, "התמונה לא עלתה · נסה שוב"); } });
+  const p = new Promise(res => { DLG9 = { el: w, res, mid: 0, kd: e => { if (e.key == "Escape") { e.preventDefault(); e.stopPropagation(); /* tb1 · טופי T9a: Escape סוגר רק את החלון */ dlgClose(null); } else if (e.key == "Enter" && e.target && e.target.tagName == "INPUT" && !ro) { e.preventDefault(); go(); } } }; document.addEventListener("keydown", DLG9.kd, true); });
+  const go = () => { if (!val()) return; const r = F.length == 1 ? V[0] : V.slice(); dlgClose(r); };
+  const ok = w.querySelector("[data-ok]"); if (ok) ok.onclick = go; w.querySelector("[data-no]").onclick = () => dlgClose(null);
+  w.querySelectorAll("input[data-i],textarea[data-i]").forEach(el => el.addEventListener("input", () => err(+el.dataset.i, "")));
+  try { const f0 = w.querySelector("input[data-i],textarea[data-i]"); if (f0) { f0.focus(); if (f0.readOnly || F[0].sel) f0.select(); } } catch (e) { }
+  return cb ? p.then(r => { if (r != null) cb(r); return r; }) : p; }
+function dlgQ(m, q, d) { m = m || {}; return dlgAsk({ t: m.t, s: m.s, n: m.n, ok: m.ok, f: [Object.assign({ l: q == null ? "" : String(q), v: d }, m.f || {})] }); }
+function dlgOk(o) { o = o || {}; const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const w = dlgShell(1, `<div class="t">${E(o.t || "")}${o.s ? `<small>${E(o.s)}</small>` : ""}</div>${o.n ? `<div class="${o.w ? "warn" : "note"}">${E(o.n)}</div>` : ""}${(o.x || []).map((b, i) => b.href ? `<a class="b ${b.c || "wa"}" data-x="${i}" href="${E(b.href)}">${E(b.l)}</a>` : `<button type="button" class="b ${b.c || "o"}" data-x="${i}">${E(b.l)}</button>`).join("")}<div class="${o.col ? "" : "r2"}" style="${o.col ? "display:flex;flex-direction:column;gap:8px" : ""}"><button type="button" class="b ${o.d ? "d" : "p"}" data-ok="1">${E(o.ok || "אישור")}</button><button type="button" class="b o" data-no="1">${E(o.no || "ביטול")}</button></div>`);
+  const p = new Promise(res => { DLG9 = { el: w, res, mid: 1, kd: e => { if (e.key == "Escape") { e.preventDefault(); e.stopPropagation(); dlgClose(false); } } }; document.addEventListener("keydown", DLG9.kd, true); });
+  w.querySelector("[data-ok]").onclick = () => dlgClose(true); w.querySelector("[data-no]").onclick = () => dlgClose(false);
+  w.querySelectorAll("[data-x]").forEach(b => { const x = o.x[+b.dataset.x]; if (x && x.fn) b.addEventListener("click", e => { if (!x.href) e.preventDefault(); try { x.fn(); } catch (er) { } }); });
+  return p; }
 Object.assign(DFL.he, { op: "\u05E4\u05EA\u05D5\u05D7\u05D9\u05DD", wt: "\u05DE\u05DE\u05EA\u05D9\u05DF \u05DC\u05D0\u05D9\u05E9\u05D5\u05E8", dn: "\u05D8\u05D5\u05E4\u05DC\u05D5", none: "\u05D0\u05D9\u05DF \u05DC\u05D9\u05E7\u05D5\u05D9\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD. \u05EA\u05D5\u05D3\u05D4!", nw: "\u05D7\u05D3\u05E9", od: "\u05E4\u05EA\u05D5\u05D7", dd: "\u05D9\u05DE\u05D9\u05DD" });
 Object.assign(DFL.en, { op: "Open", wt: "Awaiting approval", dn: "Fixed", none: "No open defects. Thank you!", nw: "New", od: "Open", dd: "days" });
 Object.assign(DFL.ar, { op: "\u0645\u0641\u062A\u0648\u062D\u0629", wt: "\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629", dn: "\u062A\u0645 \u0625\u0635\u0644\u0627\u062D\u0647\u0627", none: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0639\u064A\u0648\u0628 \u0645\u0641\u062A\u0648\u062D\u0629. \u0634\u0643\u0631\u0627\u064B!", nw: "\u062C\u062F\u064A\u062F", od: "\u0645\u0641\u062A\u0648\u062D", dd: "\u0623\u064A\u0627\u0645" });
@@ -1714,7 +1780,7 @@ window.signFS=async()=>({
   // 869/871: תמונת "טופל" של הקבלן (df:), תמונת ליקוי מהדייר (tw:) וחתימת הדייר (pii) — דרך הספרייה, רק כשצריך
   ph:async(...a)=>(await fsSDK()).ph(...a),tph:async(...a)=>(await fsSDK()).tph(...a),tsg:async(...a)=>(await fsSDK()).tsg(...a)
 });
-function dpCss(){return new Promise(ok=>{const H=document.documentElement;H.className='th879 lux lux-light';H.dataset.lxast='3';document.body.className='th-lux-light';const F='https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Heebo:wght@400;600;800&family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@700;900&family=Suez+One&family=Great+Vibes&display=swap';const lf=document.createElement('link');lf.rel='stylesheet';lf.href=F;document.head.appendChild(lf);const l=document.createElement('link');l.rel='stylesheet';l.href='dp.css?v='+"1130";let done=0;const go=()=>{if(done)return;done=1;document.querySelectorAll('head style').forEach(x=>x.remove());const j=document.createElement('script');j.src='dp.js?v='+"1130";let d2=0;const fin=()=>{if(d2)return;d2=1;try{delete H.dataset.ac;H.className='th879 lux lux-light';H.style.webkitTextSizeAdjust=H.style.textSizeAdjust='100%'}catch(e){}ok()};j.onload=fin;j.onerror=fin;setTimeout(fin,6000);document.head.appendChild(j)};l.onload=go;l.onerror=go;setTimeout(go,6000);document.head.appendChild(l)})}
+function dpCss(){return new Promise(ok=>{const H=document.documentElement;H.className='th879 lux lux-light';H.dataset.lxast='3';document.body.className='th-lux-light';const F='https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Heebo:wght@400;600;800&family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@700;900&family=Suez+One&family=Great+Vibes&display=swap';const lf=document.createElement('link');lf.rel='stylesheet';lf.href=F;document.head.appendChild(lf);const l=document.createElement('link');l.rel='stylesheet';l.href='dp.css?v='+"1131";let done=0;const go=()=>{if(done)return;done=1;document.querySelectorAll('head style').forEach(x=>x.remove());const j=document.createElement('script');j.src='dp.js?v='+"1131";let d2=0;const fin=()=>{if(d2)return;d2=1;try{delete H.dataset.ac;H.className='th879 lux lux-light';H.style.webkitTextSizeAdjust=H.style.textSizeAdjust='100%'}catch(e){}ok()};j.onload=fin;j.onerror=fin;setTimeout(fin,6000);document.head.appendChild(j)};l.onload=go;l.onerror=go;setTimeout(go,6000);document.head.appendChild(l)})}
 function dExtras(){try{const h=document.querySelector('#sgp .sgh');const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(h&&!h.querySelector('.dbk')&&(sa||history.length>1)){const b=document.createElement('button');b.className='dbk';b.textContent='→ חזרה';b.onclick=()=>{if(history.length>1)history.back();else location.href='./'};h.appendChild(b)}}catch(e){}
   if(!dExtras.on){dExtras.on=1;document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sgb img');if(!im||!im.src||im.closest('#dpv'))return;const o=document.createElement('div');o.id='dpv';o.innerHTML='<button>✕ סגור</button><img alt="">';o.querySelector('img').src=im.src;o.onclick=()=>{o.remove();if(history.state&&history.state.dpv)history.back()};document.body.appendChild(o);try{history.pushState({dpv:1},'')}catch(x){}});window.addEventListener('popstate',()=>{const o=document.getElementById('dpv');if(o)o.remove()})}}
 (async function(){const Q=new URLSearchParams(location.search),tk=x=>{const y=Q.get(x);return y&&/^[a-z0-9]{10,40}$/.test(y)?y:null},SG=tk('s'),H=Q.get('h'),PP=Q.get('p'),TW=Q.get('w'),PR=Q.get('r'),BK=Q.get('b'),OLD=Q.get('d')||H||PP||TW||PR||BK,RJ=OLD?null:tk('j'),SF=OLD?null:tk('f'),RM=OLD?null:tk('m'),SV=OLD?null:tk('v'),v=SG||OLD||RJ||SF||RM||SV;if(!v||!/^[a-z0-9]{10,40}$/.test(v)){document.querySelector('#sgp .sgb').innerHTML='<h2>הקישור לא בתוקף</h2>';return}
