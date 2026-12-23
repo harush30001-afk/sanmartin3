@@ -15,7 +15,11 @@
   function txt(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function tiles() { return [].slice.call(D.querySelectorAll('#main .hm2 .hmt')); }
   function tile(re) { return tiles().find(function (b) { return re.test(txt(b.querySelector('b'))); }); }
-  function val(t) { var s = t && txt(t.querySelector('small')); return s || 'אין נתון'; }
+  function val(t, k) { var s = t && txt(t.querySelector('small')); if (s) return s;
+    /* טופי B4c (1129): כשבעדשה אין אריח כזה — מחשבים מאותו מקור של האריח (hmStgPc / tkOpen), לא "אין נתון" מעל נתונים קיימים */
+    try { if (k == 'stg' && typeof W.hmStgPc == 'function') { var p = W.hmStgPc(); if (p != null) return p + '% בוצע'; }
+      if (k == 'def' && typeof W.tkOpen == 'function') { var n = W.tkOpen().length; return n ? n + ' פתוחים' : 'אין פתוחים'; } } catch (e) { }
+    return 'אין נתון'; }
   var ROW_IC = [[/יומן/, 'file'], [/ספק/, 'store'], [/קבלן|קומה/, 'building'], [/שלב/, 'layer'], [/ליקוי/, 'warn'], [/רשימ/, 'tick']];
   function rowIc(t) { for (var i = 0; i < ROW_IC.length; i++) if (ROW_IC[i][0].test(t)) return ROW_IC[i][1]; return 'folder'; }
   function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|'); }
@@ -45,8 +49,8 @@
     var rows = all.filter(function (b) { return quick.indexOf(b) < 0 && b !== tStage && b !== tDef; });
     var my = typeof W.myDayOpen == 'function', se = typeof W.seOpen == 'function', chk = 0; try { chk = W.myChkN ? W.myChkN() : 0; } catch (e) { }
     var tabs = [].map.call(main.querySelectorAll('.colbar button'), function (b, i) { return '<button type="button" data-yc="' + i + '"' + (b.classList.contains('on') ? ' class="on" aria-current="true"' : '') + '>' + esc(txt(b)) + '</button>'; }).join('');
-    var h = '<section class="yhbox yhkpi"><div' + (tStage ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tStage) + '"' : '') + '><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage)) + '</b>' + (tStage ? '<em>לשלבי העבודה ›</em>' : '') + '</div>' +
-      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef)) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>';
+    var h = '<section class="yhbox yhkpi"><div' + (tStage ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tStage) + '"' : '') + '><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage, 'stg')) + '</b>' + (tStage ? '<em>לשלבי העבודה ›</em>' : '') + '</div>' +
+      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef, 'def')) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>';
     h += '<h2 class="yhsec">פעולות מהירות</h2>';
     if (main.querySelector('.hm4n')) h += '<button type="button" class="yhbtn yhbig yhsel" data-yp="1">' + ic('plus') + '<span>' + esc(txt(main.querySelector('.hm4n')) || 'ליקוי חדש') + '</span></button>';
     h += '<div class="yhcols">' + (my ? '<button type="button" class="yhbtn yhbig" data-ym="1">היום שלי</button>' : '') + quick.map(function (b) { return '<button type="button" class="yhbtn yhbig" data-yt="' + all.indexOf(b) + '">' + esc(txt(b.querySelector('b'))) + '</button>'; }).join('') + '</div>';
@@ -91,22 +95,7 @@
     });
   }
 
-  /* דמות העוזר (יהב 6.12): גוף תלת־ממדי, עיניים ממצמצות ומסתכלות, פה שזז כשמדבר. רק מראה — הלחיצה והפעולות של העוזר לא משתנות.
-     המצבים מגיעים מהעוזר עצמו: ai-listen / ai-think / ai-talk על #ast9lg */
-  /* סקיצה ?sk=1: עוזר חדש — קובייה כהה מלאה (15 שכבות), זהב רק בקצוות, פנים עם גבות וחיוך */
-  function bot2(a) {
-    if (a.querySelector('.yb2')) return; var h = '';
-    for (var i = 0; i < 15; i++) h += i === 14 ? '<i class="yb2-s yb2-fr" style="--i:14"><span class="yb2-face"><i class="yb2-e"></i><i class="yb2-e"></i><i class="yb2-b"></i><i class="yb2-b"></i><b class="yb2-m"></b><b class="yb2-mo"></b></span></i>' : '<i class="yb2-s' + (i === 0 ? ' g' : i === 1 || i === 13 ? ' g2' : '') + '" style="--i:' + i + '"></i>';
-    var b = D.createElement('div'); b.className = 'yb2'; b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = '<div class="yb2-sh"></div><i class="yb2-halo"></i><i class="yb2-spin"></i><div class="yb2-head">' + h + '</div>'; a.appendChild(b);
-  }
-  function bot() {
-    if (D.documentElement.classList.contains('yhsk')) { var a2 = D.getElementById('ast9lg'); if (a2) bot2(a2); }
-    var a = D.getElementById('ast9lg'); if (!a || a.querySelector('.yhbot .yhb-cube')) return; var o = a.querySelector('.yhbot'); if (o) o.remove();
-    var b = D.createElement('div'); b.className = 'yhbot'; b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = '<div class="yhb-sh"></div><i class="yhb-halo"></i><i class="yhb-spin"></i><div class="yhb-cube"><i class="yhb-f yhb-fr"><span class="yhb-face"><i class="yhb-e"></i><i class="yhb-e"></i><b class="yhb-m"></b></span></i><i class="yhb-f yhb-bk"></i><i class="yhb-f yhb-lf"></i><i class="yhb-f yhb-rt"></i><i class="yhb-f yhb-tp"></i><i class="yhb-f yhb-bt"></i></div>';
-    a.appendChild(b);
-  }
+  /* לומי (19.12): קוביית העוזר הישנה (yhbot / yb2) הוסרה — הדמות היחידה היא לומי (lumi/lumi.js) */
   var T = 0;
   /* מזג אוויר מתומצת (יהב 6.12): היום + מחר, קטן, למעלה. הטקסט המקורי נשאר (מוסתר) והלחיצה פותחת את אותו מסך */
   function wxc() {
@@ -133,7 +122,7 @@
   }
   W.addEventListener('resize', function () { try { astPos(); } catch (e) { } });
   try { D.fonts && D.fonts.ready.then(function () { try { astPos(); } catch (e) { } }); } catch (e) { }
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { bot(); } catch (e) { } try { wxc(); } catch (e) { } try { astPos(); } catch (e) { } }, 60); }
+  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { wxc(); } catch (e) { } try { astPos(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();
