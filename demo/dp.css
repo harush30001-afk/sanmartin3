@@ -598,6 +598,9 @@ input:focus,textarea:focus{border-color:var(--p)}
 .sh #bkf{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:120;background:var(--p);color:#fff;border:none;border-radius:26px;padding:14px 22px;font-size:16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .sh{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:100}
 #shc{background:#0f172a;border:1px solid var(--bd);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(110px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;align-content:start}
+/* טופי 1130 (402px): פס "בטל" פתוח — מקום בתחתית הגיליון כדי שהכפתור האחרון לא יישב מתחתיו · שדות תאריך/שעה לא יוצאים מהשורה */
+body.untbon #shc{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--bd);padding:10px 0;position:sticky;top:-20px;margin-top:-20px;padding-top:20px;background:#0f172a;z-index:5}.hd .chip:first-child{background:var(--p);border-color:var(--p);color:#fff;font-weight:800;padding:8px 14px}
 .it{background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:12px;padding:10px;display:grid;gap:7px}
 .sg{display:flex;gap:4px}.sg button{flex:1;padding:7px 2px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:#fff}
