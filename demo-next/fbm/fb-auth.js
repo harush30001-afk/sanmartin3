@@ -1,4 +1,5 @@
 const U=window.__MOCKU||{uid:'u1',email:'demo-owner@demo.local',displayName:'בעלים (דמו)'};
 /* 1218: localStorage.__nou='1' — מכשיר בלי משתמש מחובר: כרטיס הכניסה מוצג, "כניסה" מחזירה את U (ברירת מחדל: מחובר כמו קודם) */const NOU=(()=>{try{return localStorage.getItem('__nou')=='1'}catch(e){return false}})();
 export function getAuth(){return {}} export function onAuthStateChanged(a,cb){setTimeout(()=>cb(NOU?null:U),((performance.getEntriesByType('navigation')[0]||{}).type=='reload'?(window.__ADR||10):10));return ()=>{}}
-export class GoogleAuthProvider{} export async function signInWithPopup(){return {user:U}} export async function signOut(){}
+export class GoogleAuthProvider{} export async function signInWithPopup(){return {user:U}} export async function signOut(){window.__SO=(window.__SO||0)+1}
+export async function signInWithEmailAndPassword(a,e,p){if(p!='good')throw {code:p=='off'?'auth/network-request-failed':'auth/invalid-credential'};return {user:{...U,emailVerified:e!='new@test.com'}}}

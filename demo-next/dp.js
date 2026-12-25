@@ -187,7 +187,7 @@ function one(b){if(b.closest(SELC))return;var y=SNDR.test(b.textContent||"");if(
  if(b.matches(SELQ)){if(dg(bg))b.classList.add("t9on");return}
  if(dg(bg))b.classList.add("t9pri");
  else if((parseFloat(cs.borderTopWidth)>=1&&dgl(rgb(cs.borderTopColor)))||(dgl(rgb(cs.color))&&!b.closest(".t9pri")))b.classList.add("t9sec")}
-function srf(e){if(e.classList.contains("t9srf")||e.classList.contains("t9gfl")||!(e.className||e.getAttribute("style"))||e.closest(SELC)||e.closest(".t9pri,.t9snd,.t9on"))return;var c=rgb(getComputedStyle(e).backgroundColor);if(bei(c))e.classList.add("t9srf");else if(dg(c)&&!e.matches(BQ))e.classList.add("t9gfl")}
+function srf(e){if(e.classList.contains("t9srf")||e.classList.contains("t9gfl")||!(e.className||e.getAttribute("style"))||e.closest(SELC)||e.closest(".t9pri,.t9snd,.t9on"))return;var c=rgb(getComputedStyle(e).backgroundColor);if(bei(c))e.classList.add("t9srf");else if(dg(c)&&!e.matches(BQ)&&!e.classList.contains("dlg9w")/* 1133: הכהיה שקופה מאחורי חלון, לא משטח ירוק */)e.classList.add("t9gfl")}
 function sf1(f){return function(x){try{f(x)}catch(e){}}}
 function scanR(r){if(!r||r.nodeType!=1||!r.matches)return;var a=sf1(one),b=sf1(srf);if(r.matches(BQ))a(r);r.querySelectorAll(BQ).forEach(a);if(r.matches(SQ))b(r);r.querySelectorAll(SQ).forEach(b)}
 function tag(){TGQ=0;if(!H.classList.contains("th879")){TGR.clear();return}var all=TGA;TGA=0;if(all){TGR.clear();scanR(document.body);return}var L=[...TGR];TGR.clear();L.forEach(function(r){if(r.isConnected)scanR(r)})}
