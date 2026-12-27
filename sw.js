@@ -1,7 +1,9 @@
 /* San Martin 3 - offline support: app shell + Firebase SDK cached for use without network */
 const V='sm3-sw-15',SHELL=['./','logo-full.jpg?v=274','logo-in-180.png?v=274','app-180.png?v=274','app-180.png','manifest.webmanifest'];/* 876 (שיפור 27.11): אותן כתובות כמו בדף — הלוגו נמצא גם בלי קליטה; app-512 (119KB) רק להתקנה, לא בכל פתיחה */
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==SKY).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+/* 1133 (10-01): עדכון גרסה כשהשרת החזיר שגיאה זמנית — מה שלא ירד למטמון החדש מועתק מהמטמון הקודם לפני שהוא נמחק, כדי שהאפליקציה תמשיך להיפתח בלי קליטה */
+const keepOld=async old=>{try{const c=await caches.open(V);for(const u of SHELL){if(await c.match(u))continue;for(const k of old){const h=await (await caches.open(k)).match(u,{ignoreSearch:true});if(h){await c.put(u,h);break}}}}catch(x){}};
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>{const old=ks.filter(k=>k!==V&&k!==SKY);return keepOld(old).then(()=>Promise.all(old.map(k=>caches.delete(k))))}).then(()=>self.clients.claim()))});
 /* 907: מטמון הקליפים של השמיים — שם משלו (בלי לבטל את מטמון האפליקציה), LRU של 2 */
 const SKY='sm3-sky-1',SKYN=2,SKYL='./__sky_lru';
 async function skyTouch(c,key){let L=[];try{const m=await c.match(SKYL);if(m)L=await m.json()}catch(x){}

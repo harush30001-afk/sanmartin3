@@ -422,3 +422,10 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhinc .yhba
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhinc .yhbadge b{font-size:20px}
 /* B10 (טופי 18.12): במסך רחב (1000px ומעלה) שכבת yhs מתחה את התפריט התחתון על כל המסך (left/right/bottom:0 + top:0 מהפריסה הרחבה) והסתירה את התוכן — מסך שחור עם ניווט בלבד. כאן מחזירים את התפריט לעמודת הצד שהפריסה הרחבה מגדירה (--sbw). במובייל — בלי שינוי */
 @media (min-width:1000px){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .nav{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:var(--sbw)!important;border-top:0!important}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) #main{max-width:min(820px,calc(100vw - 2 * var(--sbw) - 32px))!important}}
+/* 1133 (S1, S2): שורת הבטיחות בבית, וסימון פגיעה קשה / חמור / חומרה שהורדה */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsf{border:1px solid var(--yd);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsf.yhinc{border-color:#a33!important;background:rgba(163,51,51,.14)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .sftag{color:#a8322a!important;-webkit-text-fill-color:#a8322a!important;font-weight:800!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhd #main .sftag{color:#ffb0b3!important;-webkit-text-fill-color:#ffb0b3!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #main .gzr[data-inj]{background:rgba(163,51,51,.18)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .sfln{display:none!important}
