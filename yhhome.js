@@ -17,17 +17,18 @@
   function tile(re) { return tiles().find(function (b) { return re.test(txt(b.querySelector('b'))); }); }
   function val(t, k) { if (!t && typeof W.ldTx == 'function' && W.ldTx(k == 'def' ? "hsGo('tk')" : '', '') == 'טוען…') return 'טוען…'; var s = t && txt(t.querySelector('small')); if (s) return s;
     /* טופי B4c (1129): כשבעדשה אין אריח כזה — מחשבים מאותו מקור של האריח (hmStgPc / tkOpen), לא "אין נתון" מעל נתונים קיימים */
-    try { if (k == 'stg' && typeof W.hmStgPc == 'function') { var p = W.hmStgPc(); if (p != null) return p + '% בוצע'; }
+    try { if (k == 'stg' && typeof W.hmStgPc == 'function') { var p = W.hmStgPc(); if (p != null) return 'גמרים ' + p + '%'; } /* נ1: שם לאחוז, כמו באריח */
       if (k == 'def' && typeof W.dfN == 'function') { var n = W.dfN().all; return n ? n + ' פתוחים' : 'אין פתוחים'; } } catch (e) { }
     return 'אין נתון'; }
   var ROW_IC = [[/יומן/, 'file'], [/ספק/, 'store'], [/קבלן|קומה/, 'building'], [/שלב/, 'layer'], [/ליקוי/, 'warn'], [/רשימ/, 'tick']];
   function rowIc(t) { for (var i = 0; i < ROW_IC.length; i++) if (ROW_IC[i][0].test(t)) return ROW_IC[i][1]; return 'folder'; }
-  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub, #main .rl9, #main .sfln'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|') + '#' + val(null, 'stg') + '#' + val(null, 'def') + '#' + (W.myChkN ? W.myChkN() : 0); /* 1133 (ס1-11): גם המספרים שמוצגים למעלה — אחרת הם נשארים ישנים */ }
+  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub, #main .rl9, #main .sfln, #main .n34ln'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|') + '#' + val(null, 'stg') + '#' + val(null, 'def') + '#' + (W.myChkN ? W.myChkN() : 0) + '#' + JSON.stringify(W.sfHmN ? W.sfHmN() : 0) + (W.hmLow && W.hmLow() ? 'L' : ''); /* 1133 (ס1-11): גם המספרים שמוצגים למעלה — אחרת הם נשארים ישנים */ }
 
   function build() {
     var main = D.getElementById('main'); if (!main) return;
     var hd = main.querySelector('.crhd2.ast9h');
     if (!hd || !hd.offsetParent) { D.documentElement.classList.remove('yhhome'); return; }
+    D.documentElement.classList.toggle('yhlow', !!(W.hmLow && W.hmLow())); /* נ20: תמונה נמוכה בתפקידי השטח */
     var old = D.getElementById('yhh'), sig = homeSig();
     if (old && old.dataset.sig === sig && main.contains(old) && D.getElementById('yhtt')) return;
     if (old) old.remove(); var ot = D.getElementById('yhtt'); if (ot) ot.remove();
@@ -51,20 +52,24 @@
     var my = typeof W.myDayOpen == 'function', se = typeof W.seOpen == 'function', chk = 0; try { chk = W.myChkN ? W.myChkN() : 0; } catch (e) { }
     var tabs = [].map.call(main.querySelectorAll('.colbar button'), function (b, i) { return '<button type="button" data-yc="' + i + '"' + (b.classList.contains('on') ? ' class="on" aria-current="true"' : '') + '>' + esc(txt(b)) + '</button>'; }).join('');
     /* 1133 (S1): שורת הבטיחות (sfHomeLn) למעלה, רק כשיש ליקוי פתוח */
-    var sf = main.querySelector('.sfln');
-    var h = (sf ? '<button type="button" class="yhrow yhsf' + (sf.classList.contains('r') ? ' yhinc' : '') + '" data-ysf="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>' + esc(txt(sf.querySelector('b'))) + '</strong><small>' + esc(txt(sf.querySelector('span'))) + '</small></span>' + ic('next', 'yharr') + '</button>' : '') + '<section class="yhbox yhkpi"><div' + (tStage ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tStage) + '"' : '') + '><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage, 'stg')) + '</b>' + (tStage ? '<em>לשלבי העבודה ›</em>' : '') + '</div>' +
-      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef, 'def')) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>';
+    var sf = main.querySelector('.sfln'), sN = W.sfHmN ? W.sfHmN() : null; /* נ18: ממונה ועוזר בטיחות */
+    var h = (sf ? '<button type="button" class="yhrow yhsf' + (sf.classList.contains('r') ? ' yhinc' : '') + '" data-ysf="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>' + esc(txt(sf.querySelector('b'))) + '</strong><small>' + esc(txt(sf.querySelector('span'))) + '</small></span>' + ic('next', 'yharr') + '</button>' : '') +
+      /* נ3, נ4: קומה שמחכה לחתימה, הזמנה שהגיעה */ [].map.call(main.querySelectorAll('.n34ln'), function (e, i) { return '<button type="button" class="yhrow yhsf" data-yn="' + i + '"><span class="yhbadge">' + ic(/הזמנ/.test(txt(e.querySelector('b'))) ? 'store' : 'layer') + '</span><span class="yhcopy"><strong>' + esc(txt(e.querySelector('b'))) + '</strong><small>' + esc(txt(e.querySelector('span'))) + '</small></span>' + ic('next', 'yharr') + '</button>'; }).join('') + (sN ? '<section class="yhbox yhkpi yhsfk"><div role="button" tabindex="0" data-ysf="1"><small>ליקויי בטיחות פתוחים</small><b>' + (sN.w ? 'טוען…' : sN.n || 'אין פתוחים') + '</b><em>לליקויי הבטיחות ›</em></div><div role="button" tabindex="0" data-ysf="1"><small>סכנת חיים</small><b' + (sN.h ? ' class="yhhz"' : '') + '>' + (sN.w ? 'טוען…' : sN.h || 'אין') + '</b></div></section>' : '<section class="yhbox yhkpi"><div' + (tStage ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tStage) + '"' : '') + '><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage, 'stg')) + '</b>' + (tStage ? '<em>לשלבי העבודה ›</em>' : '') + '</div>' +
+      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef, 'def')) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>');
+    var seH = se ? '<button type="button" class="yhrow yhinc" data-ye="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>אירוע באתר</strong><small>כמעט תאונה · נפגע עובד · סכנה · נזק</small></span>' + ic('next', 'yharr') + '</button>' : '';
+    if (sN) h += seH; /* נ17: אצל הבטיחות פעם אחת, למעלה */
     h += '<h2 class="yhsec">פעולות מהירות</h2>';
     if (main.querySelector('.hm4n')) h += '<button type="button" class="yhbtn yhbig yhsel" data-yp="1">' + ic('plus') + '<span>' + esc(txt(main.querySelector('.hm4n')) || 'ליקוי חדש') + '</span></button>';
     h += '<div class="yhcols">' + (my ? '<button type="button" class="yhbtn yhbig" data-ym="1">היום שלי</button>' : '') + quick.map(function (b) { return '<button type="button" class="yhbtn yhbig" data-yt="' + all.indexOf(b) + '">' + esc(txt(b.querySelector('b'))) + '</button>'; }).join('') + '</div>';
     if (tabs) h += '<div class="yhtabs" role="tablist">' + tabs + '</div>';
-    h += '<div class="yhlist">' + rows.map(function (b) { var t = txt(b.querySelector('b')), s = txt(b.querySelector('small')), x = [].map.call(b.querySelectorAll(':scope>span'), txt).filter(Boolean).join(' · '); return '<button type="button" class="yhrow" data-yt="' + all.indexOf(b) + '"><span class="yhbadge">' + ic(rowIc(t)) + '</span><span class="yhcopy"><strong>' + esc(t) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + (x ? '<em class="yhtag">' + esc(x) + '</em>' : '') + '</span>' + ic('next', 'yharr') + '</button>'; }).join('') + (se ? '<button type="button" class="yhrow yhinc" data-ye="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>אירוע באתר</strong><small>כמעט תאונה · נפגע עובד · סכנה · נזק</small></span>' + ic('next', 'yharr') + '</button>' : '') + '</div>';
+    h += '<div class="yhlist">' + rows.map(function (b) { var t = txt(b.querySelector('b')), s = txt(b.querySelector('small')), x = [].map.call(b.querySelectorAll(':scope>span'), txt).filter(Boolean).join(' · '); return '<button type="button" class="yhrow" data-yt="' + all.indexOf(b) + '"><span class="yhbadge">' + ic(rowIc(t)) + '</span><span class="yhcopy"><strong>' + esc(t) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + (x ? '<em class="yhtag">' + esc(x) + '</em>' : '') + '</span>' + ic('next', 'yharr') + '</button>'; }).join('') + (sN ? '' : seH) + '</div>';
     var box = D.createElement('div'); box.id = 'yhh'; box.dataset.sig = sig; box.innerHTML = h;
     var colw = main.querySelector('.colwrap'); if (colw) colw.parentNode.insertBefore(box, colw); else hd.parentNode.insertBefore(box, hd.nextSibling);
     box.addEventListener('click', function (e) {
-      var b = e.target.closest('button,[data-yt]'); if (!b) return;
+      var b = e.target.closest('button,[data-yt],[data-ysf]'); if (!b) return;
       if (b.dataset.ym) { W.myDayOpen(); return; }
       if (b.dataset.ysf) { W.hsGo('sfd'); return; }
+      if (b.dataset.yn != null) { var n = D.querySelectorAll('#main .n34ln')[+b.dataset.yn]; if (n) n.click(); return; }
       if (b.dataset.ye) { W.seOpen(); return; }
       if (b.dataset.yp) { var o = D.querySelector('#main .hm4n'); if (o) o.click(); return; }
       if (b.dataset.yt != null) { var t = tiles()[+b.dataset.yt]; if (t) t.click(); return; }
