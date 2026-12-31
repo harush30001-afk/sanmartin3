@@ -1,0 +1,138 @@
+/* ===== ערכת תצוגה YH · מזג אוויר / כהה / בהיר (theme.html בלבד) =====
+   שכבת מראה בלבד מעל האפליקציה האמיתית: אותו DOM, אותם כפתורים, אותה לוגיקה.
+   הכל תחת html.lux:not(#lxz):not(#lxy):not(#lxx) — בלי הקובץ הזה (index.html) שום דבר כאן לא פועל.
+   מבנה: (1) צבעי בסיס לכל ערכה  (2) בית: שמיים + בניינים, ברכה על רצועת הקרקע  (3) כהה = היפוך צבעים לכל מה שמתחת לכותרת, תמונות/הדמיות חוזרות לצבעים האמיתיים */
+
+/* ---------- (1) צבעי בסיס ---------- */
+html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-acc:#2F6B4F;--lx-acci:#fff;--lx-bg:#eef0f2;--lx-ink:#1E262E;--lx-mu:#4F5864;--lx-card:#fff;--lx-bd:rgba(36,46,60,.14)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light{--lx-acc:#2E4057;--lx-acci:#fbf7ee;--lx-bg:#F4EFE4;--lx-ink:#26221c;--lx-mu:#5d5444;--lx-card:#fffdf8;--lx-bd:rgba(150,124,80,.30)}
+/* כהה: הצבעים כאן הם "לפני היפוך" — המסנן הופך אותם לרקע כהה חם, טקסט שמנת וזהב */
+/* כהה (יהב 2.12): צבעים אמיתיים מהסקיצה שאושרה — פחם #0B0B0E, שמנת #ece6d8, זהב #c9b07a */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-acc:#c9b07a;--lx-acci:#1c160c;--lx-bg:#0B0B0E;--lx-ink:#ece6d8;--lx-mu:#b0a796;--lx-card:#1b1a17;--lx-bd:rgba(191,164,108,.24);--lx-real-bg:#0B0B0E}
+
+html.lux:not(#lxz):not(#lxy):not(#lxx).th879,html.lux:not(#lxz):not(#lxy):not(#lxx)[data-theme]{--tx:var(--lx-ink)!important;--mu:var(--lx-mu)!important;--bd:var(--lx-bd)!important;--line:var(--lx-bd)!important;--lb:var(--lx-bd)!important;--card:var(--lx-card)!important;--p:var(--lx-acc)!important;--a:var(--lx-acc)!important;
+ --t9i:var(--lx-ink);--t9m:var(--lx-mu);background:var(--lx-bg)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light.th879{--t9g2:rgba(255,253,248,.92);--t9g3:#fffdf8;--t9i2:#4a4337}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark.th879{--t9g2:rgba(27,26,23,.94);--t9g3:#1d1c1a;--t9i2:#d6cdbb;--lbg:rgba(201,176,122,.07);background:#0B0B0E!important;color-scheme:dark;
+ --t9e0:inset 0 0 0 .75px rgba(191,164,108,.22),0 2px 6px -3px rgba(0,0,0,.6);--t9e1:inset 0 0 0 .75px rgba(191,164,108,.2),0 10px 26px -14px rgba(0,0,0,.7);
+ --t9e2:inset 0 1px 0 rgba(255,244,222,.05),inset 0 0 0 .75px rgba(191,164,108,.2),0 8px 18px -8px rgba(0,0,0,.7);--t9e3:inset 0 1px 0 rgba(255,244,222,.06),inset 0 0 0 .75px rgba(191,164,108,.26),0 12px 24px -10px rgba(0,0,0,.75);
+ --t9pr:inset 0 2px 6px rgba(0,0,0,.6),inset 0 0 0 .75px rgba(191,164,108,.3)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body{color:var(--lx-ink)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark ::placeholder{color:#8f8676!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body{background:transparent}
+/* השמיים הישנים של כותרת הבית — מוחלפים בשמיים החדשים (#luxh) */
+html.lux:not(#lxz):not(#lxy):not(#lxx) #th9bg{display:none!important}
+
+/* ---------- (2) בית: שמיים + בניינים ---------- */
+#luxh{position:absolute;top:0;left:0;right:0;height:var(--lx-h,420px);z-index:-1;pointer-events:none;display:none;overflow:hidden;contain:strict;transform:translateZ(0)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home #luxh{display:block}
+#luxh .lxsky{position:absolute;inset:0}
+#luxh .lxcars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#luxh .lxfade{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--lx-f0,300px),color-mix(in srgb,var(--lx-fade) 35%,transparent) calc(var(--lx-f0,300px) + 12px),color-mix(in srgb,var(--lx-fade) 78%,transparent) calc(var(--lx-f0,300px) + 24px),var(--lx-fade) calc(var(--lx-f0,300px) + 36px))}
+#luxh .lxtop{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 70px);background:linear-gradient(180deg,rgba(6,10,18,.26),rgba(6,10,18,0))}
+html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-fade:var(--lx-bg)}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-fade:var(--lx-real-bg)}
+/* דמות העוזר (ציור בלבד; הנגיעה נשארת על הכפתור האמיתי #ast9lg) */
+#luxh .lxch{position:absolute;width:56px;height:56px;left:0;top:0}
+#luxh .lxch .lxsv{width:56px;height:56px;display:block;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28));transform-origin:50% 90%}
+#luxh .lxch .lx3d{position:relative;width:56px;height:56px}
+#luxh .lxch .lx3d img,#luxh .lxch .lx3d svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#luxh .lxch .lxey,#luxh .lxch .lxmo{transform-box:fill-box;transform-origin:50% 50%}
+#luxh .lxch .lxring{position:absolute;inset:2px;border-radius:50%;border:2px solid rgba(255,255,255,.85);opacity:0;pointer-events:none}
+#luxh .lxch[data-c="1"] .lxring{border-color:#ffffff}
+#luxh .lxch[data-c="2"] .lxring{border-color:#3aa36c}
+#luxh .lxch[data-c="3"] .lxring{border-color:#7cf5c9}
+#luxh .lxch[data-c="4"] .lxring{border-color:#2a7a52}
+#luxh .lxch[data-c="5"] .lxring{border-color:#5fe8b0}
+#luxh .lxch .lxsw{transform-origin:50px 50px;animation:lxsw 14s linear infinite}
+@keyframes lxsw{to{transform:rotate(360deg)}}
+
+/* כותרת הבית: הברכה, התאריך ומזג האוויר יושבים על רצועת הקרקע — תמיד מתחת לבסיס הבניינים (החישוב ב-lux.js) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h{display:flex!important;flex-flow:row wrap;justify-content:center;align-items:center;row-gap:0;column-gap:8px;
+ padding:var(--lx-pt,300px) 2px 6px!important;margin:0!important;min-height:0!important;background:none!important;position:relative;text-align:center}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child{display:contents!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>div:first-child>:not(.wxline):not(h2):not(.crsub){order:5;flex:0 0 100%;grid-column:1/-1!important;grid-row:4}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h h2{order:1;flex:0 0 100%;grid-column:1/-1!important;grid-row:1!important;margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.2px;color:var(--lx-gink)!important;-webkit-text-fill-color:var(--lx-gink);text-shadow:var(--lx-gsh);text-align:center;max-width:100%}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .crsub{order:2;flex:0 0 100%;grid-column:1/-1!important;grid-row:2!important;margin:0!important;padding:5px 0 3px!important;font-size:14.5px;font-weight:600;color:var(--lx-gmu)!important;-webkit-text-fill-color:var(--lx-gmu);opacity:1!important;text-shadow:var(--lx-gsh2);text-align:center;min-height:30px;box-sizing:border-box}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline{order:3;flex:0 1 auto;position:static!important;grid-column:2!important;grid-row:3!important;align-self:center!important;width:auto;margin:0;padding:0 2px;border:0;min-height:36px;justify-content:center;color:var(--lx-gmu)!important;font-size:12.5px;text-shadow:var(--lx-gsh2);background:none!important;box-shadow:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline b{color:var(--lx-gink)!important;font-size:13px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline .wxn{display:inline!important;color:var(--lx-gink)!important;opacity:1}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .wxline .wxi{display:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9lc{display:contents!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9lc>y-l,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>y-l{display:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9{order:4;flex:0 0 auto;grid-column:3!important;grid-row:3!important;position:static!important;transform:none!important;left:auto!important;top:auto!important;min-height:40px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9 i{background:var(--lx-pill)!important;color:var(--lx-pilli)!important;border:1px solid var(--lx-pillb)!important;font:700 12px Heebo,system-ui,sans-serif;padding:4px 10px;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .al9 b{color:var(--lx-pilln)!important}
+/* תוספות שתפקידים מסוימים מוסיפים לכותרת (שורת תפקיד וכו') — שורה מלאה, ממורכזת */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h>:not(div:first-child):not(.ast9lc):not(y-l){order:6;flex:0 0 100%;grid-column:1/-1!important;grid-row:5}
+/* כפתור העוזר האמיתי: נשאר במקומו בעץ, עובר לפינה העליונה מעל השמיים; הציור — הכדור ב-#luxh */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg{position:absolute!important;top:var(--lx-ctop,14px);left:58px;right:auto;width:56px!important;height:56px!important;margin:0!important;z-index:3;background:none!important;box-shadow:none!important;border:0!important}
+/* הלוגו הישן (כולל הצד "AI העוזר האישי" שמתהפך בהחזקה) — לעולם לא נראה; רק הדמות החדשה */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg .ast9in,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg .ast9in *{visibility:hidden!important;opacity:0!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg::before,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h #ast9lg::after{opacity:0!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h .ast9cap{position:absolute!important;top:calc(var(--lx-ctop,14px) + 62px);left:60px;right:auto}
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.ast9v).lux-home body #main .crhd2.ast9h #ast9lg .aring{opacity:0!important}
+/* גלגל ההגדרות: הכי שמאלה; העוזר מימינו (יהב 2.12 ערב) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .top{right:auto!important;left:10px!important;top:calc(var(--lx-ctopv,14px) + 6px)!important;width:44px;height:44px}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .gearb{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff!important;opacity:1!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home header .gearb svg{width:24px;height:24px}
+
+/* מחוץ לבית: הגלגל על רקע הדף (לא על שמיים) */
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body header .top .gearb{background:var(--lx-card)!important;border:1px solid var(--lx-bd)!important;color:var(--lx-ink)!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body header .top .gearb *{color:var(--lx-ink)!important;-webkit-text-fill-color:var(--lx-ink)!important;filter:none!important}
+
+/* מחוץ לבית: הכותרת הדביקה (גלגל + "בית › ...") מקבלת רקע של הדף — אחרת בגלילה הכותרת הגדולה עוברת מתחתיה ונראית כפולה (יהב 2.12, יומן עבודה) */
+html.lux:not(#lxz):not(#lxy):not(#lxx):not(.lux-home) body>header{background:var(--lx-bg)!important;box-shadow:0 1px 0 var(--lx-bd)}
+
+/* צבעי הברכה על רצועת הקרקע */
+html.lux:not(#lxz):not(#lxy):not(#lxx){--lx-gink:#1E262E;--lx-gmu:#3d4650;--lx-gsh:0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(238,240,242,.9);--lx-gsh2:0 0 10px rgba(238,240,242,.95);--lx-pill:rgba(255,255,255,.78);--lx-pilli:#1E262E;--lx-pillb:rgba(47,107,79,.55);--lx-pilln:#2F6B4F}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light{--lx-gink:#1f1b15;--lx-gmu:#4d463a;--lx-gsh:0 1px 0 rgba(255,255,255,.5),0 0 14px rgba(244,239,228,.95);--lx-gsh2:0 0 10px rgba(244,239,228,.95);--lx-pill:rgba(251,248,241,.85);--lx-pilli:#2a2620;--lx-pillb:#a68b55;--lx-pilln:#7a5a1c}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark{--lx-gink:#fbf7ee;--lx-gmu:#d9d1c1;--lx-gsh:0 2px 12px rgba(0,0,0,.75);--lx-gsh2:0 1px 8px rgba(0,0,0,.8);--lx-pill:rgba(20,20,20,.6);--lx-pilli:#f3ead6;--lx-pillb:rgba(201,176,122,.75);--lx-pilln:#dccda6}
+
+/* בית מתחת לשמיים: לשוניות התפקיד וכפתור "ליקוי חדש" על רקע הדף (לא על השמיים) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home #main .colwrap{margin-top:4px}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar{background:var(--lx-card)!important;border:1px solid var(--lx-bd)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar button{-webkit-text-fill-color:var(--lx-mu)!important;color:var(--lx-mu)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar button.on{background:var(--lx-acc)!important;color:var(--lx-acci)!important;-webkit-text-fill-color:var(--lx-acci)!important;box-shadow:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .colbar button.on *{color:var(--lx-acci)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main .btn.pr.hm4n{background:var(--lx-acc)!important;color:var(--lx-acci)!important;-webkit-text-fill-color:var(--lx-acci)!important;text-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 6px 16px -6px rgba(20,24,30,.35)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light body #main .btn.pr.hm4n{background:linear-gradient(180deg,#3d5574,#2E4057)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main .btn.pr.hm4n::before{color:var(--lx-acc)!important;-webkit-text-fill-color:var(--lx-acc)!important;background:var(--lx-acci)!important;border-color:var(--lx-acci)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .hmt,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .crt3,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .crb,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .hmsum{border-color:rgba(168,140,90,.32)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) .hmt small{color:var(--lx-acc)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-light .hmt small{color:#2E4057!important}
+
+/* ---------- (3) כהה: בלי מסננים — הכל בצבעים אמיתיים (משתנים כאן, ומה שצבעו קבוע בקוד — lux.js darkProcess) ---------- */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #main .btn.pr.hm4n{background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),linear-gradient(180deg,#b7a070,#977f52)!important;color:#1c160c!important;-webkit-text-fill-color:#1c160c!important;box-shadow:inset 0 1px 0 rgba(255,250,235,.35),0 8px 18px -6px rgba(0,0,0,.6)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #main .btn.pr.hm4n::before{background:#1c160c!important;color:#dccda6!important;-webkit-text-fill-color:#dccda6!important;border-color:#1c160c!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .colbar{background:#121113!important;border:1px solid rgba(191,164,108,.18)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .colbar button{-webkit-text-fill-color:#b0a796!important;color:#b0a796!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .colbar button.on{background:linear-gradient(150deg,#1f1e1c,#141315)!important;color:#c9b07a!important;-webkit-text-fill-color:#c9b07a!important;box-shadow:inset 0 0 0 .75px rgba(191,164,108,.6),0 4px 10px rgba(0,0,0,.5)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .colbar button.on *{color:#c9b07a!important;-webkit-text-fill-color:#c9b07a!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .hmt,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .crt3,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .crb{background:linear-gradient(150deg,#1d1c1a,#121113 60%,#0f0e10)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .hmt small{color:#c9b07a!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark .nav{background:rgba(18,17,19,.96)!important;box-shadow:0 -6px 24px rgba(0,0,0,.5),inset 0 0 0 .75px rgba(191,164,108,.2)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #sh.sh{background:rgba(5,5,7,.55)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #sh #shc,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body #shc .hd{background:#141315!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#qdm,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#dz{background:rgba(5,5,7,.6)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#qdm .qdbx,html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>#dz .dzin{background:#141315!important}
+/* כותרת לשונית (למשל "בעלים") שאינה כותרת הבית: באפליקציה היא לבנה (נכתבה לרקע תמונה) — כאן על רקע הדף, בצבע הדיו של הערכה */
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main .crhd2:not(.ast9h) h2{color:var(--lx-ink)!important;-webkit-text-fill-color:var(--lx-ink)!important;text-shadow:none!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main .crhd2:not(.ast9h) .crsub{color:var(--lx-mu)!important;-webkit-text-fill-color:var(--lx-mu)!important;text-shadow:none!important;opacity:1!important}
+/* שורת זכויות בתחתית ו"N קומות" בבחירת בניין — קריאים */
+html.lux:not(#lxz):not(#lxy):not(#lxx) body .brand small{opacity:1!important;color:var(--lx-mu)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx) body #main [onclick^="BLD="] small{color:var(--lx-mu)!important;-webkit-text-fill-color:var(--lx-mu)!important;opacity:1!important}
+/* הודעה קופצת (toast) בכהה: כרטיס פחם, טקסט שמנת, ✕ אפור-חם (גם כשהיא נוצרת לפני שהמיפוי רץ) */
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>div[data-tst]{background:rgba(27,26,23,.96)!important;border-color:rgba(191,164,108,.3)!important;color:#ece6d8!important;-webkit-text-fill-color:#ece6d8!important;box-shadow:inset 0 1px 0 rgba(255,244,222,.05),0 10px 26px -10px rgba(0,0,0,.7)!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>div[data-tst] :not(.tstx){color:#ece6d8!important;-webkit-text-fill-color:#ece6d8!important}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-dark body>div[data-tst] .tstx{background:rgba(255,244,222,.07)!important;color:#b0a796!important;-webkit-text-fill-color:#b0a796!important}
+#luxwxb{position:fixed;right:10px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:calc(100% - 140px)}
+#luxwxb button{font:700 13.5px Heebo,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:rgba(20,24,30,.42);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#luxwxb .lxwxl{display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px;background:rgba(14,18,24,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:8px;border-radius:18px;max-width:300px}
+#luxwxb .lxwxl b{flex:0 0 100%;color:#fff;font:700 12px Heebo,sans-serif;opacity:.85;text-align:right;margin-top:2px}
+#luxwxb .lxwxl button.on{background:#fff;color:#1E262E;border-color:#fff}
+#luxwxb.open .lxwxl{display:flex}
+#luxwxb .lxwxl button.on{background:#fff;color:#1E262E;border-color:#fff}
+html.lux:not(#lxz):not(#lxy):not(#lxx).lux-home body #main .crhd2.ast9h{margin-bottom:10px!important}
+@media (prefers-reduced-motion:reduce){#luxh .lxch *{animation:none!important}}
