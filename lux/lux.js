@@ -59,24 +59,26 @@
     if (eng || !W.LUXWX) return;
     var P = project();
     eng = W.LUXWX.mount(hero.querySelector('.lxsky'), {
-      building: ASSET + 'bld.webp?v=2', buildingMask: ASSET + 'mask.webp?v=2', trees: ASSET + 'trees.webp?v=2',
+      /* 1133 (מהירות): בערכת הגימור (yhs + yhphoto) הבניינים, העצים והמכוניות של המנוע מוסתרים — לא מורידים אותם (≈780KB). ?skin=0 / hero=live — כרגיל */
+      building: PH() ? null : ASSET + 'bld.webp?v=2', buildingMask: PH() ? null : ASSET + 'mask.webp?v=2', trees: PH() ? null : ASSET + 'trees.webp?v=2',
       frame: { horizon: HORIZON, base: BASE, edge: [.02, .98, .62, .62], focusX: FOCUSX, scale: 1, fitWidth: false, horizonAt: .6 },
       lat: P.lat, lon: P.lon, tz: P.tz, state: 'auto', lang: 'he', maxDpr: 2, cloudSpeed: 1.4, lights: LTV() > 0
     });
     W.__lux = W.__lux || {}; W.__lux.eng = eng; eng.setLights(LTV()); throttle(); trafficInit();
-    syncWeather(); setInterval(syncWeather, 60000); setInterval(adapt, 2500);
+    syncWeather(); setInterval(syncWeather, 60000); var wx0 = wxData(); setInterval(function () { var w = wxData(); if (w !== wx0) { wx0 = w; syncWeather(); } }, 1000);   /* 1133: נתון חדש — מיד, לא אחרי עד דקה */ setInterval(adapt, 2500);
   }
+  function PH() { return H.classList.contains('yhs') && H.classList.contains('yhphoto'); }
   var wxSig = '';
   function syncWeather() {
     if (!eng) return;
     if (typeof TMV !== 'undefined' && (TMV !== 'now' || WX2V !== 'auto')) return;   /* יהב: מצב שנבחר בלחצנים לא נדרס כל דקה ע"י מזג האוויר האמיתי */
     var P = project(); eng.setLocation(P.lat, P.lon, P.tz);
-    var w = wxData(), c = w && w.current;
+    var w = wxData(), J = w && (w.j || w), c = J && J.current;   /* 1133: WX של האפליקציה = {t, j, p} — הנתונים בתוך j. קודם נקרא w.current (תמיד ריק) והשמיים נשארו "בהיר" גם בגשם */
     if (c && c.weather_code != null) {
       var sig = c.weather_code + '|' + c.precipitation + '|' + c.wind_speed_10m + '|' + (w.t || '');
-      /* 1087 (יהב 7.12): יורד גשם עכשיו (משקעים בפועל) — גשם גם כשהקוד אומר רק "מעונן" */ var wc = +c.weather_code; if (+c.precipitation > 0.1 && wc < 51) wc = 61;
-      if (sig !== wxSig) { wxSig = sig; eng.setWeatherCode(wc, { wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0 }); }
-      try { if (w.daily && w.daily.sunrise) eng.setSunTimes(w.daily.sunrise[0], w.daily.sunset[0]); } catch (e) { }
+      /* 1087 (יהב 7.12): יורד גשם עכשיו (משקעים בפועל) — גשם גם כשהקוד אומר רק "מעונן" */ var wc = +c.weather_code; if (+c.precipitation > 0.1 && wc < 51) wc = 61; else if (wc === 1 && +c.is_day) wc = 2;   /* 1133: 1 ביום = "מעונן חלקית" בכותרת (wxKind) — גם בשמיים */
+      if (sig !== wxSig) { wxSig = sig; eng.setWeatherCode(wc, { wind: +c.wind_speed_10m || 0, gusts: +c.wind_gusts_10m || 0 }); }
+      try { if (J.daily && J.daily.sunrise) eng.setSunTimes(J.daily.sunrise[0], J.daily.sunset[0]); } catch (e) { }
     }
   }
   /* איכות מסתגלת: המנוע יורד ל-75% כשהקצב נמוך; אם עדיין נמוך — רזולוציה 1x ועננים קלים, ואז 30 ו-20 פריימים בשנייה */
@@ -148,7 +150,7 @@
   var TR = null;
   function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function trafficInit() {
-    if (TR || !hero) return; var cv = hero.querySelector('.lxcars'); if (!cv || !cv.getContext) return;
+    if (TR || !hero || PH()) return; var cv = hero.querySelector('.lxcars'); if (!cv || !cv.getContext) return;
     TR = { cv: cv, ctx: cv.getContext('2d'), img: new Image(), meta: null, cars: [], last: 0, off: D.createElement('canvas') };
     TR.img.src = ASSET + 'cars.webp?v=2';
     try { fetch(ASSET + 'cars.json?v=2').then(function (r) { return r.json(); }).then(function (m) { TR.meta = m; trSetup(); trLoop(); }).catch(function () { }); } catch (e) { }

@@ -22,7 +22,7 @@
     return 'אין נתון'; }
   var ROW_IC = [[/יומן/, 'file'], [/ספק/, 'store'], [/קבלן|קומה/, 'building'], [/שלב/, 'layer'], [/ליקוי/, 'warn'], [/רשימ/, 'tick']];
   function rowIc(t) { for (var i = 0; i < ROW_IC.length; i++) if (ROW_IC[i][0].test(t)) return ROW_IC[i][1]; return 'folder'; }
-  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub, #main .sfln'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|') + '#' + val(null, 'stg') + '#' + val(null, 'def') + '#' + (W.myChkN ? W.myChkN() : 0); /* 1133 (ס1-11): גם המספרים שמוצגים למעלה — אחרת הם נשארים ישנים */ }
+  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub, #main .rl9, #main .sfln'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|') + '#' + val(null, 'stg') + '#' + val(null, 'def') + '#' + (W.myChkN ? W.myChkN() : 0); /* 1133 (ס1-11): גם המספרים שמוצגים למעלה — אחרת הם נשארים ישנים */ }
 
   function build() {
     var main = D.getElementById('main'); if (!main) return;
@@ -39,6 +39,7 @@
     var small = [parts[0], (parts[1] || '').split(',').slice(1).join(',').trim()].filter(Boolean).join(' · ');
     /* 1108 (יהב 9.12, סקיצה 1077 "דף הבית מאושר"): מתחת לשם — היום והתאריך ("רביעי · 9 בדצמבר") */
     try { var dn = new Date(); small = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][dn.getDay()] + ' · ' + dn.getDate() + ' ב' + ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'][dn.getMonth()]; } catch (e) { }
+    var role = txt(hd.querySelector('.rl9')); if (role) small += ' · ' + role; /* שיפור 80: איזה תפקיד אתה */
     var tt = D.createElement('div'); tt.id = 'yhtt';
     tt.innerHTML = '<span class="yhbrand">YH</span><div class="yhst" role="button" tabindex="0" onclick="var c=this.closest(\'.crhd2\').querySelector(\'.crsub\');c&&c.click()"><h1>' + esc(proj) + '</h1><small>' + esc(small) + '</small></div>'; /* 1084 (יהב 7.12 "מאושר"): שם הפרויקט קודם, האותיות הקטנות מתחתיו */
     hd.appendChild(tt);
