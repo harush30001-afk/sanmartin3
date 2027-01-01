@@ -182,7 +182,7 @@ function dg(c){return !!c&&c[3]>.5&&c[1]>c[0]*1.2&&c[1]>=c[2]*.95&&c[1]<175&&c[0
 function dgl(c){return !!c&&c[3]>.4&&c[1]>c[0]*1.3&&c[1]>=c[2]*.95&&c[1]<135}
 function bgc(cs){var c=rgb(cs.backgroundColor);if((!c||c[3]<.5)&&cs.backgroundImage&&cs.backgroundImage!='none'&&cs.backgroundImage.indexOf('url(')<0){var k=cs.backgroundImage.indexOf('rgb');if(k>=0)c=rgb(cs.backgroundImage.slice(k))}return c}
 function bei(c){var t=c&&c[0]+c[1]+c[2];return !!c&&c[3]>.5&&c[0]>=c[2]+3&&c[0]>=c[1]-1&&t>600&&t<759&&c[0]-c[2]<=45}
-function one(b){if(b.closest(SELC))return;var y=SNDR.test(b.textContent||"");if(b.classList.contains("t9snd")!=y)b.classList.toggle("t9snd",y);if(y){b.classList.remove("t9pri","t9sec");return}
+function one(b){if(b.closest(SELC))return;var y=SNDR.test(b.textContent||"");if(b.classList.contains("t9snd")!=y){b.classList.toggle("t9snd",y);/* 1137: תיקון הניגודיות (crFix) רץ על הרקע הקודם והשאיר כתב אפור כהה על הירוק החדש */if(b.dataset.crf!=null){b.style.removeProperty("color");if(b.dataset.crf)b.style.setProperty("color",b.dataset.crf);delete b.dataset.crf}}if(y){b.classList.remove("t9pri","t9sec");return}
  if(b.classList.contains("t9pri")||b.classList.contains("t9sec")||b.classList.contains("t9on"))return;var cs=getComputedStyle(b),bg=bgc(cs);
  if(b.matches(SELQ)){if(dg(bg))b.classList.add("t9on");return}
  if(dg(bg))b.classList.add("t9pri");

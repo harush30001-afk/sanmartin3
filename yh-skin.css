@@ -430,6 +430,8 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi em{di
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhkpi .yhchk{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#5a1f22;color:#ffb0b3;font-size:13px;font-weight:800;vertical-align:middle;margin-inline-start:4px}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhinc .yhbadge{background:#5a1f22!important;color:#ffb0b3!important;border-color:#a33!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhinc .yhbadge b{font-size:20px}
+/* 1137 (צילומי אייפון): ה"!" קיבל את צבע הטקסט הכללי של שורות הבית (כהה על אדום כהה). עכשיו הצבע של הסמל עצמו */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhrow .yhbadge b{color:inherit!important}
 /* B10 (טופי 18.12): במסך רחב (1000px ומעלה) שכבת yhs מתחה את התפריט התחתון על כל המסך (left/right/bottom:0 + top:0 מהפריסה הרחבה) והסתירה את התוכן — מסך שחור עם ניווט בלבד. כאן מחזירים את התפריט לעמודת הצד שהפריסה הרחבה מגדירה (--sbw). במובייל — בלי שינוי */
 @media (min-width:1000px){html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .nav{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:var(--sbw)!important;border-top:0!important}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) #main{max-width:min(820px,calc(100vw - 2 * var(--sbw) - 32px))!important}}
 /* 1133 (S1, S2): שורת הבטיחות בבית, וסימון פגיעה קשה / חמור / חומרה שהורדה */
@@ -443,3 +445,33 @@ html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhhome #main .sfl
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome.yhlow body #main #yhh{margin-top:-60px!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome.yhlow body #luxh{height:calc(var(--lx-h,420px) - 60px)!important}
 html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhhz{color:#ff9ea2!important}
+/* 1137: בערכה הבהירה תחתית תמונת הבניינים נמסה לצבע של הדף, לא לאפור אחר (פס בהיר מעל הכרטיס) */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome:not(.yhd) #luxh .lxfade{background:linear-gradient(180deg,rgba(0,0,0,0) calc(100% - 26px),var(--yh-bg) 100%)!important}
+/* 1137 (יהב 31.12, bait_3112): הדמיות בכרטיס המספרים, ותיקיות ליקויים בכפתור אחד */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsim{min-height:44px}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsim[data-ysm]{cursor:pointer}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsim b{display:flex;align-items:center;gap:8px}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsim .yi{width:22px;height:22px;flex:none}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhsim b.yhno{font-size:14px;font-weight:700;line-height:1.35}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtk{gap:10px;flex-wrap:wrap}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtk .yi{width:22px;height:22px;color:inherit}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtk :is(strong,b){font-weight:750;font-size:14.5px}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhtk span{font-size:14.5px;font-weight:500;opacity:.82}
+/* 1137 (יהב 31.12, owner_a.png): בית הבעלים. מה שהיה בבית מוסתר עד "עוד" (html.yhowall), לא נמחק */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome.yhow:not(.yhowall) #main .crw>:not(.crhd2.ast9h):not(#yhh):not(.brand){display:none!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome.yhow.yhlow body #main #yhh{margin-top:-168px!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome.yhow.yhlow body #luxh{height:calc(var(--lx-h,420px) - 168px)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowst{display:flex;align-items:center;gap:12px;padding:12px 14px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowst strong{display:block;font-size:17px;font-weight:800;color:var(--yh-ink,var(--yi))}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowst small{display:block;font-size:13px;color:var(--ym)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhodt{width:14px;height:14px;border-radius:50%;flex:none;background:#8b8f96!important;border:0!important;box-shadow:none!important;padding:0!important}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhodt.g{background:#1f8a50!important}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhodt.y{background:#d08a1d!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhow #yhh .yhsec{margin:2px 0 -4px;font-size:17px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhow2{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px;padding:9px 12px;text-align:start}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhow2 strong{font-size:15.5px;font-weight:750}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhow2 small{font-size:12.5px;font-weight:500;color:var(--ym)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin #yhh .yhow2.yhp{border-color:var(--yh-accent)!important}
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowr{min-height:48px}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowr strong{font-size:15.5px}html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh .yhowr i{font-style:normal;color:var(--ym);font-size:18px}
+/* "עוד" פתוח: הכלים כבר ברשימה למעלה. נשארים החיפוש והכרטיסים (מהרשימות, הגיע הזמן, הזמנות) */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6).yhfin.yhhome.yhowall #main .crw>:is(.crsec,.btn.pr,.crhd2:not(.ast9h)){display:none!important}
+
+/* 1138 (0168, 31.12): מצב השמירה בבית. "מנותק", "ממתין", "לא נשמר" ישבו מחוץ למסך משמאל. עכשיו מתחת לגלגל, אותו רכיב ואותם צבעים */
+html.th879.th879h:not(#t9z) body header .top{overflow:visible!important}
+html.th879.th879h:not(#t9z) body header .top #st.bdg:not(.st9ok){position:absolute!important;left:0!important;right:auto!important;top:76px!important;margin:0!important;z-index:7}
+
+/* 1138 (טופי 31.12, באג 4): הכותרת גבוהה מהתמונה ובלעה נגיעות בכרטיס הראשון בבית. הכרטיסים נגיעים, והמראה לא משתנה */
+html.yhs:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) #yhh{position:relative}

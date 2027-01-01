@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>מערכת ניהול פרויקטים YH</title><meta name="description" content="ליקויים לטיפול · לחץ לפתיחה"><meta property="og:title" content="מערכת ניהול פרויקטים YH"><meta property="og:description" content="ליקויים לטיפול · לחץ לפתיחה"><meta property="og:image" content="https://harush30001-afk.github.io/sanmartin3/app-512.png"><meta property="og:type" content="website"><link rel="apple-touch-icon" href="app-180.png"><link rel="icon" type="image/png" href="app-180.png">
-<!-- v: d 1137 -->
+<!-- v: d 1138 -->
 <style>
 #ld{position:fixed;inset:0;z-index:50;background:#15171b;display:flex;align-items:center;justify-content:center;transition:opacity .35s}#ld.out{opacity:0;pointer-events:none}
 
@@ -758,8 +758,19 @@ return; if (f.lastModified && Date.now() - f.lastModified > 15 * 60000) { /* 739
 inp.value = "";
 dlgMsg("\u05E6\u05DC\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5 \u05D1\u05DE\u05E6\u05DC\u05DE\u05D4 \u2014 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D9\u05E9\u05E0\u05D4 \u05DE\u05D4\u05D2\u05DC\u05E8\u05D9\u05D4 \u05DC\u05D0 \u05E0\u05E7\u05DC\u05D8\u05EA.");
 return;
-} DFPH[i] = f; dfPhS(i); }
-function dfPhS(i) { const f = DFPH[i], g = $("dfgo" + i); if (g) { /* 858 (יהב): "טופל" כבוי עד שמצלמים */
+} if (DFBZ[i]) { inp.value = ""; return; } DFPH[i] = f; dfPhS(i); }
+const DFBZ={};
+const DFLT={};
+const DFKN={};
+const DFFT=20000;
+const dfOp=i => !!(DFLT[i] && DFLT[i].op && !DFBZ[i]);
+const dfSm=(i, f, n) => { const L = DFLT[i]; return dfOp(i) && !!DFSN[i] && L.st == "d" && !L.bad && f === L.f && n === L.n; };
+const dfOpG=i => { const e = $("dfn" + i), g = $("dfgo" + i); if (!dfOp(i) || !DFSN[i] || !DFPH[i] || !e) return; if (!dfSm(i, DFPH[i], e.value.trim())) dfPhS(i); else if (g) { g.disabled = true; g.style.opacity = ".45"; } };
+function dfLk(i, o) { const go = $("dfgo" + i), cd = $("dfc" + i) || (go && go.parentElement), T = DFL[DFLG] || DFL.he; o.cd = cd; o.bk = () => { }; if (!cd) return;
+const g = o.st == "d" ? go : null, q = s => cd.querySelector(s), bT = [...((o.st == "d" ? q(".dfgo") : o.st == "q" ? q(".dfpb") || q('button[onclick^="dfRep"]') : q(".dfmv")) || q(".stgbig") || cd).childNodes].find(x => x.nodeType == 3 && x.nodeValue.trim()), b0 = bT ? bT.nodeValue : "", e = $("dfn" + i), F = [...cd.querySelectorAll("input[type=file]")];
+if (g) g.disabled = true; cd.style.opacity = ".55"; cd.style.pointerEvents = "none"; if (bT) bT.nodeValue = T.snd || DFL.he.snd; if (e) e.readOnly = true; F.forEach(x => { x.disabled = true; });
+o.bk = () => { if (g) g.disabled = false; cd.style.opacity = ""; cd.style.pointerEvents = ""; if (bT) bT.nodeValue = b0; if (e) e.readOnly = false; F.forEach(x => { x.disabled = false; }); }; }
+function dfPhS(i) { const f = DFPH[i], g = $("dfgo" + i); if (g && !(DFBZ[i] && DFBZ[i].st == "d")) { /* 858 (יהב): "טופל" כבוי עד שמצלמים */
 g.disabled = false;
 g.style.opacity = "";
 } const v = $("dfpv" + i); if (v) {
@@ -772,13 +783,14 @@ catch (e) { }
 const DFNT={};
 const DFSN={};
 let DFDT="";
-function dfDrS() { document.querySelectorAll("#sgp input[id^=dfn]").forEach(e => { const i = e.id.slice(3); if (e.id == "dfnm" || DFSN[i]) return; if (e.value) DFNT[i] = e.value; else delete DFNT[i]; }); }
-function dfDrR() { for (const i in DFNT) { const e = $("dfn" + i); if (e && !e.value && !DFSN[i]) { e.value = DFNT[i]; dfLen(e); } } for (const i in DFPH) if (!DFSN[i]) dfPhS(i); }
+function dfDrS() { document.querySelectorAll("#sgp input[id^=dfn]").forEach(e => { const i = e.id.slice(3); if (e.id == "dfnm" || DFSN[i] && !dfOp(i)) return; if (e.value) DFNT[i] = e.value; else delete DFNT[i]; }); }
+function dfDrR() { for (const i in DFNT) { const e = $("dfn" + i); if (e && !e.value && (!DFSN[i] || dfOp(i))) { e.value = DFNT[i]; dfLen(e); } } for (const i in DFPH) if (!DFSN[i]) dfPhS(i); else dfOpG(i); for (const i in DFBZ) { const c = $("dfc" + i) || ($("dfgo" + i) || {}).parentElement; if (c && c !== DFBZ[i].cd) dfLk(i, DFBZ[i]); } }
 function dfDrX(i, f) { delete DFSN[i]; delete DFNT[i]; const e = $("dfn" + i); if (e) e.value = ""; if (DFPH[i] === f) delete DFPH[i]; }
 const DFPB={ he: ["\u05D9\u05E9 \u05D1\u05E2\u05D9\u05D4 \u00B7 \u05E6\u05DC\u05DD", "\u05DE\u05D4 \u05D4\u05D1\u05E2\u05D9\u05D4?", "\u05D1\u05D7\u05E8 \u05E9\u05E4\u05D4", "הבעיה דווחה"], en: ["Problem \u00B7 photo", "What is the problem?", "Choose language", "Problem reported"], ar: ["\u062A\u0648\u062C\u062F \u0645\u0634\u0643\u0644\u0629 \u00B7 \u0635\u0648\u0651\u0631", "\u0645\u0627 \u0647\u064A \u0627\u0644\u0645\u0634\u0643\u0644\u0629\u061F", "\u0627\u062E\u062A\u0631 \u0627\u0644\u0644\u063A\u0629", "تم الإبلاغ عن المشكلة"], ru: ["\u041F\u0440\u043E\u0431\u043B\u0435\u043C\u0430 \u00B7 \u0444\u043E\u0442\u043E", "\u0412 \u0447\u0451\u043C \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430?", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u044F\u0437\u044B\u043A", "О проблеме сообщено"], zh: ["\u6709\u95EE\u9898 \u00B7 \u62CD\u7167", "\u4EC0\u4E48\u95EE\u9898\uFF1F", "\u9009\u62E9\u8BED\u8A00", "问题已上报"], hi: ["\u0938\u092E\u0938\u094D\u092F\u093E \u00B7 \u092B\u094B\u091F\u094B", "\u0915\u094D\u092F\u093E \u0938\u092E\u0938\u094D\u092F\u093E \u0939\u0948?", "\u092D\u093E\u0937\u093E \u091A\u0941\u0928\u0947\u0902", "समस्या बता दी गई"] };
 const DFMX=300;
-function dfLen(e) { let m = e.nextElementSibling; if (!m || !m.classList.contains("dflen")) { if (e.value.length < DFMX - 60) return; m = document.createElement("div"); m.className = "dflen"; m.style.cssText = "font-size:13px;font-weight:700;margin-top:4px"; e.after(m); } const n = DFMX - e.value.trim().length; m.style.display = n < 60 ? "" : "none"; m.style.color = n < 0 ? "#a8322a" : "var(--d9m,#5c5f63)"; m.textContent = n < 0 ? (NUS.dfLong[DFLG] || NUS.dfLong.he) + " (" + -n + ")" : (NUS.dfLeft[DFLG] || NUS.dfLeft.he) + " " + n; }
+function dfLen(e) { dfOpG(e.id.slice(3)); let m = e.nextElementSibling; if (!m || !m.classList.contains("dflen")) { if (e.value.length < DFMX - 60) return; m = document.createElement("div"); m.className = "dflen"; m.style.cssText = "font-size:13px;font-weight:700;margin-top:4px"; e.after(m); } const n = DFMX - e.value.trim().length; m.style.display = n < 60 ? "" : "none"; m.style.color = n < 0 ? "#a8322a" : "var(--d9m,#5c5f63)"; m.textContent = n < 0 ? (NUS.dfLong[DFLG] || NUS.dfLong.he) + " (" + -n + ")" : (NUS.dfLeft[DFLG] || NUS.dfLeft.he) + " " + n; }
 async function dfRep(tok, i, st, inp) {
+if (DFBZ[i]) { if (inp) inp.value = ""; return; }
 const T = DFL[DFLG] || DFL.he, nf = $("dfnm"), nm = ((nf || {}).value || "").trim();
 if (nf && !nm) {
 dlgMsg(T.nm);
@@ -829,46 +841,30 @@ if (inp)
 inp.value = "";
 return;
 }
-if (f) {
-try {
-let it1 = null;
-try { it1 = window.DFD && (window.DFD.it || []).find(y => String(y.id) == String(i)); } catch (e) { }
-const now = new Date(), stp = [(it1 && [it1.loc, it1.r].filter(Boolean).join(" \u00B7 ")) || "", now.getDate() + "." + (now.getMonth() + 1) + " " + now.toTimeString().slice(0, 5)].filter(Boolean).join(" \u00B7 ");
-const u = await dfFit(f, stp);
-if (u && u.length < 118000)
-af = [await dfPhRef(u, i, tok)];
-}
-catch (e) { }
-}
-if (f && st == "d" && !af.length) { /* סבב 1 · 12-01: תמונה שלא ניתן לקרוא — אין "טופל" בלי תמונה. ההערה נשארת */
-dlgMsg(T.nph || DFL.he.nph);
-return;
-}
-const rr = { st, n: n2.slice(0, 300), af, by: (nm || "").slice(0, 60), t: Date.now() };
-const cd = $("dfc" + i);
+/* לילה 31.12 (C15): "שולח…" והכפתור הכבוי מיד בלחיצה, לפני הקטנת התמונה וההעלאה שלה. כל יציאה מכאן בלי שליחה חייבת dfNo() */
 /* 1133 (K1): "שולח…" מחליף רק את המילים של הכפתור שנלחץ. שדה המצלמה שבתוכו נשאר, ואם השליחה נכשלה הכול חוזר ואפשר לצלם שוב */
-const bT = cd && [...((st == "d" ? cd.querySelector(".dfgo") : st == "q" ? cd.querySelector(".dfpb") : cd.querySelector(".dfmv")) || cd.querySelector(".stgbig") || cd).childNodes].find(x => x.nodeType == 3 && x.nodeValue.trim()), b0 = bT ? bT.nodeValue : "";
-const bk = () => { if (!cd) return; cd.style.opacity = ""; cd.style.pointerEvents = ""; if (bT) bT.nodeValue = b0; };
+if (DFBZ[i]) { if (inp) inp.value = ""; return; }
+if (st == "d" && dfSm(i, f, n2)) return; /* דוט: אותו צילום ואותה הערה כבר שמורים בטלפון ובדרך */
 dfDrS();
 DFSN[i] = 1;
-if (cd) {
-cd.style.opacity = ".55";
-cd.style.pointerEvents = "none";
-if (bT) bT.nodeValue = T.snd || DFL.he.snd;
-}
-// 696 (בקר ב 17.11 ממצא 3): בלי קליטה — הדיווח נשמר בטלפון של הקבלן ונשלח לבד (גם אם סגר את הדף ופתח שוב), ואחרי 6 שניות כתוב לו מה קורה
+const t0 = Date.now(), lk = DFBZ[i] = DFLT[i] = { st, t: t0, f }, lst = () => DFLT[i] === lk, ul = () => { if (DFBZ[i] === lk) delete DFBZ[i]; }, bk = () => { ul(); lk.bk(); };
+dfLk(i, lk);
+const dfNo = () => { clearTimeout(slow); delete DFSN[i]; bk(); if (inp) try { inp.value = ""; } catch (x) { } dfDrR(); };
+/* 696: בלי קליטה הדיווח נשמר בטלפון. C15: נשמר עוד לפני שהתמונה עולה, עם התמונה עצמה, ואחרי ההעלאה עם ההפניה אליה. אותה שעה (t), ולכן זה אותו דיווח */
 const qk = "dfq_" + tok + "_" + i;
-let qok = 0, bb = [dfRK(((window.DFD || {}).r || {})[i], 1)];
+let qok = 0, fto = 0, bb = [dfRK(((window.DFD || {}).r || {})[i], 1), ...(DFKN[i] ? [DFKN[i]] : [])];
+const mk = a => ({ st, n: n2.slice(0, 300), af: a, by: (nm || "").slice(0, 60), t: t0 }), put = r => { try { localStorage.setItem(qk, JSON.stringify(Object.assign({}, r, { b: bb }))); qok = 1; } catch (e) { } };
 try {
-let o = null;
-try { o = JSON.parse(localStorage.getItem(qk) || "null"); } catch (e) { }
+const o = JSON.parse(localStorage.getItem(qk) || "null");
 /* 1132: b = מה שהקבלן ראה כשדיווח (וגם דיווח קודם שלו שעוד מחכה). נשמר רק בטלפון, לא נשלח. לפי זה dfPend יודע אם מישהו שינה בינתיים */
-bb = [dfRK(((window.DFD || {}).r || {})[i], 1), ...(o && !o.old ? [...(o.b || []), dfRK(o, 1)] : [])].slice(0, 8);
-localStorage.setItem(qk, JSON.stringify(Object.assign({}, rr, { b: bb })));
-qok = 1;
+bb = [...bb, ...(o && !o.old ? [...(o.b || []), dfRK(o, 1)] : [])].slice(0, 8);
 }
 catch (e) { }
-const slow = setTimeout(() => { if (cd && cd.isConnected) {
+/* 696: ואחרי 6 שניות כתוב לו מה קורה. 1138: נספר כבר מתחילת ההעלאה של התמונה */
+let slow = 0;
+/* דוט A12: הדיווח כבר בטלפון, ולכן הכרטיס באמת נפתח, בלי לחכות לציור מחדש. התור והסדר לא משתנים */
+const opn = () => { bk(); lk.op = 1; lk.f = f; lk.n = n2; const g = $("dfgo" + i); if (g && st == "d") { g.disabled = true; g.style.opacity = ".45"; } if (lk.cd) lk.cd.querySelectorAll("input[type=file]").forEach(x => { x.value = ""; }); };
+const slowF = () => { if (!lst()) return; if (qok) opn(); else { delete DFSN[i]; bk(); } const cd = lk.cd; if (cd && cd.isConnected) {
 let n = cd.querySelector(".dfoff");
 if (!n) {
 n = document.createElement("div");
@@ -877,23 +873,52 @@ n.style.cssText = "background:#fff4d6;border:1px solid #e9c46a;color:#5b4300;bor
 cd.appendChild(n);
 }
 n.textContent = !qok ? NUS.dfNS[DFLG] || NUS.dfNS.he : "\u05D0\u05D9\u05DF \u05E7\u05DC\u05D9\u05D8\u05D4 \u05DB\u05E8\u05D2\u05E2 \u00B7 \u05D4\u05D3\u05D9\u05D5\u05D5\u05D7 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05D8\u05DC\u05E4\u05D5\u05DF \u05D5\u05D9\u05D9\u05E9\u05DC\u05D7 \u05DC\u05D1\u05D3 \u05DB\u05E9\u05EA\u05D7\u05D6\u05D5\u05E8 \u05D4\u05E7\u05DC\u05D9\u05D8\u05D4 \u00B7 No signal: saved, will send automatically";
-if (!qok) {
-delete DFSN[i];
-bk();
+} };
+if (f) {
+try {
+let it1 = null;
+try { it1 = window.DFD && (window.DFD.it || []).find(y => String(y.id) == String(i)); } catch (e) { }
+const now = new Date(), stp = [(it1 && [it1.loc, it1.r].filter(Boolean).join(" \u00B7 ")) || "", now.getDate() + "." + (now.getMonth() + 1) + " " + now.toTimeString().slice(0, 5)].filter(Boolean).join(" \u00B7 ");
+let ft = 0; const u = await Promise.race([dfFit(f, stp), new Promise(z => { ft = setTimeout(() => { fto = 1; z(null); }, DFFT); })]).finally(() => clearTimeout(ft)); /* דוט RC5-7: הקטנה תקועה לא נועלת את הכרטיס לתמיד */
+if (u && u.length < 118000) {
+af = [u];
+const r0 = mk(af);
+put(r0);
+const raw = qok ? localStorage.getItem(qk) : null;
+bb = [...bb.slice(0, 7), dfRK(r0, 1)]; /* אותו דיווח שכבר יצא מחלון אחר אינו "החלטה חדשה" */
+DFSN[i] = 2; /* התמונה עולה: התור (dfPend) לא שולח את הדיווח הזה בנפרד */
+if (qok) slow = setTimeout(slowF, 6000);
+af = [await dfPhRef(u, i, tok)];
+if (!lst()) { clearTimeout(slow); return; } /* דיווח מתוקן כבר התחיל באותו כרטיס: רק הוא יוצא */
+if (raw != null) { const c = localStorage.getItem(qk); if (c && c !== raw && !JSON.parse(c).old) { clearTimeout(slow); ul(); DFSN[i] = 1; dfPend(tok); return; } } /* בינתיים נשלח דיווח חדש יותר על אותו ליקוי (חלון שני): רק הוא יוצא, והכרטיס משתחרר ומציג אותו */
+DFSN[i] = 1;
 }
-} }, 6000);
-if (qok && navigator.onLine === false) { dfPendS(tok); return; } /* סבב 1 · 12-03: בלי קליטה שולח רק התור (dfPend), שבודק קודם מה כבר נקבע */
+}
+catch (e) { }
+}
+if (f && (st == "d" || fto) && !af.length) { /* סבב 1 · 12-01: תמונה שלא ניתן לקרוא — אין "טופל" בלי תמונה. ההערה נשארת */
+dfNo();
+try { const q = JSON.parse(localStorage.getItem(qk) || "null"); if (q && !q.old) { DFLT[i] = { op: 1, st, n: n2, f, bad: 1 }; DFSN[i] = 1; dfPendS(tok); } } catch (e) { } /* דיווח קודם על אותו ליקוי עוד מחכה בטלפון: הוא יוצא בעוד 20 שניות, ולא רק בפתיחה הבאה. עד אז אפשר לצלם שוב */
+dlgMsg(fto ? T.err || DFL.he.err : T.nph || DFL.he.nph);
+return;
+}
+const rr = mk(af);
+put(rr);
+if (!slow) slow = setTimeout(slowF, 6000);
+if (qok && navigator.onLine === false) { clearTimeout(slow); slowF(); dfPendS(tok); return; } /* סבב 1 · 12-03: בלי קליטה שולח רק התור (dfPend), שבודק קודם מה כבר נקבע */
 try {
 const api = await window.signFS();
 const { nw, cur, cx } = await dfCW(api, tok, i, rr, bb); /* 1132 R3: גם השליחה הישירה לא דורסת החלטה שנכנסה מאז שהקבלן ראה את הדף */
-clearTimeout(slow);
-if (nw) { /* כמו בתור: נשאר מה שבשרת, הדיווח נשמר בטלפון מסומן old, והכרטיס מציג את ההחלטה */
+clearTimeout(slow); ul();
+let q2 = 0; try { const c = JSON.parse(localStorage.getItem(qk) || "null"); q2 = !!c && !c.old && c.t !== t0; if (!lst()) { if (c && c.t === t0) localStorage.removeItem(qk); if (window.DFD) (window.DFD.r = window.DFD.r || {})[i] = nw || cx ? cur : rr; /* הדיווח המתוקן יודע מה כבר בשרת, ולא נשאר בצד */ return; } } catch (e) { } /* דיווח חדש יותר מחכה כבר בטלפון: לא מוחקים אותו ולא מסמנים אותו ישן */
+if (q2) { DFSN[i] = 1; setTimeout(() => dfPend(tok), 300); }
+else if (nw) { /* כמו בתור: נשאר מה שבשרת, הדיווח נשמר בטלפון מסומן old, והכרטיס מציג את ההחלטה */
 try { if (qok) localStorage.setItem(qk, JSON.stringify(Object.assign({}, rr, { b: bb, old: 1 }))); } catch (e) { }
 delete DFSN[i];
 dfDrS();
 }
 else {
-dfDrX(i, f);
+dfDrS(); if (lk.op && String(DFNT[i] || "").trim() !== n2) delete DFSN[i]; else dfDrX(i, f); /* התחיל לכתוב תיקון בזמן שהדיווח יצא: הטיוטה שלו לא נמחקת */
 try {
 localStorage.removeItem(qk);
 }
@@ -910,6 +935,7 @@ defPage(tok);
 }
 catch (e) {
 clearTimeout(slow);
+if (!lst()) return;
 delete DFSN[i];
 bk();
 if (inp) try { inp.value = ""; } catch (x) { } /* אותה תמונה שוב = גם נקלטת */
@@ -938,9 +964,11 @@ return;
 const api = await window.signFS();
 let ch = 0, er = 0;
 for (const k of ks) {
+/* דוט RC5-2: התשובה שייכת לדיווח שיצא (q). אם בינתיים התחיל באותו כרטיס תיקון חדש, היא לא נוגעת בדגל, בצילום, בהערה ובמסך שלו */
+const i = k.slice(("dfq_" + tok + "_").length), L0 = DFLT[i]; let qt = 0; const own = () => DFLT[i] === L0 && (!DFBZ[i] || DFBZ[i].t === qt);
 try {
-const raw = localStorage.getItem(k), q = JSON.parse(raw), i = k.slice(("dfq_" + tok + "_").length);
-if (!q || q.old)
+const raw = localStorage.getItem(k), q = JSON.parse(raw); qt = (q || {}).t;
+if (!q || q.old || DFSN[i] == 2)
 continue;
 const rr = Object.assign({}, q);
 delete rr.b;
@@ -952,6 +980,7 @@ localStorage.setItem(k, JSON.stringify(Object.assign(q, { old: 1 })));
 else
 localStorage.removeItem(k);
 }
+if (!own()) { if (!nw) DFKN[i] = dfRK(rr, 1); continue; } /* התיקון החדש יודע שהדיווח הזה כבר בשרת, ולא נשאר בצד */
 ch = 1;
 const D = window.DFD;
 if (D) {
@@ -960,10 +989,10 @@ D.r[i] = nw || cx ? cur : rr;
 }
 delete DFSN[i];
 dfDrS();
-if (!nw && String(DFNT[i] || "").trim().slice(0, 300) == (rr.n || ""))
-dfDrX(i, rr.st == "d" ? DFPH[i] : null);
+if (!nw && !(L0 ? L0.bad : DFPH[i]) && String(DFNT[i] || "").trim().slice(0, 300) == (rr.n || ""))
+dfDrX(i, rr.st == "d" && L0 ? L0.f : null); /* צילום חדש שעוד לא נשלח לא נמחק */
 }
-catch (e) { if (/permission|insufficient|not-found/i.test(String((e && (e.code || e.message)) || e))) { const i = k.slice(("dfq_" + tok + "_").length); if (DFSN[i]) er = 1; delete DFSN[i]; ch = 1; } else dfPendS(tok); } /* השרת דחה — הכרטיס נפתח שוב, כמו קודם */
+catch (e) { if (/permission|insufficient|not-found/i.test(String((e && (e.code || e.message)) || e))) { if (own()) { if (DFSN[i]) er = 1; delete DFSN[i]; ch = 1; } } else dfPendS(tok); } /* השרת דחה — הכרטיס נפתח שוב, כמו קודם */
 }
 try {
 if (ch && window.DFD)
@@ -1132,7 +1161,7 @@ ${open && x.ts ? `<div class="mu" style="margin-top:8px;font-size:13px">\u05D7\u
 + (D.length ? `<details style="margin-top:8px"><summary class="mu" style="cursor:pointer">${T.dn} (${D.length})</summary>${D.map(x => `<div class="mu" style="padding:4px 0">✓ ${esc(x.n || "")}${x.loc ? " \u00B7 " + esc(x.loc) : ""}${x.sgn || x.sgd ? `<div class="dfsgn" style="font-weight:700;color:var(--d9gr,#2f5a3a)">\u05E0\u05D7\u05EA\u05DD \u05E2\u05F4\u05D9 \u05D4\u05D3\u05D9\u05D9\u05E8${x.sgn ? " " + esc(x.sgn) : ""}${x.sgd ? " \u00B7 " + esc(x.sgd) : ""}</div>` : ""}${x.sgi && /^data:image\//.test(x.sgi) ? `<img src="${esc(x.sgi)}" alt="" style="width:160px;max-width:60%;background:var(--d9c,#fff);border:1px solid var(--d9bd,#dedad4);border-radius:6px;display:block;margin-top:4px">` : ""}</div>`).join("")}</details>` : "");
 }
 async function defPage(tok, pre) {
-if (DFDT != tok) { DFDT = tok; [DFNT, DFPH, DFSN].forEach(o => { for (const i in o) delete o[i]; }); } else dfDrS(); /* 12-05 */
+if (DFDT != tok) { DFDT = tok; [DFNT, DFPH, DFSN, DFBZ].forEach(o => { for (const i in o) delete o[i]; }); } else dfDrS(); /* 12-05 */
 try { if (LGXM) { LGXM.disconnect(); LGXM = null; } } catch (e) { } /* 869: דף הליקויים מנהל את השפה בעצמו (DFLG) */
 if (!window._DFPI) {
 window._DFPI = 1;
@@ -1961,7 +1990,7 @@ window.signFS=async()=>({
   // 869/871: תמונת "טופל" של הקבלן (df:), תמונת ליקוי מהדייר (tw:) וחתימת הדייר (pii) — דרך הספרייה, רק כשצריך
   ph:async(...a)=>(await fsSDK()).ph(...a),tph:async(...a)=>(await fsSDK()).tph(...a),tsg:async(...a)=>(await fsSDK()).tsg(...a)
 });
-function dpCss(){return new Promise(ok=>{const H=document.documentElement;H.className='th879 lux lux-light';H.dataset.lxast='3';document.body.className='th-lux-light';const F='https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Heebo:wght@400;600;800&family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@700;900&family=Suez+One&family=Great+Vibes&display=swap';const lf=document.createElement('link');lf.rel='stylesheet';lf.href=F;document.head.appendChild(lf);const l=document.createElement('link');l.rel='stylesheet';l.href='dp.css?v='+"1137";let done=0;const go=()=>{if(done)return;done=1;document.querySelectorAll('head style').forEach(x=>x.remove());const j=document.createElement('script');j.src='dp.js?v='+"1137";let d2=0;const fin=()=>{if(d2)return;d2=1;try{delete H.dataset.ac;H.className='th879 lux lux-light';H.style.webkitTextSizeAdjust=H.style.textSizeAdjust='100%'}catch(e){}ok()};j.onload=fin;j.onerror=fin;setTimeout(fin,6000);document.head.appendChild(j)};l.onload=go;l.onerror=go;setTimeout(go,6000);document.head.appendChild(l)})}
+function dpCss(){return new Promise(ok=>{const H=document.documentElement;H.className='th879 lux lux-light';H.dataset.lxast='3';document.body.className='th-lux-light';const F='https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Heebo:wght@400;600;800&family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@700;900&family=Suez+One&family=Great+Vibes&display=swap';const lf=document.createElement('link');lf.rel='stylesheet';lf.href=F;document.head.appendChild(lf);const l=document.createElement('link');l.rel='stylesheet';l.href='dp.css?v='+"1138";let done=0;const go=()=>{if(done)return;done=1;document.querySelectorAll('head style').forEach(x=>x.remove());const j=document.createElement('script');j.src='dp.js?v='+"1138";let d2=0;const fin=()=>{if(d2)return;d2=1;try{delete H.dataset.ac;H.className='th879 lux lux-light';H.style.webkitTextSizeAdjust=H.style.textSizeAdjust='100%'}catch(e){}ok()};j.onload=fin;j.onerror=fin;setTimeout(fin,6000);document.head.appendChild(j)};l.onload=go;l.onerror=go;setTimeout(go,6000);document.head.appendChild(l)})}
 function dExtras(){try{const h=document.querySelector('#sgp .sgh');const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(h&&!h.querySelector('.dbk')&&(sa||history.length>1)){const b=document.createElement('button');b.className='dbk';b.textContent='→ חזרה';b.onclick=()=>{if(history.length>1)history.back();else location.href='./'};h.appendChild(b)}}catch(e){}
   if(!dExtras.on){dExtras.on=1;document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sgb img');if(!im||!im.src||im.closest('#dpv'))return;const o=document.createElement('div');o.id='dpv';o.innerHTML='<button>✕ סגור</button><img alt="">';o.querySelector('img').src=im.src;o.onclick=()=>{o.remove();if(history.state&&history.state.dpv)history.back()};document.body.appendChild(o);try{history.pushState({dpv:1},'')}catch(x){}});window.addEventListener('popstate',()=>{const o=document.getElementById('dpv');if(o)o.remove()})}}
 (async function(){const Q=new URLSearchParams(location.search),tk=x=>{const y=Q.get(x);return y&&/^[a-z0-9]{10,40}$/.test(y)?y:null},SG=tk('s'),H=Q.get('h'),PP=Q.get('p'),TW=Q.get('w'),PR=Q.get('r'),BK=Q.get('b'),OLD=Q.get('d')||H||PP||TW||PR||BK,RJ=OLD?null:tk('j'),SF=OLD?null:tk('f'),RM=OLD?null:tk('m'),SV=OLD?null:tk('v'),v=SG||OLD||RJ||SF||RM||SV;if(!v||!/^[a-z0-9]{10,40}$/.test(v)){document.querySelector('#sgp .sgb').innerHTML='<h2>הקישור לא בתוקף</h2>';return}

@@ -8,7 +8,7 @@
     plus: '<path d="M12 4v16M4 12h16"/>', file: '<path d="M5 3h9l5 5v13H5zM13 3v6h6M8 12h8m-8 4h8"/>',
     next: '<path d="m14 5-6 7 6 7"/>', folder: '<path d="M3 6h7l2 2h9v12H3z"/>', layer: '<path d="m3 9 9-6 9 6-9 6-9-6Zm0 5 9 6 9-6"/>',
     tick: '<path d="m4 13 5 5L20 6"/>', store: '<path d="M3 21V8l9-5 9 5v13zM7 21V11h10v10m-10-6h10"/>',
-    building: '<path d="M4 21V3h10v18M14 9h6v12M2 21h20M8 7h2m-2 4h2m-2 4h2m-2 4h2m7-6h1m-1 4h1"/>', warn: '<path d="m12 3 10 17H2Zm0 7v4m0 3v.1"/>'
+    cube: '<path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/>', building: '<path d="M4 21V3h10v18M14 9h6v12M2 21h20M8 7h2m-2 4h2m-2 4h2m-2 4h2m7-6h1m-1 4h1"/>', warn: '<path d="m12 3 10 17H2Zm0 7v4m0 3v.1"/>'
   };
   function ic(n, c) { return '<svg class="yi ' + (c || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + I[n] + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -22,14 +22,15 @@
     return 'אין נתון'; }
   var ROW_IC = [[/יומן/, 'file'], [/ספק/, 'store'], [/קבלן|קומה/, 'building'], [/שלב/, 'layer'], [/ליקוי/, 'warn'], [/רשימ/, 'tick']];
   function rowIc(t) { for (var i = 0; i < ROW_IC.length; i++) if (ROW_IC[i][0].test(t)) return ROW_IC[i][1]; return 'folder'; }
-  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub, #main .rl9, #main .sfln, #main .n34ln'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|') + '#' + val(null, 'stg') + '#' + val(null, 'def') + '#' + (W.myChkN ? W.myChkN() : 0) + '#' + JSON.stringify(W.sfHmN ? W.sfHmN() : 0) + (W.hmLow && W.hmLow() ? 'L' : ''); /* 1133 (ס1-11): גם המספרים שמוצגים למעלה — אחרת הם נשארים ישנים */ }
+  function homeSig() { return [].map.call(D.querySelectorAll('#main .hm2 .hmt, #main .colbar button, #main .hm4n, #main .crsub, #main .rl9, #main .sfln, #main .n34ln'), function (e) { return txt(e) + (e.classList.contains('on') ? '*' : ''); }).join('|') + '#' + val(null, 'stg') + '#' + val(null, 'def') + '#' + (W.myChkN ? W.myChkN() : 0) + '#' + JSON.stringify(W.sfHmN ? W.sfHmN() : 0) + (W.hmLow && W.hmLow() ? 'L' : '') + '#' + (W.hmSim ? W.hmSim() : '') + (W.owNew && W.owNew() ? 'O' + W.OWM : ''); /* 1133 (ס1-11): גם המספרים שמוצגים למעלה — אחרת הם נשארים ישנים */ }
 
   function build() {
     var main = D.getElementById('main'); if (!main) return;
     var hd = main.querySelector('.crhd2.ast9h');
-    if (!hd || !hd.offsetParent) { D.documentElement.classList.remove('yhhome'); return; }
+    if (!hd || !hd.offsetParent) { D.documentElement.classList.remove('yhhome', 'yhow', 'yhowall'); return; }
     D.documentElement.classList.toggle('yhlow', !!(W.hmLow && W.hmLow())); /* נ20: תמונה נמוכה בתפקידי השטח */
     var old = D.getElementById('yhh'), sig = homeSig();
+    var ow = !!(W.owNew && W.owNew()); D.documentElement.classList.toggle('yhow', ow); D.documentElement.classList.toggle('yhowall', ow && !!W.OWM);
     if (old && old.dataset.sig === sig && main.contains(old) && D.getElementById('yhtt')) return;
     if (old) old.remove(); var ot = D.getElementById('yhtt'); if (ot) ot.remove();
     D.documentElement.classList.add('yhhome');
@@ -51,25 +52,31 @@
     var rows = all.filter(function (b) { return quick.indexOf(b) < 0 && b !== tStage && b !== tDef; });
     var my = typeof W.myDayOpen == 'function', se = typeof W.seOpen == 'function', chk = 0; try { chk = W.myChkN ? W.myChkN() : 0; } catch (e) { }
     var tabs = [].map.call(main.querySelectorAll('.colbar button'), function (b, i) { return '<button type="button" data-yc="' + i + '"' + (b.classList.contains('on') ? ' class="on" aria-current="true"' : '') + '>' + esc(txt(b)) + '</button>'; }).join('');
+    var tk = !!tDef || !!(W.hmTk && W.hmTk()), sim = tk && W.hmSim ? W.hmSim() : '';
     /* 1133 (S1): שורת הבטיחות (sfHomeLn) למעלה, רק כשיש ליקוי פתוח */
     var sf = main.querySelector('.sfln'), sN = W.sfHmN ? W.sfHmN() : null; /* נ18: ממונה ועוזר בטיחות */
     var h = (sf ? '<button type="button" class="yhrow yhsf' + (sf.classList.contains('r') ? ' yhinc' : '') + '" data-ysf="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>' + esc(txt(sf.querySelector('b'))) + '</strong><small>' + esc(txt(sf.querySelector('span'))) + '</small></span>' + ic('next', 'yharr') + '</button>' : '') +
       /* נ3, נ4: קומה שמחכה לחתימה, הזמנה שהגיעה */ [].map.call(main.querySelectorAll('.n34ln'), function (e, i) { return '<button type="button" class="yhrow yhsf" data-yn="' + i + '"><span class="yhbadge">' + ic(/הזמנ/.test(txt(e.querySelector('b'))) ? 'store' : 'layer') + '</span><span class="yhcopy"><strong>' + esc(txt(e.querySelector('b'))) + '</strong><small>' + esc(txt(e.querySelector('span'))) + '</small></span>' + ic('next', 'yharr') + '</button>'; }).join('') + (sN ? '<section class="yhbox yhkpi yhsfk"><div role="button" tabindex="0" data-ysf="1"><small>ליקויי בטיחות פתוחים</small><b>' + (sN.w ? 'טוען…' : sN.n || 'אין פתוחים') + '</b><em>לליקויי הבטיחות ›</em></div><div role="button" tabindex="0" data-ysf="1"><small>סכנת חיים</small><b' + (sN.h ? ' class="yhhz"' : '') + '>' + (sN.w ? 'טוען…' : sN.h || 'אין') + '</b></div></section>' : '<section class="yhbox yhkpi"><div' + (tStage ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tStage) + '"' : '') + '><small>' + esc(tStage ? txt(tStage.querySelector('b')) : 'שלבי עבודה') + '</small><b>' + esc(val(tStage, 'stg')) + '</b>' + (tStage ? '<em>לשלבי העבודה ›</em>' : '') + '</div>' +
-      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef, 'def')) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>');
+      /* 1137 (יהב 31.12): "הדמיות" במקום עמודת הליקויים, והליקויים בכפתור אחד למטה. מי שאין לו הדמיה: העמודה כמו שהייתה */ (sim ? '<div class="yhsim"' + (sim == 'ok' ? ' role="button" tabindex="0" data-ysm="1"' : '') + '><small>הדמיות</small>' + (sim == 'ok' ? '<b>' + ic('cube') + '<span>בניין ודירות</span></b><em>לפתוח הדמיה ›</em>' : '<b class="yhno">אין הדמיה — לא עלו קבצים מתאימים</b>') + '</div></section>' :
+      '<div' + (tDef ? ' role="button" tabindex="0" data-yt="' + all.indexOf(tDef) + '"' : '') + '><small>' + esc(tDef ? txt(tDef.querySelector('b')) : 'ליקויים פתוחים') + '</small><b>' + esc(val(tDef, 'def')) + (chk ? ' <span class="yhchk">' + chk + ' לבדיקה</span>' : '') + '</b>' + (tDef ? '<em>לתיקיות הקבלנים ›</em>' : '') + '</div></section>'));
     var seH = se ? '<button type="button" class="yhrow yhinc" data-ye="1"><span class="yhbadge"><b>!</b></span><span class="yhcopy"><strong>אירוע באתר</strong><small>כמעט תאונה · נפגע עובד · סכנה · נזק</small></span>' + ic('next', 'yharr') + '</button>' : '';
     if (sN) h += seH; /* נ17: אצל הבטיחות פעם אחת, למעלה */
     h += '<h2 class="yhsec">פעולות מהירות</h2>';
     if (main.querySelector('.hm4n')) h += '<button type="button" class="yhbtn yhbig yhsel" data-yp="1">' + ic('plus') + '<span>' + esc(txt(main.querySelector('.hm4n')) || 'ליקוי חדש') + '</span></button>';
     h += '<div class="yhcols">' + (my ? '<button type="button" class="yhbtn yhbig" data-ym="1">היום שלי</button>' : '') + quick.map(function (b) { return '<button type="button" class="yhbtn yhbig" data-yt="' + all.indexOf(b) + '">' + esc(txt(b.querySelector('b'))) + '</button>'; }).join('') + '</div>';
+    if (sim && !sN) h += '<button type="button" class="yhbtn yhbig yhtk" data-ytk="1">' + ic('folder') + '<strong>תיקיות ליקויים</strong><span>' + esc(val(tDef, 'def')) + '</span>' + (chk ? '<b>' + chk + ' לבדיקה</b>' : '') + '</button>'; /* 1137: אותו מסך ואותם מספרים של העמודה שהייתה למעלה */
     if (tabs) h += '<div class="yhtabs" role="tablist">' + tabs + '</div>';
     h += '<div class="yhlist">' + rows.map(function (b) { var t = txt(b.querySelector('b')), s = txt(b.querySelector('small')), x = [].map.call(b.querySelectorAll(':scope>span'), txt).filter(Boolean).join(' · '); return '<button type="button" class="yhrow" data-yt="' + all.indexOf(b) + '"><span class="yhbadge">' + ic(rowIc(t)) + '</span><span class="yhcopy"><strong>' + esc(t) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + (x ? '<em class="yhtag">' + esc(x) + '</em>' : '') + '</span>' + ic('next', 'yharr') + '</button>'; }).join('') + (sN ? '' : seH) + '</div>';
+    if (ow) h = W.owBox() + (W.OWM && tabs ? '<div class="yhtabs" role="tablist">' + tabs + '</div>' : ''); /* 1137: בית הבעלים */
     var box = D.createElement('div'); box.id = 'yhh'; box.dataset.sig = sig; box.innerHTML = h;
     var colw = main.querySelector('.colwrap'); if (colw) colw.parentNode.insertBefore(box, colw); else hd.parentNode.insertBefore(box, hd.nextSibling);
     box.addEventListener('click', function (e) {
-      var b = e.target.closest('button,[data-yt],[data-ysf]'); if (!b) return;
+      var b = e.target.closest('button,[data-yt],[data-ysf],[data-ysm]'); if (!b) return;
       if (b.dataset.ym) { W.myDayOpen(); return; }
       if (b.dataset.ysf) { W.hsGo('sfd'); return; }
       if (b.dataset.yn != null) { var n = D.querySelectorAll('#main .n34ln')[+b.dataset.yn]; if (n) n.click(); return; }
+      if (b.dataset.ysm) { W.tab('sim'); return; }
+      if (b.dataset.ytk) { var td = tile(/ליקויים/); if (td) td.click(); else W.hsGo('tk'); return; }
       if (b.dataset.ye) { W.seOpen(); return; }
       if (b.dataset.yp) { var o = D.querySelector('#main .hm4n'); if (o) o.click(); return; }
       if (b.dataset.yt != null) { var t = tiles()[+b.dataset.yt]; if (t) t.click(); return; }
@@ -131,7 +138,9 @@
   }
   W.addEventListener('resize', function () { try { astPos(); } catch (e) { } });
   try { D.fonts && D.fonts.ready.then(function () { try { astPos(); } catch (e) { } }); } catch (e) { }
-  function soon() { if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { wxc(); } catch (e) { } try { astPos(); } catch (e) { } }, 60); }
+  /* 1137: אחרי כל ציור של הבית הבלוק הזה נעלם לכ-60 עד 100 אלפיות (יותר בטלפון עמוס): הבהוב של הבית הישן, ונגיעה באותו רגע אבדה. עכשיו הוא נבנה מיד, באותו ציור */
+  function soon() { if (D.documentElement.classList.contains('yhhome') && !D.getElementById('yhh')) { try { build(); } catch (e) { } try { wxc(); astPos(); /* העוזר ליד השם כבר עכשיו, לא 60 אלפיות אחר כך */ } catch (e) { } }
+    if (T) return; T = setTimeout(function () { T = 0; try { build(); } catch (e) { } try { lists(); } catch (e) { } try { dzimg(); } catch (e) { } try { wxc(); } catch (e) { } try { astPos(); } catch (e) { } }, 60); }
   function start() { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();
