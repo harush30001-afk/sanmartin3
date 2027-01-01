@@ -56,12 +56,12 @@
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
   if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=65'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=27'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=66'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=28'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
     if (!SKIN || Q.get('hero') === 'live') return;
-    if (SKY2) { HT.classList.add('yhsky2'); var S2 = D.createElement('script'); S2.src = 'yhsky2.js?v=1'; S2.onerror = function () { SKY2 = 0; HT.classList.remove('yhsky2'); vSky(); }; (D.head || HT).appendChild(S2); if (SKY4) { /* שמיים 4: סרטונים אמיתיים והבניין באור שלהם — כבוי, רק ב-?sky4=1 */ S2.onload = function () { var S4 = D.createElement('script'); S4.src = 'yhsky4.js?v=1'; S4.onerror = function () { SKY4 = 0; }; (D.head || HT).appendChild(S4); }; } if (SKY5) { /* שמיים 5: סרטון לכל מצב, ירח וברקים — כבוי, רק ב-?sky5=1. נכשל: חוזרים לשמיים 2 */ var S2o = S2.onload; S2.onload = function () { if (S2o) S2o(); var S5 = D.createElement('script'); S5.src = 'yhsky5.js?v=1'; S5.onload = function () { try { var s5 = raw5(); W.yhSky5.pre(W.yhSky5.pick(W.yhSky2.kind(s5), s5), SCN); } catch (e) { } vSky(); }; S5.onerror = function () { SKY5 = 0; vSky(); }; (D.head || HT).appendChild(S5); }; } if (Q.get('sky3') === '1' && !SKY5) { /* שמיים 3: שכבת אור ומזג אוויר מעל שמיים 2 — כבויה, רק ב-?sky3=1 */ var S3 = D.createElement('script'); S3.src = 'yhsky3.js?v=1'; S3.onload = function () { if (W.yhSkyGo) W.yhSkyGo(); }; (D.head || HT).appendChild(S3); } }
+    if (SKY2) { HT.classList.add('yhsky2'); var S2 = D.createElement('script'); S2.src = 'yhsky2.js?v=1'; S2.onerror = function () { SKY2 = 0; HT.classList.remove('yhsky2'); vSky(); }; (D.head || HT).appendChild(S2); if (SKY4) { /* שמיים 4: סרטונים אמיתיים והבניין באור שלהם — כבוי, רק ב-?sky4=1 */ S2.onload = function () { var S4 = D.createElement('script'); S4.src = 'yhsky4.js?v=1'; S4.onerror = function () { SKY4 = 0; }; (D.head || HT).appendChild(S4); }; } if (SKY5) { /* שמיים 5: סרטון לכל מצב, ירח וברקים — כבוי, רק ב-?sky5=1. נכשל: חוזרים לשמיים 2 */ var S2o = S2.onload; S2.onload = function () { if (S2o) S2o(); var S5 = D.createElement('script'); S5.src = 'yhsky5.js?v=2'; S5.onload = function () { try { var s5 = raw5(); W.yhSky5.pre(W.yhSky5.pick(W.yhSky2.kind(s5), s5), SCN); } catch (e) { } vSky(); }; S5.onerror = function () { SKY5 = 0; vSky(); }; (D.head || HT).appendChild(S5); }; } if (Q.get('sky3') === '1' && !SKY5) { /* שמיים 3: שכבת אור ומזג אוויר מעל שמיים 2 — כבויה, רק ב-?sky3=1 */ var S3 = D.createElement('script'); S3.src = 'yhsky3.js?v=1'; S3.onload = function () { if (W.yhSkyGo) W.yhSkyGo(); }; (D.head || HT).appendChild(S3); } }
     var n = 0, iv = setInterval(function () {
       var e = W.__lux && W.__lux.eng; if (!e && ++n < 120) return; clearInterval(iv); if (!e) return;
       try { e.setBuildingVisible(false); } catch (x) { }
@@ -219,7 +219,7 @@
       if (wt) { clearTimeout(vSky.t); vSky.t = setTimeout(vSky, 300); }
     }
     function band2(w, h) {
-      var top = 110, k = Math.max(w / SCN.w, (h - top) / SCN.h), x0 = (w - SCN.w * k) / 2, b0 = D.querySelector('#luxh .yhvsky').getBoundingClientRect(), tb = 0;
+      var top = (D.querySelector('#luxh .yhscn') || {}).offsetTop || 110, k = Math.max(w / SCN.w, (h - top) / SCN.h), x0 = (w - SCN.w * k) / 2, b0 = D.querySelector('#luxh .yhvsky').getBoundingClientRect(), tb = 0;
       [].forEach.call(D.querySelectorAll('#main .crhd2 .wxline,#main .crhd2 .al9,#yhtt h1,#yhtt small'), function (e) { var r = e.getBoundingClientRect(); if (r.width) tb = Math.max(tb, r.bottom - b0.top); });
       var y1 = top + SCN.open[2] * SCN.h * k, y0 = Math.min(y1, Math.max(top + 24, tb + 26)); return { x0: x0 + SCN.open[0] * SCN.w * k, x1: Math.min(w - 26, x0 + SCN.open[1] * SCN.w * k), y0: y0, y1: y1 };
     }
