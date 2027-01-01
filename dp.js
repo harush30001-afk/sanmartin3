@@ -164,8 +164,7 @@ function setW(w){if(!PRE[w])w="cloud";if(bg)["sun","cloud","fog","rain","sunset"
  if(!cur||reduce){cur=cp(PRE[w]);tgt=null;DIRTY=1}else{from=cp(cur);tgt=PRE[w];t0=performance.now()}}
 var last=0,run=false,DIRTY=1;
 function live(){return H.classList.contains("th879h")&&!document.hidden&&(window.scrollY||0)<SH+40&&!sheet()&&!(window.SKY905&&SKY905.on())}
-/* יהב 1.1: "שכבות על שכבות": השמיים הישנים רצו גם כשהשמיים החדשים מכסים אותם ואף אחד לא רואה. מוסתר = לא מצייר, ובודק פעם בשנייה אם חזר להיראות */
-function frame(now){if(!run)return;if(!live()){run=false;return}if(!sky.getClientRects().length){last=0;setTimeout(function(){requestAnimationFrame(frame)},1000);return}requestAnimationFrame(frame);if(now-last<50)return;var dt=last?Math.min(.08,(now-last)/1000):0;last=now;render9(dt)}
+function frame(now){if(!run)return;if(!live()){run=false;return}requestAnimationFrame(frame);if(now-last<50)return;var dt=last?Math.min(.08,(now-last)/1000):0;last=now;render9(dt)}
 function go(){if(!sky||!H.classList.contains("th879h")||window.SKY905&&SKY905.on())return stop();
  if(reduce){if(DIRTY){DIRTY=0;try{render9(0)}catch(e){}}return}
  if(live()&&!run){run=true;last=0;requestAnimationFrame(frame)}}
