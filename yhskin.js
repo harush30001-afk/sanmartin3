@@ -34,34 +34,45 @@
   var SKIP = /^(CANVAS|IMG|VIDEO|SVG|PATH|SCRIPT|STYLE|IFRAME|Y-L)$/i;
   /* כרטיסים שהעיצוב שלנו כבר צובע (שחור מוברש) — לא דורסים אותם בצבע קבוע */
   var YCARD = '.hmt,.crt3,.tkcard,.msbox,.crsec,.card,.crcard,.lqrow,.box,.lcard,.lst,.lstile,.it,.seg,.colbar,summary.hmsum,.k3,.lslob,.qrec,.t9sec';
+  /* 1141 (יהב 2.1: "לוקח זמן"): קודם קוראים את כל הצבעים ורק אחר כך כותבים. קריאה וכתיבה לסירוגין הכריחו את הדפדפן לחשב מחדש את כל המסך על כל אלמנט, אחרי כל לחיצה.
+     אותה תוצאה: מי שיורש צבע מהורה שהשתנה נבדק בסבב הבא, אחרי שהצבע של ההורה כבר נכתב */
   function darkPass() {
     if (!SKIN || TH !== 'dark') return;
-    var roots = [].filter.call(D.body.children, function (x) { return !/^(luxh|yhg|th9bg|luxsat)$/.test(x.id) && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName); });
+    var roots = [].filter.call(D.body.children, function (x) { return !/^(luxh|yhg|th9bg|luxsat)$/.test(x.id) && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName) && !(x.id === 'sh' && x.style.display !== 'flex'); /* 1141: חלון סגור נשאר מוסתר עם אלפי אלמנטים. נצבע כשנפתח (shw) */ }), L = [];
     for (var k = 0; k < roots.length; k++) {
       var all = [roots[k]].concat([].slice.call(roots[k].getElementsByTagName('*')));
       for (var i = 0; i < all.length; i++) {
         var e = all[i]; if (SKIP.test(e.tagName) || e.closest('#luxh,.ast9lc,.ast9in,.nav,[data-yhkeep],#yhh') || (e.matches && e.matches(YCARD)) || e.closest('.pr,.t9pri,.wknew,.cmbgo,.gearb,.msbox button,.chip.sel,.chip.on,.myfrow,[data-wag="1"]'/* 1133 · D4: כפתור וואטסאפ ירוק, הטקסט הכהה שלו נשאר כהה */)) continue;
-        var cs = getComputedStyle(e);
-        var b = rgb(cs.backgroundColor);
-        if (b && b.a > 0.35 && lum(b) > 0.72 && sat(b) < 0.25) e.style.setProperty('background-color', b.a < 0.95 ? '#1B2026' : '#1B2026', 'important');
-        if (cs.backgroundImage.indexOf('gradient') > -1 && /rgba?\((2[3-5]\d|1[89]\d), ?(2[3-5]\d|1[89]\d)/.test(cs.backgroundImage)) { e.style.setProperty('background-image', 'none', 'important'); if (!b || b.a < 0.35) e.style.setProperty('background-color', '#1B2026', 'important'); }
-        var c = rgb(cs.color);
-        if (c && lum(c) < 0.42 && sat(c) < 0.35) e.style.setProperty('color', lum(c) < 0.3 ? '#F3F5F7' : '#9BA3AE', 'important');
-        else if (c && lum(c) < 0.34) e.style.setProperty('color', 'rgb(' + [c.r, c.g, c.b].map(function (v) { return Math.round(v + (255 - v) * 0.55); }).join(',') + ')', 'important');
-        var bc = rgb(cs.borderTopColor);
-        if (bc && cs.borderTopWidth !== '0px' && lum(bc) > 0.75 && sat(bc) < 0.2) e.style.setProperty('border-color', 'rgba(255,255,255,.09)', 'important');
+        L.push(e);
       }
+    }
+    for (var rd = 0; L.length && rd < 12; rd++) {
+      var WR = [], next = [], ch = new Map(); /* אלמנט שצבעו ישתנה (או מחכה) ← הצבע שהיה לו */
+      for (var n = 0; n < L.length; n++) {
+        var x = L[n], cs = getComputedStyle(x), cc = cs.color, pa = x.parentElement;
+        if (ch.size && pa && ch.get(pa) === cc) { ch.set(x, cc); next.push(x); continue; }
+        var b = rgb(cs.backgroundColor), bi = cs.backgroundImage, c = rgb(cc), bt = cs.borderTopColor, bw = cs.borderTopWidth, nc = null;
+        if (b && b.a > 0.35 && lum(b) > 0.72 && sat(b) < 0.25) WR.push([x, 'background-color', '#1B2026']);
+        if (bi.indexOf('gradient') > -1 && /rgba?\((2[3-5]\d|1[89]\d), ?(2[3-5]\d|1[89]\d)/.test(bi)) { WR.push([x, 'background-image', 'none']); if (!b || b.a < 0.35) WR.push([x, 'background-color', '#1B2026']); }
+        if (c && lum(c) < 0.42 && sat(c) < 0.35) nc = lum(c) < 0.3 ? '#F3F5F7' : '#9BA3AE';
+        else if (c && lum(c) < 0.34) nc = 'rgb(' + [c.r, c.g, c.b].map(function (v) { return Math.round(v + (255 - v) * 0.55); }).join(',') + ')';
+        if (nc) { WR.push([x, 'color', nc]); ch.set(x, cc); }
+        var bc = nc && bt === cc ? (nc === '#F3F5F7' ? { r: 243, g: 245, b: 247 } : nc === '#9BA3AE' ? { r: 155, g: 163, b: 174 } : rgb(nc)) : rgb(bt); /* מסגרת בצבע הטקסט */
+        if (bc && bw !== '0px' && lum(bc) > 0.75 && sat(bc) < 0.2) WR.push([x, 'border-color', 'rgba(255,255,255,.09)']);
+      }
+      for (var w = 0; w < WR.length; w++) WR[w][0].style.setProperty(WR[w][1], WR[w][2], 'important');
+      L = next;
     }
   }
   var dpT = 0;
   function dpSoon() { if (dpT) return; dpT = setTimeout(function () { dpT = 0; try { darkPass(); } catch (x) { } }, 120); }
-  if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
-  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=65'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=27'; (D.head || HT).appendChild(HS);
+  if (SKIN) { var mo = new MutationObserver(dpSoon); var st0 = function () { mo.observe(D.body, { childList: true, subtree: true }); var sh = D.getElementById('sh'); if (sh) new MutationObserver(function () { if (sh.style.display === 'flex') dpSoon(); }).observe(sh, { attributes: true, attributeFilter: ['style'] }); dpSoon(); }; if (D.body) st0(); else D.addEventListener('DOMContentLoaded', st0); }
+  if (SKIN) { var L = D.createElement('link'); L.rel = 'stylesheet'; L.href = 'yh-skin.css?v=66'; (D.head || HT).appendChild(L); skin(); var HS = D.createElement('script'); HS.src = 'yhhome.js?v=28'; (D.head || HT).appendChild(HS);
     new MutationObserver(function () { if (HT.classList.contains('lux-dark') || !HT.classList.contains('yhs') || (Q.get('hero') !== 'live' && !HT.classList.contains('yhphoto'))) skin(); }).observe(HT, { attributes: true, attributeFilter: ['class'] }); }
   /* תמונת GPT + שמיים חיים: המנוע מצייר רק שמיים/עננים/גשם לפי מזג האוויר האמיתי, והבניינים של GPT (בלי שמיים) מעליו */
   function photoSky() {
     if (!SKIN || Q.get('hero') === 'live') return;
-    if (SKY2) { HT.classList.add('yhsky2'); var S2 = D.createElement('script'); S2.src = 'yhsky2.js?v=1'; S2.onerror = function () { SKY2 = 0; HT.classList.remove('yhsky2'); vSky(); }; (D.head || HT).appendChild(S2); if (SKY4) { /* שמיים 4: סרטונים אמיתיים והבניין באור שלהם — כבוי, רק ב-?sky4=1 */ S2.onload = function () { var S4 = D.createElement('script'); S4.src = 'yhsky4.js?v=1'; S4.onerror = function () { SKY4 = 0; }; (D.head || HT).appendChild(S4); }; } if (SKY5) { /* שמיים 5: סרטון לכל מצב, ירח וברקים — כבוי, רק ב-?sky5=1. נכשל: חוזרים לשמיים 2 */ var S2o = S2.onload; S2.onload = function () { if (S2o) S2o(); var S5 = D.createElement('script'); S5.src = 'yhsky5.js?v=1'; S5.onload = function () { try { var s5 = raw5(); W.yhSky5.pre(W.yhSky5.pick(W.yhSky2.kind(s5), s5), SCN); } catch (e) { } vSky(); }; S5.onerror = function () { SKY5 = 0; vSky(); }; (D.head || HT).appendChild(S5); }; } if (Q.get('sky3') === '1' && !SKY5) { /* שמיים 3: שכבת אור ומזג אוויר מעל שמיים 2 — כבויה, רק ב-?sky3=1 */ var S3 = D.createElement('script'); S3.src = 'yhsky3.js?v=1'; S3.onload = function () { if (W.yhSkyGo) W.yhSkyGo(); }; (D.head || HT).appendChild(S3); } }
+    if (SKY2) { HT.classList.add('yhsky2'); var S2 = D.createElement('script'); S2.src = 'yhsky2.js?v=1'; S2.onerror = function () { SKY2 = 0; HT.classList.remove('yhsky2'); vSky(); }; (D.head || HT).appendChild(S2); if (SKY4) { /* שמיים 4: סרטונים אמיתיים והבניין באור שלהם — כבוי, רק ב-?sky4=1 */ S2.onload = function () { var S4 = D.createElement('script'); S4.src = 'yhsky4.js?v=1'; S4.onerror = function () { SKY4 = 0; }; (D.head || HT).appendChild(S4); }; } if (SKY5) { /* שמיים 5: סרטון לכל מצב, ירח וברקים — כבוי, רק ב-?sky5=1. נכשל: חוזרים לשמיים 2 */ var S2o = S2.onload; S2.onload = function () { if (S2o) S2o(); var S5 = D.createElement('script'); S5.src = 'yhsky5.js?v=3'; S5.onload = function () { try { var s5 = raw5(); W.yhSky5.pre(W.yhSky5.pick(W.yhSky2.kind(s5), s5), SCN); } catch (e) { } vSky(); }; S5.onerror = function () { SKY5 = 0; vSky(); }; (D.head || HT).appendChild(S5); }; } if (Q.get('sky3') === '1' && !SKY5) { /* שמיים 3: שכבת אור ומזג אוויר מעל שמיים 2 — כבויה, רק ב-?sky3=1 */ var S3 = D.createElement('script'); S3.src = 'yhsky3.js?v=1'; S3.onload = function () { if (W.yhSkyGo) W.yhSkyGo(); }; (D.head || HT).appendChild(S3); } }
     var n = 0, iv = setInterval(function () {
       var e = W.__lux && W.__lux.eng; if (!e && ++n < 120) return; clearInterval(iv); if (!e) return;
       try { e.setBuildingVisible(false); } catch (x) { }
@@ -219,7 +230,7 @@
       if (wt) { clearTimeout(vSky.t); vSky.t = setTimeout(vSky, 300); }
     }
     function band2(w, h) {
-      var top = 110, k = Math.max(w / SCN.w, (h - top) / SCN.h), x0 = (w - SCN.w * k) / 2, b0 = D.querySelector('#luxh .yhvsky').getBoundingClientRect(), tb = 0;
+      var top = (D.querySelector('#luxh .yhscn') || {}).offsetTop || 110, k = Math.max(w / SCN.w, (h - top) / SCN.h), x0 = (w - SCN.w * k) / 2, b0 = D.querySelector('#luxh .yhvsky').getBoundingClientRect(), tb = 0;
       [].forEach.call(D.querySelectorAll('#main .crhd2 .wxline,#main .crhd2 .al9,#yhtt h1,#yhtt small'), function (e) { var r = e.getBoundingClientRect(); if (r.width) tb = Math.max(tb, r.bottom - b0.top); });
       var y1 = top + SCN.open[2] * SCN.h * k, y0 = Math.min(y1, Math.max(top + 24, tb + 26)); return { x0: x0 + SCN.open[0] * SCN.w * k, x1: Math.min(w - 26, x0 + SCN.open[1] * SCN.w * k), y0: y0, y1: y1 };
     }

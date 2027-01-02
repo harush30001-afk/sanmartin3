@@ -1,5 +1,5 @@
 /* San Martin 3 - offline support: app shell + Firebase SDK cached for use without network */
-const V='sm3-sw-15',SHELL=['./','logo-full.jpg?v=274','logo-in-180.png?v=274','app-180.png?v=274','app-180.png','manifest.webmanifest'];/* 876 (שיפור 27.11): אותן כתובות כמו בדף — הלוגו נמצא גם בלי קליטה; app-512 (119KB) רק להתקנה, לא בכל פתיחה */
+const V='sm3-sw-16',SHELL=['./','logo-full.jpg?v=1139','logo-in-180.png?v=1139','app-180.png?v=1139','app-180.png','manifest.webmanifest'];/* 876 (שיפור 27.11): אותן כתובות כמו בדף — הלוגו נמצא גם בלי קליטה; app-512 (119KB) רק להתקנה, לא בכל פתיחה */
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))))});
 /* 1133 (10-01): עדכון גרסה כשהשרת החזיר שגיאה זמנית — מה שלא ירד למטמון החדש מועתק מהמטמון הקודם לפני שהוא נמחק, כדי שהאפליקציה תמשיך להיפתח בלי קליטה */
 const keepOld=async old=>{try{const c=await caches.open(V);for(const u of SHELL){if(await c.match(u))continue;for(const k of old){const h=await (await caches.open(k)).match(u,{ignoreSearch:true});if(h){await c.put(u,h);break}}}}catch(x){}};
